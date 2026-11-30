@@ -7,6 +7,8 @@ Restaurant planner for a ski week in Tignes, 2–9 Jan 2027. It has two parts:
 
 Both show ratings, rankings and booking links. A shared week plan holds a lunch for each day and a dinner for each night.
 
+A **Packing** tab holds the group's packing list. Each person's ticks are private and saved to their account.
+
 ## How it works
 
 - **`site/`** is the whole app, and any static host can serve it:
@@ -63,3 +65,10 @@ How it works:
 - The OpenRouter key is stored only as the function secret `OPENROUTER_API_KEY`. It never goes in the page or the repo.
 - An optional `ASSISTANT_MODEL` secret overrides the default model, `anthropic/claude-sonnet-5.5`.
 - Conversations are saved in `chat_sessions` and `chat_messages`. Each person sees only their own chats, can reopen any of them, and the last one opens automatically. The function sends the model the most recent 16 messages of the open chat.
+
+## Packing list
+
+- The items are in `index.html` (`PACK`), copied from the group's list at https://ynoncoen.github.io/ski/#packing.
+- An item marked for one person (for example Ynon's Machinetta) counts only on that person's list. It's matched by a hint in their email (`PACK_HINT`).
+- `packing_checks` holds one row per ticked item per person. Access rules let each person see and change only their own rows.
+- Item ids are made from the names, so renaming an item resets its tick.

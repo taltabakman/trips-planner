@@ -840,6 +840,7 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .ai-sess button.open{flex:1;min-width:0;text-align:left;padding:10px 12px;border:0;background:transparent;color:var(--fg);cursor:pointer;font:500 14px/1.3 var(--body)}
 .ai-sess .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ai-sess .d{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .ai-sess button.del{flex:none;margin-right:6px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;font:600 12px/1 var(--body)}
+#packReset.armed{color:var(--r);border-color:var(--r)}
 .ai-sess button.del:hover,.ai-sess button.del.armed{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}
 .ai-hist .empty{color:var(--muted);font-size:13px;padding:8px 4px}
 .ai-newbtn{flex-shrink:0;align-self:flex-start;margin:0 0 6px;padding:8px 12px;border:0;border-radius:10px;background:var(--ai-grad);color:#fff;font:600 13px/1 var(--body);cursor:pointer}
@@ -863,7 +864,8 @@ nav.tabs button{white-space:nowrap;flex:none}
   .acct{gap:6px 10px;margin-top:6px}
   .themes button{min-width:36px;min-height:32px;padding:2px 8px;font-size:14px}
   nav.tabs{margin-top:10px;gap:0}
-  nav.tabs button{padding:10px 8px;font-size:14px;letter-spacing:.02em}
+  nav.tabs button{padding:10px 6px;font-size:13px;letter-spacing:.02em}
+  nav.tabs .count{margin-left:2px;padding:0 4px}
   .ridge{height:48px}
   main{padding-block:12px 32px}
   .mapbox{height:42vh;min-height:260px}
@@ -881,6 +883,39 @@ nav.tabs button{white-space:nowrap;flex:none}
   .ai-chip{padding:12px}
 }
 html:has(.ai-panel:not([hidden])) body{overflow:hidden}
+
+/* ---------- Packing ---------- */
+.narrow{display:none}
+.packbar{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;margin-bottom:12px}
+.packtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.packtop h2{font-size:20px;font-stretch:85%;text-transform:uppercase}
+.packtop p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.packprog{display:flex;align-items:center;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.packmeter{flex:1;height:10px;border-radius:5px;background:var(--sunk);overflow:hidden}
+.packmeter i{display:block;height:100%;width:0;background:var(--g);border-radius:5px;transition:width .25s}
+.packgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
+.packcat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 12px 6px}
+.packcat h3{font-size:15px;font-stretch:85%;text-transform:uppercase;letter-spacing:.03em;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.packcat h3 small{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+.packcat.done h3 small{color:var(--g)}
+.pitem{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 6px;margin:0 -6px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pitem:hover{background:var(--sunk)}
+.pitem input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--g);cursor:pointer}
+.pitem .nm{flex:1;min-width:0}
+.pitem.on .nm{color:var(--muted);text-decoration:line-through}
+.pitem .who{font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.pitem .who.me{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.pitem.other .nm{color:var(--muted)}
+.packempty{grid-column:1/-1}
+@media (max-width:600px){
+  .narrow{display:inline}
+  .packbar{position:sticky;top:0;z-index:20;border-radius:0 0 10px 10px;margin-inline:-4px;padding:10px 12px;box-shadow:var(--shadow)}
+  .packtop p{display:none}
+  .packtop h2{font-size:17px}
+  .packgrid{grid-template-columns:minmax(0,1fr)}
+  .pitem{min-height:46px}
+  .pitem input{width:22px;height:22px}
+}
 </style>
 
 <div class="gate" id="gate">
@@ -952,9 +987,10 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
       </div>
     </div>
     <nav class="tabs" role="tablist">
-      <button role="tab" id="tab-eat" aria-selected="true" aria-controls="view-eat">Restaurants</button>
+      <button role="tab" id="tab-eat" aria-selected="true" aria-controls="view-eat"><span class="wide">Restaurants</span><span class="narrow">Village</span></button>
       <button role="tab" id="tab-slopes" aria-selected="false" aria-controls="view-slopes"><span class="wide">On the </span>slopes</button>
-      <button role="tab" id="tab-week" aria-selected="false" aria-controls="view-week">My week <span class="count" id="planCount">0</span></button>
+      <button role="tab" id="tab-week" aria-selected="false" aria-controls="view-week"><span class="wide">My </span>week <span class="count" id="planCount">0</span></button>
+      <button role="tab" id="tab-pack" aria-selected="false" aria-controls="view-pack">Packing <span class="count" id="packCount">0</span></button>
       <button role="tab" id="tab-share" aria-selected="false" aria-controls="view-share">Share<span class="wide"> / Export</span></button>
     </nav>
   </div>
@@ -1057,6 +1093,18 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
       <button class="btn small" id="clearPlan">Clear the week</button>
     </div>
     <div class="week" id="week"></div>
+  </section>
+
+  <section id="view-pack" role="tabpanel" aria-labelledby="tab-pack" hidden>
+    <div class="packbar">
+      <div class="packtop">
+        <div><h2>Packing list</h2><p>Your ticks are private to you and saved to your account, so they follow you to every device.</p></div>
+        <button class="btn small" id="packReset" type="button">Untick all</button>
+      </div>
+      <div class="packprog"><div class="packmeter" role="progressbar" aria-labelledby="packSummary" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="packFill"></i></div><span id="packSummary">0 of 0 packed</span></div>
+      <div class="chips" id="packShow" role="group" aria-label="Which items"><span class="flabel">Show</span><button class="chip" type="button" data-v="mine" aria-pressed="true">My list</button><button class="chip" type="button" data-v="all" aria-pressed="false">Everyone’s</button><button class="chip" type="button" id="packHide" aria-pressed="false">Hide packed</button></div>
+    </div>
+    <div class="packgrid" id="packGrid"></div>
   </section>
 
   <section id="view-share" role="tabpanel" aria-labelledby="tab-share" hidden>
@@ -1518,7 +1566,7 @@ function wire(){
 
   // tabs
   document.querySelectorAll('[role="tab"]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[role="tab"]').forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);document.getElementById(x.getAttribute("aria-controls")).hidden=!on});
-    if(t.id==="tab-eat"){renderList();if(map)setTimeout(()=>map.invalidateSize(),30)}if(t.id==="tab-slopes"){initSlopeMap();renderSlopes();if(smap)setTimeout(()=>smap.invalidateSize(),30)}if(t.id==="tab-week")renderWeek();if(t.id==="tab-share")refreshExport()});
+    if(t.id==="tab-eat"){renderList();if(map)setTimeout(()=>map.invalidateSize(),30)}if(t.id==="tab-slopes"){initSlopeMap();renderSlopes();if(smap)setTimeout(()=>smap.invalidateSize(),30)}if(t.id==="tab-week")renderWeek();if(t.id==="tab-share")refreshExport();if(t.id==="tab-pack")packLoad()});
 
   // week
   $("#week").onchange=e=>{const s=e.target.dataset.slot,b=e.target.dataset.bk;
@@ -1657,6 +1705,55 @@ function gate(mode,msg){const g=$("#gate");g.hidden=mode==="off";if(mode==="off"
   $("#gateForm").hidden=mode!=="signin";$("#gateBusy").hidden=mode!=="busy";$("#gateDenied").hidden=mode!=="denied";
   if(msg!=null)$(mode==="denied"?"#gateDeniedMsg":mode==="busy"?"#gateBusy":"#gateMsg").textContent=msg}
 let starting=false;
+// ---------- Packing list ----------
+// Items come from the group's list at ynoncoen.github.io/ski. "who" marks an item one person brings;
+// it matches when that hint appears in the signed-in email.
+const PACK=[
+ ["Essential documents & money",["Passports","Cash","Credit cards"]],
+ ["Ski equipment",["Helmet","Skis / snowboard","Poles","Ski boots","Ski jacket","Ski pants","Back protector","Impact shorts","Ski goggles","Ski bag","Ski gloves",["Snowboard bindings","Tabakman"]]],
+ ["Clothing",["Thermal set (x3)","Beanie","Neck warmer","Evening gloves","Warm socks","Underwear","Evening shirts","Sweaters","Jeans (x2)","Hiking boots","Flight sweatshirt","Flight pants","Night tracksuit","Long-sleeve night shirt","Slippers","Swimsuit","Night gloves"]],
+ ["Toiletries",["Shampoo","Toothpaste","Toothbrush","Contact lenses","Aftershave","Sunscreen","Deodorant","Face moisturiser","Hand moisturiser"]],
+ ["Health & wellness",["Advil","Magnesium","Vitamin D","Vitamin C","Tums","Water carrier","Water bottle for flight / night"]],
+ ["Electronics & entertainment",["Chargers","iPad","Headphones","Kindle","Neck pillow"]],
+ ["Group items",["Kitchen cutting knives",["Coffee","Tabakman"],["Humidifier","Tabakman"],["Additional humidifier","Ynon"],["Machinetta","Ynon"],["Induction adapter","Ynon"],["JBL speaker","Uri"],["Chant (speaker)","Tabakman"],["Small speaker","Ynon"]]]
+];
+const PACK_HINT={Tabakman:"tabakman",Ynon:"ynon",Uri:"uri"};
+const slug=x=>x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const PACK_ITEMS=PACK.map(([cat,list])=>({cat,items:list.map(x=>{const[name,who]=Array.isArray(x)?x:[x,null];return{id:slug((who?who+"-":"")+name),name,who}})}));
+let packed=new Set(),packMode="mine",packHide=false,packMe="",packBusy=new Set(),packArmed=null;
+const packMine=it=>!it.who||packMe.includes(PACK_HINT[it.who]||"\u0000");
+function packStats(){let n=0,d=0;PACK_ITEMS.forEach(c=>c.items.forEach(it=>{if(packMine(it)){n++;if(packed.has(it.id))d++}}));return{n,d}}
+function packCounts(){const{n,d}=packStats();$("#packCount").textContent=`${d}/${n}`;
+  $("#packSummary").textContent=`${d} of ${n} packed`+(n&&d===n?" 🎿":"");const pct=n?Math.round(d*100/n):0;
+  $("#packFill").style.width=pct+"%";$(".packmeter").setAttribute("aria-valuenow",pct)}
+function renderPack(){const g=$("#packGrid");let html="";
+  PACK_ITEMS.forEach(c=>{const vis=c.items.filter(it=>(packMode==="all"||packMine(it))&&!(packHide&&packed.has(it.id)));
+    const mine=c.items.filter(packMine),done=mine.filter(it=>packed.has(it.id)).length;
+    if(!vis.length)return;
+    html+=`<section class="packcat${mine.length&&done===mine.length?" done":""}"><h3>${esc(c.cat)}<small>${done}/${mine.length}</small></h3>`+
+      vis.map(it=>{const on=packed.has(it.id),me=packMine(it);
+        return `<label class="pitem${on?" on":""}${me?"":" other"}"><input type="checkbox" data-id="${esc(it.id)}"${on?" checked":""}><span class="nm">${esc(it.name)}</span>${it.who?`<span class="who${me?" me":""}">${me?"You bring":esc(it.who)}</span>`:""}</label>`}).join("")+`</section>`});
+  g.innerHTML=html||`<div class="empty packempty">${packHide?"Everything is packed. Have a great trip! 🎿":"Nothing to show."}</div>`;packCounts()}
+async function packLoad(){if(!TRIP)return;const r=await sb.from("packing_checks").select("item_id").eq("trip_id",TRIP.id);
+  if(r.error){setSync("err",r.error);return}const srv=new Set(r.data.map(x=>x.item_id));packBusy.forEach(id=>packed.has(id)?srv.add(id):srv.delete(id));packed=srv;renderPack()}
+async function packToggle(id,on){if(packBusy.has(id))return;packBusy.add(id);on?packed.add(id):packed.delete(id);renderPack();setSync("saving");
+  const q=on?sb.from("packing_checks").upsert({trip_id:TRIP.id,item_id:id},{onConflict:"trip_id,user_id,item_id",ignoreDuplicates:true})
+            :sb.from("packing_checks").delete().eq("trip_id",TRIP.id).eq("item_id",id);
+  const{error}=await q;packBusy.delete(id);
+  if(error){on?packed.delete(id):packed.add(id);renderPack();setSync("err",error)}else setSync("ok")}
+function wirePacking(email){packMe=(email||"").toLowerCase().split("@")[0];
+  $("#packGrid").addEventListener("change",e=>{const cb=e.target.closest("input[data-id]");if(cb)packToggle(cb.dataset.id,cb.checked)});
+  $("#packShow").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.id==="packHide"){packHide=!packHide;b.setAttribute("aria-pressed",String(packHide))}
+    else{packMode=b.dataset.v;$("#packShow").querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}
+    renderPack()});
+  $("#packReset").onclick=async()=>{const b=$("#packReset");
+    if(!packArmed){b.textContent="Tap again to untick all";b.classList.add("armed");packArmed=setTimeout(()=>{packArmed=null;b.textContent="Untick all";b.classList.remove("armed")},4000);return}
+    clearTimeout(packArmed);packArmed=null;b.textContent="Untick all";b.classList.remove("armed");
+    const was=packed;packed=new Set();renderPack();setSync("saving");
+    const{error}=await sb.from("packing_checks").delete().eq("trip_id",TRIP.id);
+    if(error){packed=was;renderPack();setSync("err",error)}else setSync("ok")};
+  packLoad()}
 async function start(session){
   if(booted||starting)return;starting=true;gate("busy","Loading your trip…");
   try{
@@ -1668,7 +1765,7 @@ async function start(session){
     TRIP=t.data[0];
     const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
-    booted=true;wireAssistant();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
+    booted=true;wireAssistant();wirePacking(email);S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
     sb.channel("trip-"+TRIP.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"plan_nights"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)
