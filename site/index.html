@@ -764,12 +764,20 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 
 /* ---------- Trip assistant ---------- */
 :root{--ai1:#7c4dff;--ai2:#e2571c;--ai-grad:linear-gradient(135deg,var(--ai1),#c24dff 55%,var(--ai2))}
-.ai-fab{position:fixed;right:20px;bottom:20px;z-index:4000;display:flex;align-items:center;gap:8px;padding:12px 18px 12px 14px;border:0;border-radius:999px;background:var(--ai-grad);color:#fff;font:600 14px/1 var(--body);cursor:pointer;box-shadow:0 6px 20px rgba(124,77,255,.35),0 2px 6px rgba(0,0,0,.2);transition:transform .15s,box-shadow .15s}
-.ai-fab:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(124,77,255,.45),0 2px 6px rgba(0,0,0,.2)}
-.ai-fab:focus-visible,.ai-iconbtn:focus-visible,.ai-send:focus-visible,.ai-chip:focus-visible{outline:3px solid var(--ai1);outline-offset:2px}
-.ai-fab svg{width:22px;height:22px}
-.ai-panel{position:fixed;right:20px;bottom:20px;z-index:4001;width:min(420px,calc(100vw - 32px));height:min(640px,calc(100vh - 40px));display:flex;flex-direction:column;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.12);overflow:hidden;animation:aiIn .18s ease-out}
-@keyframes aiIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topline .brand{min-width:0}
+.ai-cta{flex:none;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border:0;border-radius:14px;background:var(--ai-grad);color:#fff;font:700 15px/1 var(--body);cursor:pointer;box-shadow:0 4px 16px rgba(124,77,255,.4);transition:transform .15s,box-shadow .15s;position:relative;isolation:isolate}
+.ai-cta::after{content:"";position:absolute;inset:-3px;border-radius:17px;background:var(--ai-grad);opacity:.35;filter:blur(8px);z-index:-1;animation:aiGlow 2.6s ease-in-out infinite}
+@keyframes aiGlow{0%,100%{opacity:.2}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.ai-cta::after{animation:none}}
+.ai-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,77,255,.5)}
+.ai-cta svg{width:22px;height:22px}
+.ai-cta small{display:block;font:500 11px/1 var(--body);opacity:.85;margin-left:2px}
+.ai-cta span{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.ai-cta[aria-expanded="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--ai1) 35%,transparent)}
+@media (max-width:520px){.ai-cta small{display:none}.ai-cta{padding:9px 12px 9px 10px;font-size:14px}}
+.ai-panel{position:fixed;top:0;right:0;bottom:0;z-index:4001;width:min(440px,100vw);display:flex;flex-direction:column;background:var(--surface);color:var(--fg);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.25);overflow:hidden;animation:aiIn .2s ease-out}
+@keyframes aiIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 .ai-head{display:flex;align-items:center;gap:10px;padding:14px 12px 14px 14px;background:var(--ai-grad);color:#fff}
 .ai-badge{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
 .ai-badge svg{width:22px;height:22px}
@@ -803,7 +811,7 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .ai-send{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:var(--ai-grad);color:#fff;display:grid;place-items:center;cursor:pointer}
 .ai-send:disabled{opacity:.45;cursor:default}.ai-send svg{width:18px;height:18px}
 .ai-foot{margin:0;padding:0 12px 10px;font-size:11px;color:var(--muted);background:var(--surface);text-align:center}
-@media (max-width:600px){.ai-panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}.ai-fab{right:16px;bottom:16px}}
+@media (max-width:600px){.ai-panel{left:0;right:0;width:auto;height:100dvh;bottom:auto;border-left:0}}
 </style>
 
 <div class="gate" id="gate">
@@ -823,9 +831,12 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 </div>
 <header class="top">
   <div class="wrap">
+    <div class="topline">
     <div class="brand">
       <h1>Tignes <span>Table</span> Planner</h1>
       <div class="dates">Sat 2 Jan – Sat 9 Jan 2027 · Tignes le Lac · Le Lavachet · Val Claret</div>
+    </div>
+    <button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2a3 3 0 0 0 1.8 1.8L21 11.5l-5.3 1.9a3 3 0 0 0-1.8 1.8L12 20.5l-1.9-5.3a3 3 0 0 0-1.8-1.8L3 11.5l5.3-1.9a3 3 0 0 0 1.8-1.8z" fill="currentColor"/><path d="M19 2l.6 1.6 1.6.6-1.6.6L19 6.4l-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor" opacity=".85"/><path d="M5 17.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor" opacity=".7"/></svg><span>Ask AI<small>trip assistant</small></span></button>
     </div>
     <div class="resortbar">
       <div class="resort-now">
@@ -1002,7 +1013,6 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
   </section>
 </main>
 
-<button class="ai-fab" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2a3 3 0 0 0 1.8 1.8L21 11.5l-5.3 1.9a3 3 0 0 0-1.8 1.8L12 20.5l-1.9-5.3a3 3 0 0 0-1.8-1.8L3 11.5l5.3-1.9a3 3 0 0 0 1.8-1.8z" fill="currentColor"/><path d="M19 2l.6 1.6 1.6.6-1.6.6L19 6.4l-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor" opacity=".85"/><path d="M5 17.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor" opacity=".7"/></svg><span>Ask AI</span></button>
 <section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiTitle" hidden>
   <header class="ai-head">
     <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2a3 3 0 0 0 1.8 1.8L21 11.5l-5.3 1.9a3 3 0 0 0-1.8 1.8L12 20.5l-1.9-5.3a3 3 0 0 0-1.8-1.8L3 11.5l5.3-1.9a3 3 0 0 0 1.8-1.8z" fill="currentColor"/><path d="M19 2l.6 1.6 1.6.6-1.6.6L19 6.4l-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor" opacity=".85"/><path d="M5 17.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor" opacity=".7"/></svg></div>
@@ -1519,9 +1529,9 @@ async function aiSend(text){text=(text||"").trim();if(!text||aiBusy)return;
   }catch(e){typing.remove();aiHist.pop();aiAdd("bot err",(e&&e.message)||"Couldn’t reach the assistant. Try again.");$("#aiText").value=text;aiResize()}
   finally{aiBusy=false;$("#aiSend").disabled=false;$("#aiText").focus()}}
 function aiResize(){const t=$("#aiText");t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px"}
-function aiOpen(open){$("#aiPanel").hidden=!open;$("#aiFab").hidden=open;$("#aiFab").setAttribute("aria-expanded",String(open));if(open){if(!aiHist.length)aiHello();setTimeout(()=>$("#aiText").focus(),50)}else $("#aiFab").focus()}
+function aiOpen(open){$("#aiPanel").hidden=!open;$("#aiFab").setAttribute("aria-expanded",String(open));if(open){if(!aiHist.length)aiHello();setTimeout(()=>$("#aiText").focus(),50)}else $("#aiFab").focus()}
 function wireAssistant(){$("#aiFab").hidden=false;
-  $("#aiFab").onclick=()=>aiOpen(true);$("#aiClose").onclick=()=>aiOpen(false);
+  $("#aiFab").onclick=()=>aiOpen($("#aiPanel").hidden);$("#aiClose").onclick=()=>aiOpen(false);
   $("#aiReset").onclick=()=>{if(aiBusy)return;aiHist=[];aiHello();$("#aiText").focus()};
   $("#aiForm").onsubmit=e=>{e.preventDefault();aiSend($("#aiText").value)};
   $("#aiText").oninput=aiResize;
