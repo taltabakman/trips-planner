@@ -761,6 +761,49 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
   .resortbar{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Trip assistant ---------- */
+:root{--ai1:#7c4dff;--ai2:#e2571c;--ai-grad:linear-gradient(135deg,var(--ai1),#c24dff 55%,var(--ai2))}
+.ai-fab{position:fixed;right:20px;bottom:20px;z-index:4000;display:flex;align-items:center;gap:8px;padding:12px 18px 12px 14px;border:0;border-radius:999px;background:var(--ai-grad);color:#fff;font:600 14px/1 var(--body);cursor:pointer;box-shadow:0 6px 20px rgba(124,77,255,.35),0 2px 6px rgba(0,0,0,.2);transition:transform .15s,box-shadow .15s}
+.ai-fab:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(124,77,255,.45),0 2px 6px rgba(0,0,0,.2)}
+.ai-fab:focus-visible,.ai-iconbtn:focus-visible,.ai-send:focus-visible,.ai-chip:focus-visible{outline:3px solid var(--ai1);outline-offset:2px}
+.ai-fab svg{width:22px;height:22px}
+.ai-panel{position:fixed;right:20px;bottom:20px;z-index:4001;width:min(420px,calc(100vw - 32px));height:min(640px,calc(100vh - 40px));display:flex;flex-direction:column;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.12);overflow:hidden;animation:aiIn .18s ease-out}
+@keyframes aiIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.ai-head{display:flex;align-items:center;gap:10px;padding:14px 12px 14px 14px;background:var(--ai-grad);color:#fff}
+.ai-badge{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.ai-badge svg{width:22px;height:22px}
+.ai-titles{flex:1;min-width:0}.ai-titles h2{margin:0;font:700 16px/1.2 var(--display)}.ai-titles p{margin:2px 0 0;font-size:12px;opacity:.85}
+.ai-iconbtn{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.ai-iconbtn:hover{background:rgba(255,255,255,.18)}.ai-iconbtn svg{width:18px;height:18px}
+.ai-log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.ai-msg{display:flex;gap:8px;max-width:100%;flex-shrink:0}
+.ai-msg.user{justify-content:flex-end}
+.ai-av{width:28px;height:28px;border-radius:9px;background:var(--ai-grad);color:#fff;display:grid;place-items:center;flex:none;margin-top:2px}.ai-av svg{width:16px;height:16px}
+.ai-bubble{padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.5;max-width:85%;overflow-wrap:anywhere}
+.ai-msg.bot .ai-bubble{background:var(--surface);border:1px solid var(--line);border-top-left-radius:4px}
+.ai-msg.user .ai-bubble{background:var(--ai1);color:#fff;border-top-right-radius:4px;white-space:pre-wrap}
+.ai-bubble p{margin:0 0 8px}.ai-bubble p:last-child,.ai-bubble ul:last-child,.ai-bubble ol:last-child{margin-bottom:0}
+.ai-bubble ul,.ai-bubble ol{margin:0 0 8px;padding-left:20px}.ai-bubble li{margin:2px 0}
+.ai-bubble a{color:var(--ai1);font-weight:600}.ai-bubble code{font-size:12.5px;background:var(--sunk);padding:1px 5px;border-radius:5px}
+.ai-msg.err .ai-bubble{border-color:var(--r);color:var(--r)}
+.ai-changed{display:inline-block;margin-top:6px;font-size:12px;color:var(--g);font-weight:600}
+.ai-typing{display:flex;gap:4px;padding:14px 13px}.ai-typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:aiDot 1.2s infinite}
+.ai-typing i:nth-child(2){animation-delay:.15s}.ai-typing i:nth-child(3){animation-delay:.3s}
+@keyframes aiDot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.ai-hello{flex-shrink:0;text-align:center;padding:10px 6px 4px;color:var(--muted);font-size:13px}
+.ai-hello .ai-av{width:48px;height:48px;border-radius:16px;margin:0 auto 10px}.ai-hello .ai-av svg{width:28px;height:28px}
+.ai-hello h3{margin:0 0 4px;color:var(--fg);font:700 17px/1.2 var(--display)}
+.ai-chips{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.ai-chip{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);font:500 13px/1.35 var(--body);cursor:pointer}
+.ai-chip:hover{border-color:var(--ai1);color:var(--ai1)}
+.ai-input{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.ai-input textarea{flex:1;resize:none;max-height:120px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:14px/1.4 var(--body)}
+.ai-input textarea:focus{outline:none;border-color:var(--ai1);box-shadow:0 0 0 3px color-mix(in srgb,var(--ai1) 20%,transparent)}
+.ai-send{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:var(--ai-grad);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ai-send:disabled{opacity:.45;cursor:default}.ai-send svg{width:18px;height:18px}
+.ai-foot{margin:0;padding:0 12px 10px;font-size:11px;color:var(--muted);background:var(--surface);text-align:center}
+@media (max-width:600px){.ai-panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}.ai-fab{right:16px;bottom:16px}}
 </style>
 
 <div class="gate" id="gate">
@@ -959,6 +1002,21 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
   </section>
 </main>
 
+<button class="ai-fab" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2a3 3 0 0 0 1.8 1.8L21 11.5l-5.3 1.9a3 3 0 0 0-1.8 1.8L12 20.5l-1.9-5.3a3 3 0 0 0-1.8-1.8L3 11.5l5.3-1.9a3 3 0 0 0 1.8-1.8z" fill="currentColor"/><path d="M19 2l.6 1.6 1.6.6-1.6.6L19 6.4l-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor" opacity=".85"/><path d="M5 17.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor" opacity=".7"/></svg><span>Ask AI</span></button>
+<section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiTitle" hidden>
+  <header class="ai-head">
+    <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2a3 3 0 0 0 1.8 1.8L21 11.5l-5.3 1.9a3 3 0 0 0-1.8 1.8L12 20.5l-1.9-5.3a3 3 0 0 0-1.8-1.8L3 11.5l5.3-1.9a3 3 0 0 0 1.8-1.8z" fill="currentColor"/><path d="M19 2l.6 1.6 1.6.6-1.6.6L19 6.4l-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor" opacity=".85"/><path d="M5 17.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor" opacity=".7"/></svg></div>
+    <div class="ai-titles"><h2 id="aiTitle">Trip assistant</h2><p>Claude Sonnet · can edit the shared plan</p></div>
+    <button class="ai-iconbtn" id="aiReset" type="button" title="New conversation" aria-label="New conversation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="ai-iconbtn" id="aiClose" type="button" aria-label="Close the assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="ai-log" id="aiLog" aria-live="polite"></div>
+  <form class="ai-input" id="aiForm">
+    <textarea id="aiText" rows="1" maxlength="2000" placeholder="Ask about restaurants or change the plan…" aria-label="Message the trip assistant"></textarea>
+    <button class="ai-send" id="aiSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button>
+  </form>
+  <p class="ai-foot">AI can make mistakes. Check bookings with the restaurant.</p>
+</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -1425,6 +1483,51 @@ function rank(list,scope){const rated=list.filter(r=>r.rating&&r.rating.value).s
 function boot(data){R=data;rank(R,"restaurants in the villages");rank(S,"places on the slopes");wire();wireSlopes();syncControls();renderResort();initMap();renderAll();
   if(map&&state.resort)map.setView([state.resort.lat,state.resort.lng],15.5)}
 
+/* ---------- Trip assistant (chat) ---------- */
+const AI_ICON=document.querySelector("#aiFab svg").outerHTML;
+const AI_SUGGEST=["Which meals still need booking?","Find a top-rated lunch on the Tignes slopes for Mon 4 Jan","What's the best fondue within a 10-minute walk?","Compare our planned dinners by rating and price"];
+let aiHist=[],aiBusy=false;
+function aiMd(t){const e=esc(t);
+  const inline=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  const out=[];let list=null;
+  e.split(/\n/).forEach(line=>{const ul=line.match(/^\s*[-*•]\s+(.*)/),ol=line.match(/^\s*\d+[.)]\s+(.*)/);
+    if(ul||ol){const tag=ul?"ul":"ol";if(!list||list.tag!==tag){if(list)out.push(`</${list.tag}>`);list={tag};out.push(`<${tag}>`)}out.push(`<li>${inline((ul||ol)[1])}</li>`);return}
+    if(list){out.push(`</${list.tag}>`);list=null}
+    if(line.trim())out.push(`<p>${inline(line.replace(/^#+\s*/,""))}</p>`)});
+  if(list)out.push(`</${list.tag}>`);return out.join("")}
+function aiAdd(role,text,extra){const log=$("#aiLog");const d=document.createElement("div");d.className="ai-msg "+role;
+  d.innerHTML=role==="user"?`<div class="ai-bubble"></div>`:`<div class="ai-av">${AI_ICON}</div><div class="ai-bubble">${role==="typing"?'<div class="ai-typing"><i></i><i></i><i></i></div>':aiMd(text)}${extra||""}</div>`;
+  if(role==="user")d.querySelector(".ai-bubble").textContent=text;
+  if(role==="typing"){d.className="ai-msg bot";d.id="aiTyping";d.querySelector(".ai-bubble").style.padding="0"}
+  log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm your trip assistant.</h3><p>I can look through all 85 restaurants and your shared plan, and add or change lunches, dinners, booking ticks and favourites for you.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
+  $("#aiLog").querySelectorAll(".ai-chip").forEach(b=>b.onclick=()=>aiSend(b.textContent))}
+async function aiSend(text){text=(text||"").trim();if(!text||aiBusy)return;
+  if(!aiHist.length)$("#aiLog").innerHTML="";
+  aiHist.push({role:"user",content:text});aiAdd("user",text);$("#aiText").value="";aiResize();
+  aiBusy=true;$("#aiSend").disabled=true;const typing=aiAdd("typing");
+  try{
+    const{data}=await sb.auth.getSession();const tok=data.session&&data.session.access_token;if(!tok)throw new Error("Please sign in again.");
+    const res=await fetch(SB_URL+"/functions/v1/trip-assistant",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:JSON.stringify({messages:aiHist})});
+    const out=await res.json().catch(()=>({}));
+    if(!res.ok||out.error)throw new Error(out.error||out.message||("The assistant returned an error ("+res.status+")."));
+    typing.remove();const reply=out.reply||"(no answer)";aiHist.push({role:"assistant",content:reply});
+    aiAdd("bot",reply,out.changed?'<span class="ai-changed">✓ Plan updated for everyone</span>':"");
+    if(out.changed)refresh();
+  }catch(e){typing.remove();aiHist.pop();aiAdd("bot err",(e&&e.message)||"Couldn’t reach the assistant. Try again.");$("#aiText").value=text;aiResize()}
+  finally{aiBusy=false;$("#aiSend").disabled=false;$("#aiText").focus()}}
+function aiResize(){const t=$("#aiText");t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px"}
+function aiOpen(open){$("#aiPanel").hidden=!open;$("#aiFab").hidden=open;$("#aiFab").setAttribute("aria-expanded",String(open));if(open){if(!aiHist.length)aiHello();setTimeout(()=>$("#aiText").focus(),50)}else $("#aiFab").focus()}
+function wireAssistant(){$("#aiFab").hidden=false;
+  $("#aiFab").onclick=()=>aiOpen(true);$("#aiClose").onclick=()=>aiOpen(false);
+  $("#aiReset").onclick=()=>{if(aiBusy)return;aiHist=[];aiHello();$("#aiText").focus()};
+  $("#aiForm").onsubmit=e=>{e.preventDefault();aiSend($("#aiText").value)};
+  $("#aiText").oninput=aiResize;
+  $("#aiText").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend($("#aiText").value)}};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#aiPanel").hidden)aiOpen(false)})}
+
 /* ---------- Sign-in and start-up ---------- */
 function gate(mode,msg){const g=$("#gate");g.hidden=mode==="off";if(mode==="off")return;
   $("#gateForm").hidden=mode!=="signin";$("#gateBusy").hidden=mode!=="busy";$("#gateDenied").hidden=mode!=="denied";
@@ -1441,7 +1544,7 @@ async function start(session){
     TRIP=t.data[0];
     const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
-    booted=true;S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
+    booted=true;wireAssistant();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
     sb.channel("trip-"+TRIP.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"plan_nights"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)

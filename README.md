@@ -48,3 +48,17 @@ insert into public.trip_members (trip_id, email) select id, 'friend@example.com'
   - `merge_slopes.py` combines it into `slopes_final.json`, which is what was loaded with `zone = 'slope'`.
   - `osm_pistes.json` is the OpenStreetMap piste data used to build `site/basemap_slopes.json`.
 - `make_test_harness.py` builds `site/_test.html` for local testing. It runs the app against an in-memory fake database, and git ignores it.
+
+## Trip assistant (AI chat)
+
+The "Ask AI" button opens a chat with Claude Sonnet, called through OpenRouter. It can:
+- search the restaurants and read the plan,
+- set lunches and dinners,
+- tick booked, pending or card given,
+- manage favourites.
+
+How it works:
+- The model runs in the Supabase Edge Function `supabase/functions/trip-assistant`.
+- The function acts with the signed-in member's own token, so the same access rules apply.
+- The OpenRouter key is stored only as the function secret `OPENROUTER_API_KEY`. It never goes in the page or the repo.
+- An optional `ASSISTANT_MODEL` secret overrides the default model, `anthropic/claude-sonnet-5.5`.
