@@ -589,26 +589,42 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <style>
 /* Layout: a resort bar on top, then a two-pane trail-map workspace (list | map); one column on phones.
    Walking distance uses piste grades: green, blue, red, black. */
+/* Ski colour schemes. Powder (light) and Night ski (dark) follow the device by default; the
+   theme picker can force Powder, Alpenglow or Night ski. Piste colours keep their meaning in all three. */
 :root{
-  --bg:#f3f6f8; --surface:#ffffff; --sunk:#e8eef2; --line:#d3dde4;
-  --fg:#14212b; --muted:#5b6b77; --accent:#e2571c; --accent-fg:#ffffff;
-  --g:#1f9152; --b:#1f63d1; --r:#d23228; --k:#14212b;
-  --map-land:#f7f9fa; --map-b:#d9e0e6; --map-road:#ffffff; --map-road-edge:#c3ccd3; --map-path:#b9c4cc; --map-water:#a9cde8; --map-lift:#7a5bb5;
-  --shadow:0 1px 2px rgba(20,33,43,.08),0 4px 16px rgba(20,33,43,.06);
+  --bg:#edf3f8; --surface:#ffffff; --sunk:#e1ebf3; --line:#c9d8e4;
+  --fg:#0e2238; --muted:#4f6b85; --accent:#e4572e; --accent-fg:#ffffff;
+  --g:#1f9152; --b:#1f63d1; --r:#d23228; --k:#0e2238;
+  --map-land:#f5f9fc; --map-b:#d6e1ea; --map-road:#ffffff; --map-road-edge:#bfd0dd; --map-path:#b3c5d3; --map-water:#9fcbe9; --map-lift:#7a5bb5;
+  --sky1:#ffffff; --sky2:#e3eff8; --ridge-far:#d7e6f2; --ridge-near:#c4d9ea; --snow:#ffffff;
+  --ai1:#1f5fa8; --ai-grad:linear-gradient(135deg,#0d2c54 0%,#1f5fa8 52%,#e9774d 100%);
+  --shadow:0 1px 2px rgba(14,34,56,.08),0 4px 16px rgba(14,34,56,.07); color-scheme:light;
   --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e161d; --surface:#16212a; --sunk:#1d2a35; --line:#2b3a46;
-  --fg:#e6edf2; --muted:#93a4b1; --accent:#ff7a3d; --accent-fg:#1a0d05;
-  --g:#3cc47a; --b:#5b9bff; --r:#ff6159; --k:#e6edf2;
-  --map-land:#141e26; --map-b:#25333f; --map-road:#3a4b58; --map-road-edge:#2a3843; --map-path:#34434f; --map-water:#1f4a6b; --map-lift:#a58be0;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3); color-scheme:dark}}
+  --bg:#0a1524; --surface:#11203a; --sunk:#172a47; --line:#243a5c;
+  --fg:#e8f0f8; --muted:#94abc3; --accent:#ff8a4c; --accent-fg:#1a0d05;
+  --g:#3cc47a; --b:#5b9bff; --r:#ff6159; --k:#e8f0f8;
+  --map-land:#0f1c2e; --map-b:#1f3049; --map-road:#34496a; --map-road-edge:#233650; --map-path:#2f4363; --map-water:#1f4a6b; --map-lift:#a58be0;
+  --sky1:#060f1c; --sky2:#11203a; --ridge-far:#152a49; --ridge-near:#1b345a; --snow:#2c4a75;
+  --ai1:#4f8fe6; --ai-grad:linear-gradient(135deg,#123a6b 0%,#2f6fd0 55%,#7b5bd6 100%);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3); color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0e161d; --surface:#16212a; --sunk:#1d2a35; --line:#2b3a46;
-  --fg:#e6edf2; --muted:#93a4b1; --accent:#ff7a3d; --accent-fg:#1a0d05;
-  --g:#3cc47a; --b:#5b9bff; --r:#ff6159; --k:#e6edf2;
-  --map-land:#141e26; --map-b:#25333f; --map-road:#3a4b58; --map-road-edge:#2a3843; --map-path:#34434f; --map-water:#1f4a6b; --map-lift:#a58be0;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3); color-scheme:dark}
+  --bg:#0a1524; --surface:#11203a; --sunk:#172a47; --line:#243a5c;
+  --fg:#e8f0f8; --muted:#94abc3; --accent:#ff8a4c; --accent-fg:#1a0d05;
+  --g:#3cc47a; --b:#5b9bff; --r:#ff6159; --k:#e8f0f8;
+  --map-land:#0f1c2e; --map-b:#1f3049; --map-road:#34496a; --map-road-edge:#233650; --map-path:#2f4363; --map-water:#1f4a6b; --map-lift:#a58be0;
+  --sky1:#060f1c; --sky2:#11203a; --ridge-far:#152a49; --ridge-near:#1b345a; --snow:#2c4a75;
+  --ai1:#4f8fe6; --ai-grad:linear-gradient(135deg,#123a6b 0%,#2f6fd0 55%,#7b5bd6 100%);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3); color-scheme:dark;}
+:root[data-scheme="alpenglow"]{
+  --bg:#fbf3ef; --surface:#fffdfb; --sunk:#f6e6df; --line:#ebd3c8;
+  --fg:#2a1a2e; --muted:#76596a; --accent:#d9472b; --accent-fg:#ffffff;
+  --g:#1f9152; --b:#1f63d1; --r:#c92a2a; --k:#2a1a2e;
+  --map-land:#fdf8f5; --map-b:#eedfd8; --map-road:#ffffff; --map-road-edge:#ddc8bf; --map-path:#d2bdb4; --map-water:#a9cde8; --map-lift:#7a5bb5;
+  --sky1:#fff8f3; --sky2:#fbe1d6; --ridge-far:#f6d3cd; --ridge-near:#ecc0c4; --snow:#fff7f3;
+  --ai1:#a8406a; --ai-grad:linear-gradient(135deg,#3b2363 0%,#a8406a 52%,#ef8f45 100%);
+  --shadow:0 1px 2px rgba(42,26,46,.08),0 4px 16px rgba(42,26,46,.07); color-scheme:light;}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5}
@@ -619,7 +635,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 
 /* Header */
-header.top{padding-block:18px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+header.top{padding-block:18px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--sky1),var(--sky2));position:relative;overflow:hidden}
+header.top>.wrap{position:relative}
+.ridge{position:absolute;left:0;bottom:0;width:100%;height:78px;pointer-events:none}
+.ridge .far{fill:var(--ridge-far)}.ridge .near{fill:var(--ridge-near)}.ridge .cap{fill:var(--snow)}
+.gate{background:linear-gradient(180deg,var(--sky1),var(--sky2))!important}
+.themes{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
+.themes button{white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:2px 9px;cursor:pointer;font-size:12px;color:var(--fg)}
+.themes button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;justify-content:space-between}
 .brand h1{font-size:clamp(24px,4vw,34px);font-weight:800;font-stretch:72%;letter-spacing:-.01em;text-transform:uppercase;line-height:1}
 .brand h1 span{color:var(--accent)}
@@ -763,14 +786,13 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* ---------- Trip assistant ---------- */
-:root{--ai1:#7c4dff;--ai2:#e2571c;--ai-grad:linear-gradient(135deg,var(--ai1),#c24dff 55%,var(--ai2))}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topline .brand{min-width:0}
-.ai-cta{flex:none;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border:0;border-radius:14px;background:var(--ai-grad);color:#fff;font:700 15px/1 var(--body);cursor:pointer;box-shadow:0 4px 16px rgba(124,77,255,.4);transition:transform .15s,box-shadow .15s;position:relative;isolation:isolate}
+.ai-cta{flex:none;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border:0;border-radius:14px;background:var(--ai-grad);color:#fff;font:700 15px/1 var(--body);cursor:pointer;box-shadow:0 4px 16px color-mix(in srgb,var(--ai1) 45%,transparent);transition:transform .15s,box-shadow .15s;position:relative;isolation:isolate}
 .ai-cta::after{content:"";position:absolute;inset:-3px;border-radius:17px;background:var(--ai-grad);opacity:.35;filter:blur(8px);z-index:-1;animation:aiGlow 2.6s ease-in-out infinite}
 @keyframes aiGlow{0%,100%{opacity:.2}50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ai-cta::after{animation:none}}
-.ai-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,77,255,.5)}
+.ai-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px color-mix(in srgb,var(--ai1) 55%,transparent)}
 .ai-cta svg{width:22px;height:22px}
 .ai-cta small{display:block;font:500 11px/1 var(--body);opacity:.85;margin-left:2px}
 .ai-cta span{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -841,13 +863,18 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
   </div>
 </div>
 <header class="top">
+  <svg class="ridge" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+    <path class="far" d="M0 80V52l70-18 60 14 90-34 70 26 60-12 110 30 80-40 70 22 90-18 80 28 100-36 70 20 80-8 80 26 60-12v66z"/>
+    <path class="near" d="M0 80V64l110-22 80 18 120-30 90 26 140-20 90 22 110-34 120 30 90-14 120 24 90-12 40 8v40z"/>
+    <path class="cap" d="M300 40l10 2-14 4-6-3zm440-6l11 3-13 4-8-4zm-250 16l9 3-12 3-5-3z" opacity=".9"/>
+  </svg>
   <div class="wrap">
     <div class="topline">
     <div class="brand">
       <h1>Tignes <span>Table</span> Planner</h1>
       <div class="dates">Sat 2 Jan – Sat 9 Jan 2027 · Tignes le Lac · Le Lavachet · Val Claret</div>
     </div>
-    <button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2a3 3 0 0 0 1.8 1.8L21 11.5l-5.3 1.9a3 3 0 0 0-1.8 1.8L12 20.5l-1.9-5.3a3 3 0 0 0-1.8-1.8L3 11.5l5.3-1.9a3 3 0 0 0 1.8-1.8z" fill="currentColor"/><path d="M19 2l.6 1.6 1.6.6-1.6.6L19 6.4l-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor" opacity=".85"/><path d="M5 17.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor" opacity=".7"/></svg><span>Ask AI<small>trip assistant</small></span></button>
+    <button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button>
     </div>
     <div class="resortbar">
       <div class="resort-now">
@@ -861,7 +888,7 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
         <button class="btn primary" id="editResort" aria-expanded="false" aria-controls="setter">Set my resort</button>
       </div>
     </div>
-    <div class="acct" id="acct" hidden><span>Signed in as <b id="who"></b></span><span class="sync" id="syncState" role="status"></span><span class="shared">Shared live with everyone on the trip</span><button class="btn small" id="signOut">Sign out</button></div>
+    <div class="acct" id="acct" hidden><span>Signed in as <b id="who"></b></span><span class="sync" id="syncState" role="status"></span><span class="shared">Shared live with everyone on the trip</span><span class="themes" role="group" aria-label="Colour scheme">Theme: <button type="button" data-s="auto">Auto</button><button type="button" data-s="powder">❄ Powder</button><button type="button" data-s="alpenglow">🌄 Alpenglow</button><button type="button" data-s="night">🌙 Night ski</button></span><button class="btn small" id="signOut">Sign out</button></div>
     <div class="setter" id="setter" hidden>
       <div class="setter-grid">
         <div>
@@ -1026,7 +1053,7 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 
 <section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiTitle" hidden>
   <header class="ai-head">
-    <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2a3 3 0 0 0 1.8 1.8L21 11.5l-5.3 1.9a3 3 0 0 0-1.8 1.8L12 20.5l-1.9-5.3a3 3 0 0 0-1.8-1.8L3 11.5l5.3-1.9a3 3 0 0 0 1.8-1.8z" fill="currentColor"/><path d="M19 2l.6 1.6 1.6.6-1.6.6L19 6.4l-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor" opacity=".85"/><path d="M5 17.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor" opacity=".7"/></svg></div>
+    <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg></div>
     <div class="ai-titles"><h2 id="aiTitle">Trip assistant</h2><p>Restaurants, slopes and bookings in one chat (Claude Sonnet)</p></div>
     <button class="ai-iconbtn" id="aiHistory" type="button" title="Past chats" aria-label="Past chats" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="ai-iconbtn" id="aiReset" type="button" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -1147,7 +1174,7 @@ function initMap(){
     baseLayer.bringToBack();
     const restyle=()=>baseLayer.setStyle(st);
     try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(restyle,50))}catch(e){}
-    new MutationObserver(()=>setTimeout(restyle,50)).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+    new MutationObserver(()=>setTimeout(restyle,50)).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","data-scheme"]});
   }).catch(()=>{});
 }
 function markerIcon(r){const d=dist(r),g=grade(d&&d.min)||"x";
@@ -1320,6 +1347,7 @@ function initSlopeMap(){
     layer.bringToBack();
     const restyle=()=>layer.setStyle(st);
     try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(restyle,50))}catch(e){}
+    new MutationObserver(()=>setTimeout(restyle,50)).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","data-scheme"]});
   }).catch(()=>{});
   const pts=S.filter(r=>isFinite(r.lat)&&isFinite(r.lng)).map(r=>[r.lat,r.lng]);if(pts.length>1)smap.fitBounds(pts,{padding:[24,24]});
 }
@@ -1571,6 +1599,14 @@ async function aiOpen(open){$("#aiPanel").hidden=!open;$("#aiFab").setAttribute(
   if(!open){$("#aiFab").focus();return}
   setTimeout(()=>$("#aiText").focus(),50);
   if(!aiLoaded){aiLoaded=true;aiHello();try{const list=await aiListSessions();if(list.length&&!aiHist.length)await aiOpenSession(list[0].id)}catch(e){}}}
+// Colour scheme: per-device preference, kept in this browser only.
+function setScheme(v){const d=document.documentElement;
+  if(v==="night")d.dataset.theme="dark";else if(v==="powder"||v==="alpenglow")d.dataset.theme="light";else delete d.dataset.theme;
+  if(v==="alpenglow")d.dataset.scheme="alpenglow";else delete d.dataset.scheme;
+  document.querySelectorAll(".themes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===v)));
+  try{localStorage.setItem("tignes-scheme",v)}catch(e){}}
+(function(){let v="auto";try{v=localStorage.getItem("tignes-scheme")||"auto"}catch(e){}setScheme(v);
+  document.querySelectorAll(".themes button").forEach(b=>b.addEventListener("click",()=>setScheme(b.dataset.s)))})();
 function wireAssistant(){$("#aiFab").hidden=false;
   $("#aiFab").onclick=()=>aiOpen($("#aiPanel").hidden);$("#aiClose").onclick=()=>aiOpen(false);
   $("#aiReset").onclick=aiNew;
