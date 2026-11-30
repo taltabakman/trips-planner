@@ -7,7 +7,7 @@ Restaurant planner for a ski week in Tignes, 2–9 Jan 2027. It has two parts:
 
 Both show ratings, rankings and booking links. A shared week plan holds a lunch for each day and a dinner for each night.
 
-A **Packing** tab holds the group's packing list. Each person's ticks are private and saved to their account.
+A **Packing** tab gives each person their own packing list. They can add or remove items and tick them off; the list is private and saved to their account.
 
 ## How it works
 
@@ -68,7 +68,8 @@ How it works:
 
 ## Packing list
 
-- The items are in `index.html` (`PACK`), copied from the group's list at https://ynoncoen.github.io/ski/#packing.
-- An item marked for one person (for example Ynon's Machinetta) counts only on that person's list. It's matched by a hint in their email (`PACK_HINT`).
-- `packing_checks` holds one row per ticked item per person. Access rules let each person see and change only their own rows.
-- Item ids are made from the names, so renaming an item resets its tick.
+- Each person's list is stored in `packing_items`, one row per item with its category, name, order and tick. Access rules let each person see and change only their own rows.
+- The first time someone opens the tab, their list is filled from the group list in `index.html` (`PACK`). That list was copied from https://ynoncoen.github.io/ski/#packing.
+- An item marked for one person (for example Ynon's Machinetta) goes only onto that person's list. It's matched by a hint in their email (`PACK_HINT`).
+- **Edit list** lets you add items or a new category, remove items, and reset your list to the group list.
+- `packing_checks` is the earlier ticks-only table. It is unused and empty, and can be dropped.
