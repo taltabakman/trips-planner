@@ -224,7 +224,8 @@ Deno.serve(async (req) => {
           if (s.error) throw s.error; sessionId = s.data.id;
         }
         const m = await sb.from("chat_messages").insert([
-          { session_id: sessionId, role: "user", content: text },
+          // Both rows list every column: in a multi-row insert a missing column is sent as null, not its default.
+          { session_id: sessionId, role: "user", content: text, changed: false },
           { session_id: sessionId, role: "assistant", content: reply || "(no answer)", changed: ctx.changed },
         ]);
         if (m.error) throw m.error;
