@@ -14,7 +14,7 @@ Both show ratings, rankings and booking links. A shared week plan holds a lunch 
   - `basemap.json` holds OpenStreetMap roads, buildings and lifts for the village map.
   - `basemap_slopes.json` holds the pistes and lifts for the slopes map.
 - **Supabase** stores the data: restaurants, the trip, the members, the dinner plan and the favourites.
-  - People sign in with an email code or link. Each browser only needs to do this once. Row-level security only lets in emails listed in `trip_members`.
+  - People sign in with an email link. Row-level security only lets in emails listed in `trip_members`.
   - Changes reach everyone on the trip live.
 - The key in `index.html` is Supabase's public key, which is meant to be visible. The access rules are what protect the data.
 
@@ -48,7 +48,3 @@ insert into public.trip_members (trip_id, email) select id, 'friend@example.com'
   - `merge_slopes.py` combines it into `slopes_final.json`, which is what was loaded with `zone = 'slope'`.
   - `osm_pistes.json` is the OpenStreetMap piste data used to build `site/basemap_slopes.json`.
 - `make_test_harness.py` builds `site/_test.html` for local testing. It runs the app against an in-memory fake database, and git ignores it.
-
-## Sign-in email
-
-For the 6-digit code to appear, the Supabase **Magic Link** and **Confirm signup** email templates must include `{{ .Token }}`.

@@ -768,19 +768,11 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
     <h1>Tignes <span>Table</span> Planner</h1>
     <p class="gate-dates">Sat 2 Jan – Sat 9 Jan 2027</p>
     <form id="gateForm" hidden>
-      <p>Sign in with your email, no password needed. You only do this once per browser or phone: after that you stay signed in. Your plan is saved online and shared with everyone on the trip.</p>
+      <p>Sign in with your email. We'll send you a one-time link, no password needed. Your plan is saved online and shared with everyone on the trip.</p>
       <label for="gateEmail">Email</label>
       <input class="field" id="gateEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-      <button class="btn primary" id="gateSend" type="submit">Email me a sign-in code</button>
+      <button class="btn primary" id="gateSend" type="submit">Email me a sign-in link</button>
       <p class="gate-msg" id="gateMsg" role="status"></p>
-    </form>
-    <form id="gateCode" hidden>
-      <p id="gateCodeIntro"></p>
-      <label for="gateCodeIn">Code from the email</label>
-      <input class="field" id="gateCodeIn" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required placeholder="123456">
-      <button class="btn primary" id="gateVerify" type="submit">Sign in</button>
-      <p class="gate-msg" id="gateCodeMsg" role="status"></p>
-      <button class="btn small" id="gateBack" type="button">Use a different email</button>
     </form>
     <p class="gate-msg" id="gateBusy">Loading…</p>
     <div id="gateDenied" hidden><p class="gate-msg" id="gateDeniedMsg" role="alert"></p><button class="btn" id="gateSignOut" type="button">Sign out</button></div>
@@ -1435,7 +1427,7 @@ function boot(data){R=data;rank(R,"restaurants in the villages");rank(S,"places 
 
 /* ---------- Sign-in and start-up ---------- */
 function gate(mode,msg){const g=$("#gate");g.hidden=mode==="off";if(mode==="off")return;
-  $("#gateForm").hidden=mode!=="signin";$("#gateCode").hidden=mode!=="code";$("#gateBusy").hidden=mode!=="busy";$("#gateDenied").hidden=mode!=="denied";
+  $("#gateForm").hidden=mode!=="signin";$("#gateBusy").hidden=mode!=="busy";$("#gateDenied").hidden=mode!=="denied";
   if(msg!=null)$(mode==="denied"?"#gateDeniedMsg":mode==="busy"?"#gateBusy":"#gateMsg").textContent=msg}
 let starting=false;
 async function start(session){
@@ -1459,18 +1451,10 @@ async function start(session){
 function init(){
   if(!window.supabase||!window.supabase.createClient){gate("denied","The database library didn’t load. Check your connection and reload.");return}
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  let pendingEmail="";
-  $("#gateForm").onsubmit=async e=>{e.preventDefault();const email=$("#gateEmail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("#gateMsg").textContent="Enter a valid email address.";return}
+  $("#gateForm").onsubmit=async e=>{e.preventDefault();const email=$("#gateEmail").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("#gateMsg").textContent="Enter a valid email address.";return}
     const btn=$("#gateSend");btn.disabled=true;$("#gateMsg").textContent="Sending…";
     const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-    btn.disabled=false;if(error){$("#gateMsg").textContent="Couldn’t send the email: "+error.message;return}
-    pendingEmail=email;$("#gateCodeIntro").textContent=`We emailed ${email}. Type the code from the email here, or tap the link in it. Check spam if it hasn’t arrived within a minute.`;
-    $("#gateCodeMsg").textContent="";$("#gateCodeIn").value="";gate("code");$("#gateCodeIn").focus()};
-  $("#gateCode").onsubmit=async e=>{e.preventDefault();const token=$("#gateCodeIn").value.replace(/\D/g,"");if(token.length<6){$("#gateCodeMsg").textContent="Enter the code from the email.";return}
-    const btn=$("#gateVerify");btn.disabled=true;$("#gateCodeMsg").textContent="Checking…";
-    const{error}=await sb.auth.verifyOtp({email:pendingEmail,token,type:"email"});
-    btn.disabled=false;$("#gateCodeMsg").textContent=error?(/expired|invalid/i.test(error.message)?"That code is wrong or has expired. Ask for a new one.":"Couldn’t sign in: "+error.message):"Signed in…"};
-  $("#gateBack").onclick=()=>{gate("signin","")};
+    btn.disabled=false;$("#gateMsg").textContent=error?"Couldn’t send the link: "+error.message:`Check ${email} for a sign-in link and open it in this browser.`};
   const out=async()=>{await sb.auth.signOut();location.reload()};$("#signOut").onclick=out;$("#gateSignOut").onclick=out;
   sb.auth.onAuthStateChange((ev,session)=>{if(session&&!booted)setTimeout(()=>start(session),0)});
   sb.auth.getSession().then(({data})=>{if(data.session)start(data.session);else gate("signin","")});
