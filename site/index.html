@@ -845,6 +845,42 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .ai-newbtn{flex-shrink:0;align-self:flex-start;margin:0 0 6px;padding:8px 12px;border:0;border-radius:10px;background:var(--ai-grad);color:#fff;font:600 13px/1 var(--body);cursor:pointer}
 .ai-foot{margin:0;padding:0 12px 10px;font-size:11px;color:var(--muted);background:var(--surface);text-align:center}
 @media (max-width:600px){.ai-panel{left:0;right:0;width:auto;height:100dvh;bottom:auto;border-left:0}}
+
+/* ---------- Phones ---------- */
+nav.tabs{overflow-x:auto;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{white-space:nowrap;flex:none}
+.ai-input{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+@media (max-width:600px){
+  /* 16px stops iOS zooming into a field when it gets focus */
+  input,select,textarea,.field,.slot select,.ai-input textarea{font-size:16px!important}
+  .wide,.themes .tl,.acct .shared{display:none}
+  header.top{padding-block:12px 0}
+  .topline{align-items:flex-start}
+  .dates{font-size:12px;margin-top:4px}
+  .resortbar{grid-template-columns:minmax(0,1fr) auto;margin-top:10px}
+  .resort-now .nm{font-size:15px}.resort-now .lbl{font-size:10px}
+  #editResort{padding:6px 10px;font-size:13px}
+  .acct{gap:6px 10px;margin-top:6px}
+  .themes button{min-width:36px;min-height:32px;padding:2px 8px;font-size:14px}
+  nav.tabs{margin-top:10px;gap:0}
+  nav.tabs button{padding:10px 8px;font-size:14px;letter-spacing:.02em}
+  .ridge{height:48px}
+  main{padding-block:12px 32px}
+  .mapbox{height:42vh;min-height:260px}
+  .maplegend{font-size:11px;gap:4px 8px;padding:4px 8px;left:6px;bottom:6px;max-width:calc(100% - 12px)}
+  .card{padding:12px;gap:4px 10px}
+  .grade{width:44px}
+  .desc,.sig,.tags{grid-column:1/-1}
+  .ai-input textarea{min-height:44px}
+}
+@media (pointer:coarse){
+  .chip{min-height:36px;padding:6px 12px}
+  .btn{min-height:38px}.btn.small{min-height:34px}
+  input[type=checkbox]{width:20px;height:20px}
+  .booked{min-height:32px}
+  .ai-chip{padding:12px}
+}
+html:has(.ai-panel:not([hidden])) body{overflow:hidden}
 </style>
 
 <div class="gate" id="gate">
@@ -872,7 +908,7 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
     <div class="topline">
     <div class="brand">
       <h1>Tignes <span>Table</span> Planner</h1>
-      <div class="dates">Sat 2 Jan – Sat 9 Jan 2027 · Tignes le Lac · Le Lavachet · Val Claret</div>
+      <div class="dates">Sat 2 Jan – Sat 9 Jan 2027<span class="wide"> · Tignes le Lac · Le Lavachet · Val Claret</span></div>
     </div>
     <button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button>
     </div>
@@ -888,7 +924,7 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
         <button class="btn primary" id="editResort" aria-expanded="false" aria-controls="setter">Set my resort</button>
       </div>
     </div>
-    <div class="acct" id="acct" hidden><span>Signed in as <b id="who"></b></span><span class="sync" id="syncState" role="status"></span><span class="shared">Shared live with everyone on the trip</span><span class="themes" role="group" aria-label="Colour scheme">Theme: <button type="button" data-s="auto">Auto</button><button type="button" data-s="powder">❄ Powder</button><button type="button" data-s="alpenglow">🌄 Alpenglow</button><button type="button" data-s="night">🌙 Night ski</button></span><button class="btn small" id="signOut">Sign out</button></div>
+    <div class="acct" id="acct" hidden><span>Signed in as <b id="who"></b></span><span class="sync" id="syncState" role="status"></span><span class="shared">Shared live with everyone on the trip</span><span class="themes" role="group" aria-label="Colour scheme">Theme: <button type="button" data-s="auto">Auto</button><button type="button" data-s="powder" title="Powder">❄<span class="tl"> Powder</span></button><button type="button" data-s="alpenglow" title="Alpenglow">🌄<span class="tl"> Alpenglow</span></button><button type="button" data-s="night" title="Night ski">🌙<span class="tl"> Night ski</span></button></span><button class="btn small" id="signOut">Sign out</button></div>
     <div class="setter" id="setter" hidden>
       <div class="setter-grid">
         <div>
@@ -917,9 +953,9 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-eat" aria-selected="true" aria-controls="view-eat">Restaurants</button>
-      <button role="tab" id="tab-slopes" aria-selected="false" aria-controls="view-slopes">On the slopes</button>
+      <button role="tab" id="tab-slopes" aria-selected="false" aria-controls="view-slopes"><span class="wide">On the </span>slopes</button>
       <button role="tab" id="tab-week" aria-selected="false" aria-controls="view-week">My week <span class="count" id="planCount">0</span></button>
-      <button role="tab" id="tab-share" aria-selected="false" aria-controls="view-share">Share / Export</button>
+      <button role="tab" id="tab-share" aria-selected="false" aria-controls="view-share">Share<span class="wide"> / Export</span></button>
     </nav>
   </div>
 </header>
@@ -1062,7 +1098,7 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
   <div class="ai-log" id="aiLog" aria-live="polite"></div>
   <div class="ai-hist" id="aiHist" hidden></div>
   <form class="ai-input" id="aiForm">
-    <textarea id="aiText" rows="1" maxlength="2000" placeholder="Ask about restaurants or change the plan…" aria-label="Message the trip assistant"></textarea>
+    <textarea id="aiText" rows="1" maxlength="2000" placeholder="Ask anything about the trip…" aria-label="Message the trip assistant"></textarea>
     <button class="ai-send" id="aiSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button>
   </form>
   <p class="ai-foot">AI can make mistakes. Check bookings with the restaurant.</p>
