@@ -62,3 +62,4 @@ How it works:
 - The function acts with the signed-in member's own token, so the same access rules apply.
 - The OpenRouter key is stored only as the function secret `OPENROUTER_API_KEY`. It never goes in the page or the repo.
 - An optional `ASSISTANT_MODEL` secret overrides the default model, `anthropic/claude-sonnet-5.5`.
+- Conversations are saved in `chat_sessions` and `chat_messages`. Each person sees only their own chats, can reopen any of them, and the last one opens automatically. The function sends the model the most recent 16 messages of the open chat.

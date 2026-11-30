@@ -189,8 +189,6 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   if (req.method !== "POST") return json(req, { error: "Use POST" }, 405);
   try {
-    const key = Deno.env.get("OPENROUTER_API_KEY");
-    if (!key) return json(req, { error: "The assistant isn't configured yet: OPENROUTER_API_KEY secret is missing." }, 503);
     const auth = req.headers.get("Authorization") ?? "";
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
     const { data: u } = await sb.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
@@ -198,12 +196,42 @@ Deno.serve(async (req) => {
     const t = await sb.from("trips").select("id,name,start_date,end_date,resort,max_walk").order("start_date").limit(1);
     if (t.error) throw t.error;
     if (!t.data?.length) return json(req, { error: "You aren't on this trip's list." }, 403);
+    const key = Deno.env.get("OPENROUTER_API_KEY");
+    if (!key) return json(req, { error: "The assistant isn't configured yet: OPENROUTER_API_KEY secret is missing." }, 503);
 
+    // The conversation is stored in chat_sessions / chat_messages (private to each person).
     const body = await req.json().catch(() => ({}));
-    const history = (Array.isArray(body.messages) ? body.messages : [])
-      .filter((m: Row) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
-      .slice(-MAX_HISTORY).map((m: Row) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
-    if (!history.length || history[history.length - 1].role !== "user") return json(req, { error: "Send a message." }, 400);
+    const text = typeof body.message === "string" ? body.message.trim().slice(0, MAX_CHARS) : "";
+    if (!text) return json(req, { error: "Send a message." }, 400);
+    let sessionId: string | null = typeof body.session_id === "string" ? body.session_id : null;
+    const history: Row[] = [];
+    if (sessionId) {
+      const own = await sb.from("chat_sessions").select("id").eq("id", sessionId).maybeSingle();
+      if (!own.data) sessionId = null;
+      else {
+        const h = await sb.from("chat_messages").select("role,content").eq("session_id", sessionId).order("id", { ascending: false }).limit(MAX_HISTORY - 1);
+        if (h.error) throw h.error;
+        history.push(...(h.data as Row[]).reverse().map((m) => ({ role: m.role, content: m.content })));
+      }
+    }
+    history.push({ role: "user", content: text });
+    const finish = async (reply: string) => {
+      let saved = true, title: string | undefined;
+      try {
+        if (!sessionId) {
+          title = text.length > 60 ? text.slice(0, 57).trimEnd() + "…" : text;
+          const s = await sb.from("chat_sessions").insert({ trip_id: ctx.trip.id, title }).select("id").single();
+          if (s.error) throw s.error; sessionId = s.data.id;
+        }
+        const m = await sb.from("chat_messages").insert([
+          { session_id: sessionId, role: "user", content: text },
+          { session_id: sessionId, role: "assistant", content: reply || "(no answer)", changed: ctx.changed },
+        ]);
+        if (m.error) throw m.error;
+        await sb.from("chat_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sessionId);
+      } catch (e) { saved = false; console.error("save chat", e); }
+      return json(req, { reply, changed: ctx.changed, actions, session_id: sessionId, title, saved });
+    };
 
     const rs = await sb.from("restaurants").select("data,zone");
     if (rs.error) throw rs.error;
@@ -212,10 +240,10 @@ Deno.serve(async (req) => {
       rest.filter((r) => r.zone === z && r.rating?.value).sort((x, y) => y.rating.value - x.rating.value || (y.rating.count ?? 0) - (x.rating.count ?? 0))
         .forEach((r, i, all) => { r.rank = `#${i + 1} of ${all.length} rated ${z === "slope" ? "on the slopes" : "in the villages"}`; });
     }
+    const actions: string[] = [];
     const ctx: Ctx = { sb, trip: t.data[0], rest, byId: new Map(rest.map((r) => [r.id, r])), email: u.user.email, changed: false };
 
     const messages: Row[] = [{ role: "system", content: systemPrompt(ctx) }, ...history];
-    const actions: string[] = [];
     for (let round = 0; round < MAX_ROUNDS; round++) {
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
@@ -229,7 +257,7 @@ Deno.serve(async (req) => {
       }
       const msg = out.choices[0].message;
       messages.push({ role: "assistant", content: msg.content ?? "", ...(msg.tool_calls?.length ? { tool_calls: msg.tool_calls } : {}) });
-      if (!msg.tool_calls?.length) return json(req, { reply: msg.content ?? "", changed: ctx.changed, actions });
+      if (!msg.tool_calls?.length) return await finish(msg.content ?? "");
       for (const call of msg.tool_calls) {
         let result: unknown;
         try {
@@ -239,7 +267,7 @@ Deno.serve(async (req) => {
         messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
       }
     }
-    return json(req, { reply: "I took too many steps on that one. Could you ask in a simpler way?", changed: ctx.changed, actions });
+    return await finish("I took too many steps on that one. Could you ask in a simpler way?");
   } catch (e) {
     console.error(e);
     return json(req, { error: "Something went wrong in the assistant. Try again." }, 500);
