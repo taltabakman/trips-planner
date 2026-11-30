@@ -1,0 +1,567 @@
+[
+  {
+    "id": "le-panoramic-la-table",
+    "name": "Le Panoramic – La Table",
+    "side": "Tignes",
+    "sector": "Grande Motte",
+    "lat": 45.42349,
+    "lng": 6.89086,
+    "altitude_m": 3032,
+    "type": "Table service",
+    "categories": [
+      "Fine dining",
+      "Grill & steak",
+      "Savoyard"
+    ],
+    "cuisine": "Alpine gastronomy, meats cooked over embers, strong wine list",
+    "price": "€€€€",
+    "meals": [
+      "lunch"
+    ],
+    "description": "The highest table in the resort, at the top of the Grande Motte funicular, run by the Bouvier family (Maison Bouvier). Open kitchen with a large fireplace and glacier views; Gault&Millau 14/20.",
+    "signature": [
+      "Dry-aged côte de bœuf",
+      "Bone marrow grilled on embers with truffle",
+      "Whole suckling pig on the hearth",
+      "Savoyard beignet with Beaufort",
+      "Dessert buffet"
+    ],
+    "access": "Top of the Perce-Neige funicular from Val Claret (upper station 3,032 m); ski down the Grande Motte glacier pistes afterwards",
+    "pedestrian_access": true,
+    "website": "https://www.maison-bouvier.com/le-panoramic-restaurant-tignes/",
+    "booking_url": "https://bookings.zenchef.com/results?rid=352860",
+    "booking_method": "online",
+    "phone": "+33 4 79 06 47 21",
+    "book_ahead": true,
+    "hours": "Lunch daily, season 21 Nov 2026 – 2 May 2027 (venue open roughly 9:00–15:30/16:30; sources differ)",
+    "notes": "Boots off at the door (slippers provided). À la carte roughly €75–150 pp. Special 'Soirées Glacier' dinners (e.g. 23 & 30 Dec; €148 incl. funicular, optional guided descent) – none listed in early January. Funicular-dependent: may close in storms/high wind.",
+    "confidence": "high",
+    "rating": {
+      "value": 4.4,
+      "count": 1562,
+      "source": "Google",
+      "url": "https://wanderlog.com/place/details/2703798/le-panoramic",
+      "rank_note": "Wanderlog-quoted Google rating (TripAdvisor 4.2/649); one Google listing covers all Panoramic outlets"
+    }
+  },
+  {
+    "id": "le-panoramic-la-cantine-snack",
+    "name": "Le Panoramic – La Cantine & Le Snack",
+    "side": "Tignes",
+    "sector": "Grande Motte",
+    "lat": 45.42349,
+    "lng": 6.89086,
+    "altitude_m": 3032,
+    "type": "Self-service",
+    "categories": [
+      "Italian & pizza",
+      "Burgers & pub",
+      "Café & light"
+    ],
+    "cuisine": "Casual self-service: pizzas, soups, salads, burgers, fresh pasta, pastries; snack counter for take-away",
+    "price": "€€",
+    "meals": [
+      "lunch"
+    ],
+    "description": "The casual side of Le Panoramic in the same building at 3,032 m: a self-service 'Cantine' plus a take-away snack on the terrace.",
+    "signature": [
+      "Pizza",
+      "Fresh pasta",
+      "Burgers",
+      "House pastries"
+    ],
+    "access": "Top of the Perce-Neige funicular from Val Claret; same building as Le Panoramic",
+    "pedestrian_access": true,
+    "website": "https://www.maison-bouvier.com/le-panoramic-restaurant-tignes/",
+    "booking_url": null,
+    "booking_method": "walk-in",
+    "phone": "+33 4 79 06 47 21",
+    "book_ahead": false,
+    "hours": "Lunch daily in winter; snack ~11:00–15:00 (snack opens from first school holidays)",
+    "notes": "Terrace with glacier views; bitterly cold on bad days. Rating shown is the shared Le Panoramic Google listing.",
+    "confidence": "high",
+    "rating": {
+      "value": 4.4,
+      "count": 1562,
+      "source": "Google",
+      "url": "https://wanderlog.com/place/details/2703798/le-panoramic",
+      "rank_note": "Wanderlog-quoted Google rating (TripAdvisor 4.2/649); one Google listing covers all Panoramic outlets"
+    }
+  },
+  {
+    "id": "le-palet",
+    "name": "Le Palet – Maison Bouvier",
+    "side": "Tignes",
+    "sector": "Palet / Aiguille Percée",
+    "lat": 45.45323,
+    "lng": 6.88147,
+    "altitude_m": 2431,
+    "type": "Self-service",
+    "categories": [
+      "Savoyard",
+      "Burgers & pub",
+      "Après-ski"
+    ],
+    "cuisine": "Neo-Savoyard mountain canteen with street-food touches",
+    "price": "€€",
+    "meals": [
+      "lunch"
+    ],
+    "description": "Large Maison Bouvier mountain canteen in the Palet–Tichot sector facing the Col du Palet, serving homemade Savoyard and street-food dishes with live music/DJs at lunch.",
+    "signature": [
+      "Diots with polenta",
+      "Croziflette",
+      "Signature hot dog",
+      "Poke bowl",
+      "Churros with chocolate"
+    ],
+    "access": "Palet–Tichot sector above Val Claret: reached on skis via the Tichot chairlift (near the Grattalu chairlift)",
+    "pedestrian_access": true,
+    "website": "https://www.maison-bouvier.com/le-palet-restaurant/",
+    "booking_url": null,
+    "booking_method": "walk-in",
+    "phone": "+33 4 85 58 00 15",
+    "book_ahead": false,
+    "hours": "Lunch daily, season 21 Nov 2026 – 2 May 2027",
+    "notes": "Order via screens inside; à la carte about €30–50. Low Google score likely includes reviews from before the Bouvier takeover; recent press is positive. Older listings point to les-suites-du-nevada.com.",
+    "confidence": "high",
+    "rating": {
+      "value": 2.8,
+      "count": 413,
+      "source": "Google",
+      "url": "https://wanderlog.com/place/details/3113136/le-palet-maison-bouvier",
+      "rank_note": "Wanderlog-quoted Google rating (TripAdvisor 3.5/37); may mix pre-takeover reviews"
+    }
+  },
+  {
+    "id": "lalpage-des-chaudannes-lo-soli",
+    "name": "Lo Soli – L'Alpage des Chaudannes (restaurant)",
+    "side": "Tignes",
+    "sector": "Palet / Aiguille Percée",
+    "lat": 45.48202,
+    "lng": 6.90552,
+    "altitude_m": 2438,
+    "type": "Table service",
+    "categories": [
+      "Savoyard",
+      "French & bistro"
+    ],
+    "cuisine": "Bistro-style Savoyard/French with a short menu",
+    "price": "€€€",
+    "meals": [
+      "lunch"
+    ],
+    "description": "Chalet restaurant on the sunny Aiguille Percée/Chaudannes slopes above Tignes le Lac, with a big terrace looking over the lake and Val Claret.",
+    "signature": [
+      "Tomahawk steak to share",
+      "Low-temperature chicken",
+      "Gnocchi",
+      "Entrecôte with mushroom sauce",
+      "Hot 'diot des montagnes'"
+    ],
+    "access": "Top of the Chaudannes chairlift from Tignes le Lac / Le Lavachet (Aiguille Percée massif); snow-front location ('front de neige')",
+    "pedestrian_access": true,
+    "website": "http://restaurant-losoli.fr/",
+    "booking_url": null,
+    "booking_method": "phone",
+    "phone": "+33 4 79 06 07 42",
+    "book_ahead": true,
+    "hours": "Daily 9:00–16:30 in winter, December–May, subject to lift access",
+    "notes": "Sun terrace; queues at peak lunch. Older sites (restaurant-altitude-tignes.com, restaurant-tignes.com) no longer resolve; L'Alpage and Lo Soli now appear as one business. Wanderlog flagged 'temporarily closed' (probably seasonal).",
+    "confidence": "medium",
+    "rating": {
+      "value": 4.1,
+      "count": 672,
+      "source": "Google",
+      "url": "https://wanderlog.com/place/details/2703825/lo-soli-lalpage-des-chaudannes",
+      "rank_note": "Wanderlog-quoted Google rating for the combined 'Lo Soli - L'Alpage des Chaudannes' listing (TripAdvisor 4.2/359)"
+    }
+  },
+  {
+    "id": "lo-soli-cantina",
+    "name": "Lo Soli – La Cantina des Montagnes",
+    "side": "Tignes",
+    "sector": "Palet / Aiguille Percée",
+    "lat": 45.48202,
+    "lng": 6.90552,
+    "altitude_m": 2438,
+    "type": "Self-service",
+    "categories": [
+      "Savoyard",
+      "Café & light"
+    ],
+    "cuisine": "Self-service and quick 'mountain snacking': soup of the day, diots, sandwiches",
+    "price": "€€",
+    "meals": [
+      "lunch"
+    ],
+    "description": "Self-service and snack side of Lo Soli, for a quick refuel on the terrace above Tignes le Lac.",
+    "signature": [
+      "Soup of the day",
+      "Hot diot sandwich",
+      "Ham-cheese-mustard sandwich"
+    ],
+    "access": "Top of the Chaudannes chairlift from Tignes le Lac / Le Lavachet",
+    "pedestrian_access": true,
+    "website": "http://restaurant-losoli.fr/",
+    "booking_url": null,
+    "booking_method": "walk-in",
+    "phone": "+33 4 79 06 07 42",
+    "book_ahead": false,
+    "hours": "Daily ~9:00–16:30 in winter, lift-dependent",
+    "notes": "Take-away available. Rating is the shared Lo Soli Google listing.",
+    "confidence": "medium",
+    "rating": {
+      "value": 4.1,
+      "count": 672,
+      "source": "Google",
+      "url": "https://wanderlog.com/place/details/2703825/lo-soli-lalpage-des-chaudannes",
+      "rank_note": "Wanderlog-quoted Google rating for the combined 'Lo Soli - L'Alpage des Chaudannes' listing (TripAdvisor 4.2/359)"
+    }
+  },
+  {
+    "id": "le-bollin",
+    "name": "Le Bollin",
+    "side": "Tignes",
+    "sector": "Val Claret / Bollin",
+    "lat": 45.45224,
+    "lng": 6.90482,
+    "altitude_m": 2214,
+    "type": "Table service",
+    "categories": [
+      "French & bistro",
+      "Burgers & pub",
+      "Après-ski"
+    ],
+    "cuisine": "Bistro-style table service plus snack (burgers, poke bowls, Savoyard dishes)",
+    "price": "€€€",
+    "meals": [
+      "lunch",
+      "apres"
+    ],
+    "description": "Chalet at the top of the Bollin chairlift above Val Claret with 360° views; table-service bistro, a snack, and a DJ après-ski on the terrace.",
+    "signature": [
+      "Crozets",
+      "Burgers",
+      "Crème brûlée",
+      "Tarte tatin",
+      "Rosé on the terrace"
+    ],
+    "access": "Top of the Bollin chairlift (6-seat, 2,107→2,214 m) from Val Claret; on the way to the Tufs chair and Tovière",
+    "pedestrian_access": true,
+    "website": "https://www.bollin-tignes.com/",
+    "booking_url": "https://bookings.zenchef.com/results?rid=388219&pid=1001",
+    "booking_method": "online",
+    "phone": "+33 4 79 06 46 44",
+    "book_ahead": true,
+    "hours": "Daily 9:00–17:00 in winter; restaurant service until 15:00, DJ après-ski 15:00–17:00",
+    "notes": "Booking strongly recommended for the restaurant; snack and après need no booking. Pedestrian lift pass available. Mixed reviews on food value. Bollin lift is a free beginner lift.",
+    "confidence": "high",
+    "rating": {
+      "value": 4.0,
+      "count": 728,
+      "source": "Google",
+      "url": "https://wanderlog.com/place/details/3557729/le-bollin",
+      "rank_note": "Wanderlog-quoted Google rating (TripAdvisor 3.9/78); Restoranking shows Google 8/10 on 751 reviews"
+    }
+  },
+  {
+    "id": "le-drole-dendroit",
+    "name": "Le Drôle d'Endroit",
+    "side": "Tignes",
+    "sector": "Lac de Tignes (snow front)",
+    "lat": null,
+    "lng": null,
+    "altitude_m": 2100,
+    "type": "Table service",
+    "categories": [
+      "French & bistro",
+      "Après-ski"
+    ],
+    "cuisine": "Classic French brasserie",
+    "price": "€€",
+    "meals": [
+      "lunch",
+      "apres",
+      "dinner"
+    ],
+    "description": "New (2025-26) 250 m² Maison Bouvier brasserie in the former DDE building at Tignes le Lac, with a ski-in/ski-out terrace overlooking the lake.",
+    "signature": [],
+    "access": "Tignes le Lac snow front, 299 promenade de Tovière; ski in at the bottom of the Le Lac runs",
+    "pedestrian_access": true,
+    "website": "https://www.maison-bouvier.com/le-drole-dendroit/",
+    "booking_url": null,
+    "booking_method": null,
+    "phone": null,
+    "book_ahead": true,
+    "hours": "Daily from breakfast to dinner, winter 2026-27 (opens 9 Nov; breakfast from 16 Nov)",
+    "notes": "Borderline: it is a village-edge brasserie, included only because it advertises a ski-in terrace. Table enquiries by email dde@maison-bouvier.com. Coordinates not found.",
+    "confidence": "medium",
+    "rating": null
+  },
+  {
+    "id": "la-ferme-des-3-capucines",
+    "name": "La Ferme des 3 Capucines",
+    "side": "Tignes",
+    "sector": "Lac de Tignes (snow front)",
+    "lat": 45.47304,
+    "lng": 6.91121,
+    "altitude_m": null,
+    "type": "Table service",
+    "categories": [
+      "Savoyard"
+    ],
+    "cuisine": "Farm restaurant with its own cheeses: raclette, fondue, tartiflette, chef's dishes",
+    "price": "€€€",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "description": "Working farm at the entrance to Tignes le Lac making its own Beaufort, tomme and raclette, served in a rustic dining room; one of the best-rated tables in Tignes.",
+    "signature": [
+      "Fondue de tomme au cidre",
+      "Raclette with farm cheese",
+      "Escargots",
+      "Œuf parfait with chestnuts and mushrooms"
+    ],
+    "access": "At the edge of Tignes le Lac (Route de la Ferme); ski access not confirmed by any source – a reviewer mentions the Paquis chairlift nearby",
+    "pedestrian_access": true,
+    "website": "https://www.ferme3capucines.com/",
+    "booking_url": "https://booking.ferme3capucines.com/",
+    "booking_method": "online",
+    "phone": "+33 4 79 06 35 10",
+    "book_ahead": true,
+    "hours": "Lunch Thu–Sun 12:00–13:30; dinner Tue–Sun 19:00–21:30; closed Monday",
+    "notes": "Low confidence that this is genuinely 'on the slopes' – include only if the planner wants near-piste options. Menu around €50–65. Lunch can be booked by phone.",
+    "confidence": "low",
+    "rating": {
+      "value": 4.7,
+      "count": 1234,
+      "source": "Google",
+      "url": "https://wanderlog.com/place/details/2262433",
+      "rank_note": "Wanderlog-quoted Google rating (TripAdvisor 4.6/1105)"
+    }
+  },
+  {
+    "id": "letoile-des-neiges",
+    "name": "L'Etoile des Neiges",
+    "side": "Tignes",
+    "sector": "Les Brévières",
+    "lat": 45.5068,
+    "lng": 6.9215,
+    "altitude_m": 1550,
+    "type": "Table service",
+    "categories": [
+      "Savoyard",
+      "Italian & pizza",
+      "French & bistro"
+    ],
+    "cuisine": "Brasserie mixing Italian and Savoyard dishes; seafood specials",
+    "price": "€€",
+    "meals": [
+      "lunch",
+      "apres",
+      "dinner"
+    ],
+    "description": "Large piste-side brasserie in Les Brévières, opposite the chairlift, with a south-facing terrace overlooking the Tignes dam and an indoor fireplace.",
+    "signature": [
+      "Pizzas",
+      "Steak tartare with fries",
+      "Raclette",
+      "Oysters and scallops",
+      "Tarte aux myrtilles",
+      "Homemade mulled wine"
+    ],
+    "access": "Ski in at the end of the runs down to Les Brévières village, opposite the Brévières chairlift",
+    "pedestrian_access": true,
+    "website": "https://www.letoiledesneiges.com/",
+    "booking_url": null,
+    "booking_method": "phone",
+    "phone": "+33 4 79 06 41 16",
+    "book_ahead": false,
+    "hours": "Daily 9:00–22:30, food 11:00–22:30; reopens early December",
+    "notes": "Has its own snack counter (paninis, waffles, fries) for take-away. Coordinates approximate (village centre of Les Brévières).",
+    "confidence": "medium",
+    "rating": {
+      "value": 4.3,
+      "count": 625,
+      "source": "Google",
+      "url": "https://restoranking.fr/r/letoiles-des-neiges_217532/",
+      "rank_note": "Restoranking shows Google 8.6/10 on 625 reviews (=4.3/5); TripAdvisor 9/10 on 66"
+    }
+  },
+  {
+    "id": "la-sachette",
+    "name": "La Sachette",
+    "side": "Tignes",
+    "sector": "Les Brévières",
+    "lat": 45.5065,
+    "lng": 6.9205,
+    "altitude_m": 1550,
+    "type": "Table service",
+    "categories": [
+      "Savoyard",
+      "French & bistro"
+    ],
+    "cuisine": "Traditional Savoyard and French",
+    "price": "€€",
+    "meals": [
+      "lunch"
+    ],
+    "description": "Popular hotel-restaurant at the foot of the Sache run in Les Brévières, about 50 m from the pistes.",
+    "signature": [
+      "Raclette",
+      "Penne with trompettes and foie gras",
+      "Cheeseburger with homemade fries",
+      "Seafood cassolette",
+      "Tarte Tatin"
+    ],
+    "access": "Bottom of the black Sache run (or via Myosotis/Courniche) into Les Brévières",
+    "pedestrian_access": true,
+    "website": "http://www.la-sachette.fr/restaurant/",
+    "booking_url": null,
+    "booking_method": "phone",
+    "phone": "+33 4 79 06 40 32",
+    "book_ahead": true,
+    "hours": "Lunch daily 11:30–14:30 (per Sluurpy; no evening service listed)",
+    "notes": "Some guides say 'not strictly on the mountain' – it is village-edge but skiable to. Coordinates approximate.",
+    "confidence": "medium",
+    "rating": {
+      "value": 4.5,
+      "count": 186,
+      "source": "Google",
+      "url": "https://www.sluurpy.fr/tignes/restaurant/2042100/la-sachette",
+      "rank_note": "Sluurpy-quoted Google rating (TripAdvisor 4.5/311)"
+    }
+  },
+  {
+    "id": "larmailly",
+    "name": "L'Armailly",
+    "side": "Tignes",
+    "sector": "Les Brévières",
+    "lat": 45.50711,
+    "lng": 6.92077,
+    "altitude_m": 1550,
+    "type": "Table service",
+    "categories": [
+      "Savoyard",
+      "Italian & pizza",
+      "Grill & steak"
+    ],
+    "cuisine": "Savoyard, pizzas, pastas and steaks",
+    "price": "€€",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "description": "Restaurant-pizzeria on the main road of Les Brévières next to the piste, with a shaded terrace; popular with locals.",
+    "signature": [
+      "Steak with Savoyarde potatoes",
+      "Goat-cheese tartiflette",
+      "Pizzas"
+    ],
+    "access": "Reach Les Brévières via Rhododendron (blue), Myosotis and Chardons/Pavot (red) from Le Lavachet, or Courniche + Myosotis from Le Lac",
+    "pedestrian_access": true,
+    "website": "http://www.armailly.com/",
+    "booking_url": null,
+    "booking_method": "phone",
+    "phone": "+33 4 79 06 41 82",
+    "book_ahead": true,
+    "hours": "Lunch 12:00–14:30, dinner 19:00–22:00",
+    "notes": "On the road 'near the piste' rather than on the snow – short walk in boots. Busy at lunch; book in peak weeks.",
+    "confidence": "medium",
+    "rating": {
+      "value": 4.4,
+      "count": 277,
+      "source": "Google",
+      "url": "https://wanderlog.com/place/details/2703835/larmailly",
+      "rank_note": "Wanderlog-quoted Google rating (TripAdvisor 4.2/225)"
+    }
+  },
+  {
+    "id": "la-bouida",
+    "name": "La Bouida",
+    "side": "Tignes",
+    "sector": "Les Brévières",
+    "lat": null,
+    "lng": null,
+    "altitude_m": 1550,
+    "type": "Table service",
+    "categories": [
+      "Savoyard",
+      "Italian & pizza",
+      "Crêpes"
+    ],
+    "cuisine": "Regional Savoyard specialities, pizzas, raclette, crêpes",
+    "price": "€€",
+    "meals": [
+      "lunch",
+      "apres",
+      "dinner"
+    ],
+    "description": "Family-run alpine restaurant in Les Brévières with a large terrace at the foot of the slopes looking up the Sache area.",
+    "signature": [
+      "Raclette",
+      "Fondue",
+      "Pierrade",
+      "Pizzas",
+      "Ice-cream sundaes"
+    ],
+    "access": "Foot of the slopes in Les Brévières, at the end of the Sache runs",
+    "pedestrian_access": true,
+    "website": "https://www.labouida.com/",
+    "booking_url": null,
+    "booking_method": "phone",
+    "phone": "+33 4 79 06 35 03",
+    "book_ahead": false,
+    "hours": "Non-stop 8:00–22:00 in winter",
+    "notes": "Take-away available. Rating and coordinates not found.",
+    "confidence": "medium",
+    "rating": null
+  },
+  {
+    "id": "o-1800",
+    "name": "Ô 1800",
+    "side": "Tignes",
+    "sector": "Tignes 1800",
+    "lat": 45.49589,
+    "lng": 6.92573,
+    "altitude_m": 1800,
+    "type": "Table service",
+    "categories": [
+      "French & bistro",
+      "Savoyard",
+      "Après-ski"
+    ],
+    "cuisine": "Local and French dishes, burgers",
+    "price": "€€",
+    "meals": [
+      "lunch",
+      "apres",
+      "dinner"
+    ],
+    "description": "Restaurant-bar on the Kalinda village square at Tignes 1800 (Les Boisses), handy for lunch or an après drink at the bottom of the 1800 runs.",
+    "signature": [
+      "Burger",
+      "Cordon bleu",
+      "Baby potatoes"
+    ],
+    "access": "Kalinda village at Tignes 1800 / Les Boisses, at the foot of the runs down to 1800",
+    "pedestrian_access": true,
+    "website": "http://www.restaurant1800.fr/",
+    "booking_url": null,
+    "booking_method": "phone",
+    "phone": "+33 4 79 08 71 15",
+    "book_ahead": false,
+    "hours": null,
+    "notes": "Village restaurant rather than a mountain hut; slope access not explicitly confirmed. Mixed reviews (portions, prices).",
+    "confidence": "low",
+    "rating": {
+      "value": 3.9,
+      "count": 361,
+      "source": "Google",
+      "url": "https://wanderlog.com/place/details/2991468",
+      "rank_note": "Wanderlog-quoted Google rating (TripAdvisor 3.9/229)"
+    }
+  }
+]

@@ -1,0 +1,1525 @@
+[
+ {
+  "id": "le-panoramic-la-table",
+  "name": "Le Panoramic – La Table",
+  "side": "Tignes",
+  "sector": "Grande Motte",
+  "village": "Tignes",
+  "lat": 45.42349,
+  "lng": 6.89086,
+  "altitude_m": 3032,
+  "type": "Table service",
+  "categories": [
+   "Fine dining",
+   "Grill & steak",
+   "Savoyard"
+  ],
+  "cuisine": "Alpine gastronomy, meats cooked over embers, strong wine list",
+  "price": "€€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "The highest table in the resort, at the top of the Grande Motte funicular, run by the Bouvier family (Maison Bouvier). Open kitchen with a large fireplace and glacier views; Gault&Millau 14/20.",
+  "signature": [
+   "Dry-aged côte de bœuf",
+   "Bone marrow grilled on embers with truffle",
+   "Whole suckling pig on the hearth",
+   "Savoyard beignet with Beaufort",
+   "Dessert buffet"
+  ],
+  "access": "Top of the Perce-Neige funicular from Val Claret (upper station 3,032 m); ski down the Grande Motte glacier pistes afterwards",
+  "pedestrian_access": true,
+  "website": "https://www.maison-bouvier.com/le-panoramic-restaurant-tignes/",
+  "booking_url": "https://bookings.zenchef.com/results?rid=352860",
+  "booking_method": "online",
+  "phone": "+33 4 79 06 47 21",
+  "book_ahead": true,
+  "hours": "Lunch daily, season 21 Nov 2026 – 2 May 2027 (venue open roughly 9:00–15:30/16:30; sources differ)",
+  "notes": "Boots off at the door (slippers provided). À la carte roughly €75–150 pp. Special 'Soirées Glacier' dinners (e.g. 23 & 30 Dec; €148 incl. funicular, optional guided descent) – none listed in early January. Funicular-dependent: may close in storms/high wind.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.4,
+   "count": 1562,
+   "source": "Google",
+   "url": "https://wanderlog.com/place/details/2703798/le-panoramic",
+   "rank": "Wanderlog-quoted Google rating (TripAdvisor 4.2/649); one Google listing covers all Panoramic outlets"
+  }
+ },
+ {
+  "id": "le-panoramic-la-cantine-snack",
+  "name": "Le Panoramic – La Cantine & Le Snack",
+  "side": "Tignes",
+  "sector": "Grande Motte",
+  "village": "Tignes",
+  "lat": 45.42349,
+  "lng": 6.89086,
+  "altitude_m": 3032,
+  "type": "Self-service",
+  "categories": [
+   "Italian & pizza",
+   "Burgers & pub",
+   "Café & light"
+  ],
+  "cuisine": "Casual self-service: pizzas, soups, salads, burgers, fresh pasta, pastries; snack counter for take-away",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "The casual side of Le Panoramic in the same building at 3,032 m: a self-service 'Cantine' plus a take-away snack on the terrace.",
+  "signature": [
+   "Pizza",
+   "Fresh pasta",
+   "Burgers",
+   "House pastries"
+  ],
+  "access": "Top of the Perce-Neige funicular from Val Claret; same building as Le Panoramic",
+  "pedestrian_access": true,
+  "website": "https://www.maison-bouvier.com/le-panoramic-restaurant-tignes/",
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 79 06 47 21",
+  "book_ahead": false,
+  "hours": "Lunch daily in winter; snack ~11:00–15:00 (snack opens from first school holidays)",
+  "notes": "Terrace with glacier views; bitterly cold on bad days. Rating shown is the shared Le Panoramic Google listing.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.4,
+   "count": 1562,
+   "source": "Google",
+   "url": "https://wanderlog.com/place/details/2703798/le-panoramic",
+   "rank": "Wanderlog-quoted Google rating (TripAdvisor 4.2/649); one Google listing covers all Panoramic outlets"
+  }
+ },
+ {
+  "id": "le-palet",
+  "name": "Le Palet – Maison Bouvier",
+  "side": "Tignes",
+  "sector": "Palet / Aiguille Percée",
+  "village": "Tignes",
+  "lat": 45.45323,
+  "lng": 6.88147,
+  "altitude_m": 2431,
+  "type": "Self-service",
+  "categories": [
+   "Savoyard",
+   "Burgers & pub",
+   "Après-ski"
+  ],
+  "cuisine": "Neo-Savoyard mountain canteen with street-food touches",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Large Maison Bouvier mountain canteen in the Palet–Tichot sector facing the Col du Palet, serving homemade Savoyard and street-food dishes with live music/DJs at lunch.",
+  "signature": [
+   "Diots with polenta",
+   "Croziflette",
+   "Signature hot dog",
+   "Poke bowl",
+   "Churros with chocolate"
+  ],
+  "access": "Palet–Tichot sector above Val Claret: reached on skis via the Tichot chairlift (near the Grattalu chairlift)",
+  "pedestrian_access": true,
+  "website": "https://www.maison-bouvier.com/le-palet-restaurant/",
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 85 58 00 15",
+  "book_ahead": false,
+  "hours": "Lunch daily, season 21 Nov 2026 – 2 May 2027",
+  "notes": "Order via screens inside; à la carte about €30–50. Low Google score likely includes reviews from before the Bouvier takeover; recent press is positive. Older listings point to les-suites-du-nevada.com.",
+  "confidence": "high",
+  "rating": {
+   "value": 2.8,
+   "count": 413,
+   "source": "Google",
+   "url": "https://wanderlog.com/place/details/3113136/le-palet-maison-bouvier",
+   "rank": "Wanderlog-quoted Google rating (TripAdvisor 3.5/37); may mix pre-takeover reviews"
+  }
+ },
+ {
+  "id": "lalpage-des-chaudannes-lo-soli",
+  "name": "Lo Soli – L'Alpage des Chaudannes (restaurant)",
+  "side": "Tignes",
+  "sector": "Palet / Aiguille Percée",
+  "village": "Tignes",
+  "lat": 45.48202,
+  "lng": 6.90552,
+  "altitude_m": 2438,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "French & bistro"
+  ],
+  "cuisine": "Bistro-style Savoyard/French with a short menu",
+  "price": "€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Chalet restaurant on the sunny Aiguille Percée/Chaudannes slopes above Tignes le Lac, with a big terrace looking over the lake and Val Claret.",
+  "signature": [
+   "Tomahawk steak to share",
+   "Low-temperature chicken",
+   "Gnocchi",
+   "Entrecôte with mushroom sauce",
+   "Hot 'diot des montagnes'"
+  ],
+  "access": "Top of the Chaudannes chairlift from Tignes le Lac / Le Lavachet (Aiguille Percée massif); snow-front location ('front de neige')",
+  "pedestrian_access": true,
+  "website": null,
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 06 07 42",
+  "book_ahead": true,
+  "hours": "Daily 9:00–16:30 in winter, December–May, subject to lift access",
+  "notes": "Sun terrace; queues at peak lunch. Older sites (restaurant-altitude-tignes.com, restaurant-tignes.com) no longer resolve; L'Alpage and Lo Soli now appear as one business. Wanderlog flagged 'temporarily closed' (probably seasonal).",
+  "confidence": "medium",
+  "rating": {
+   "value": 4.1,
+   "count": 672,
+   "source": "Google",
+   "url": "https://wanderlog.com/place/details/2703825/lo-soli-lalpage-des-chaudannes",
+   "rank": "Wanderlog-quoted Google rating for the combined 'Lo Soli - L'Alpage des Chaudannes' listing (TripAdvisor 4.2/359)"
+  }
+ },
+ {
+  "id": "lo-soli-cantina",
+  "name": "Lo Soli – La Cantina des Montagnes",
+  "side": "Tignes",
+  "sector": "Palet / Aiguille Percée",
+  "village": "Tignes",
+  "lat": 45.48202,
+  "lng": 6.90552,
+  "altitude_m": 2438,
+  "type": "Self-service",
+  "categories": [
+   "Savoyard",
+   "Café & light"
+  ],
+  "cuisine": "Self-service and quick 'mountain snacking': soup of the day, diots, sandwiches",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Self-service and snack side of Lo Soli, for a quick refuel on the terrace above Tignes le Lac.",
+  "signature": [
+   "Soup of the day",
+   "Hot diot sandwich",
+   "Ham-cheese-mustard sandwich"
+  ],
+  "access": "Top of the Chaudannes chairlift from Tignes le Lac / Le Lavachet",
+  "pedestrian_access": true,
+  "website": null,
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 79 06 07 42",
+  "book_ahead": false,
+  "hours": "Daily ~9:00–16:30 in winter, lift-dependent",
+  "notes": "Take-away available. Rating is the shared Lo Soli Google listing.",
+  "confidence": "medium",
+  "rating": {
+   "value": 4.1,
+   "count": 672,
+   "source": "Google",
+   "url": "https://wanderlog.com/place/details/2703825/lo-soli-lalpage-des-chaudannes",
+   "rank": "Wanderlog-quoted Google rating for the combined 'Lo Soli - L'Alpage des Chaudannes' listing (TripAdvisor 4.2/359)"
+  }
+ },
+ {
+  "id": "le-bollin",
+  "name": "Le Bollin",
+  "side": "Tignes",
+  "sector": "Val Claret / Bollin",
+  "village": "Tignes",
+  "lat": 45.45224,
+  "lng": 6.90482,
+  "altitude_m": 2214,
+  "type": "Table service",
+  "categories": [
+   "French & bistro",
+   "Burgers & pub",
+   "Après-ski"
+  ],
+  "cuisine": "Bistro-style table service plus snack (burgers, poke bowls, Savoyard dishes)",
+  "price": "€€€",
+  "meals": [
+   "lunch",
+   "apres"
+  ],
+  "description": "Chalet at the top of the Bollin chairlift above Val Claret with 360° views; table-service bistro, a snack, and a DJ après-ski on the terrace.",
+  "signature": [
+   "Crozets",
+   "Burgers",
+   "Crème brûlée",
+   "Tarte tatin",
+   "Rosé on the terrace"
+  ],
+  "access": "Top of the Bollin chairlift (6-seat, 2,107→2,214 m) from Val Claret; on the way to the Tufs chair and Tovière",
+  "pedestrian_access": true,
+  "website": "https://www.bollin-tignes.com/",
+  "booking_url": "https://bookings.zenchef.com/results?rid=388219&pid=1001",
+  "booking_method": "online",
+  "phone": "+33 4 79 06 46 44",
+  "book_ahead": true,
+  "hours": "Daily 9:00–17:00 in winter; restaurant service until 15:00, DJ après-ski 15:00–17:00",
+  "notes": "Booking strongly recommended for the restaurant; snack and après need no booking. Pedestrian lift pass available. Mixed reviews on food value. Bollin lift is a free beginner lift.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.0,
+   "count": 728,
+   "source": "Google",
+   "url": "https://wanderlog.com/place/details/3557729/le-bollin",
+   "rank": "Wanderlog-quoted Google rating (TripAdvisor 3.9/78); Restoranking shows Google 8/10 on 751 reviews"
+  }
+ },
+ {
+  "id": "le-drole-dendroit",
+  "name": "Le Drôle d'Endroit",
+  "side": "Tignes",
+  "sector": "Lac de Tignes (snow front)",
+  "village": "Tignes",
+  "lat": null,
+  "lng": null,
+  "altitude_m": 2100,
+  "type": "Table service",
+  "categories": [
+   "French & bistro",
+   "Après-ski"
+  ],
+  "cuisine": "Classic French brasserie",
+  "price": "€€",
+  "meals": [
+   "lunch",
+   "apres",
+   "dinner"
+  ],
+  "description": "New (2025-26) 250 m² Maison Bouvier brasserie in the former DDE building at Tignes le Lac, with a ski-in/ski-out terrace overlooking the lake.",
+  "signature": [],
+  "access": "Tignes le Lac snow front, 299 promenade de Tovière; ski in at the bottom of the Le Lac runs",
+  "pedestrian_access": true,
+  "website": "https://www.maison-bouvier.com/le-drole-dendroit/",
+  "booking_url": null,
+  "booking_method": null,
+  "phone": null,
+  "book_ahead": true,
+  "hours": "Daily from breakfast to dinner, winter 2026-27 (opens 9 Nov; breakfast from 16 Nov)",
+  "notes": "Borderline: it is a village-edge brasserie, included only because it advertises a ski-in terrace. Table enquiries by email dde@maison-bouvier.com. Coordinates not found.",
+  "confidence": "medium",
+  "rating": null
+ },
+ {
+  "id": "letoile-des-neiges",
+  "name": "L'Etoile des Neiges",
+  "side": "Tignes",
+  "sector": "Les Brévières",
+  "village": "Tignes",
+  "lat": 45.5068,
+  "lng": 6.9215,
+  "altitude_m": 1550,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "Italian & pizza",
+   "French & bistro"
+  ],
+  "cuisine": "Brasserie mixing Italian and Savoyard dishes; seafood specials",
+  "price": "€€",
+  "meals": [
+   "lunch",
+   "apres",
+   "dinner"
+  ],
+  "description": "Large piste-side brasserie in Les Brévières, opposite the chairlift, with a south-facing terrace overlooking the Tignes dam and an indoor fireplace.",
+  "signature": [
+   "Pizzas",
+   "Steak tartare with fries",
+   "Raclette",
+   "Oysters and scallops",
+   "Tarte aux myrtilles",
+   "Homemade mulled wine"
+  ],
+  "access": "Ski in at the end of the runs down to Les Brévières village, opposite the Brévières chairlift",
+  "pedestrian_access": true,
+  "website": "https://www.letoiledesneiges.com/",
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 06 41 16",
+  "book_ahead": false,
+  "hours": "Daily 9:00–22:30, food 11:00–22:30; reopens early December",
+  "notes": "Has its own snack counter (paninis, waffles, fries) for take-away. Coordinates approximate (village centre of Les Brévières).",
+  "confidence": "medium",
+  "rating": {
+   "value": 4.3,
+   "count": 625,
+   "source": "Google",
+   "url": "https://restoranking.fr/r/letoiles-des-neiges_217532/",
+   "rank": "Restoranking shows Google 8.6/10 on 625 reviews (=4.3/5); TripAdvisor 9/10 on 66"
+  }
+ },
+ {
+  "id": "la-sachette",
+  "name": "La Sachette",
+  "side": "Tignes",
+  "sector": "Les Brévières",
+  "village": "Tignes",
+  "lat": 45.5065,
+  "lng": 6.9205,
+  "altitude_m": 1550,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "French & bistro"
+  ],
+  "cuisine": "Traditional Savoyard and French",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Popular hotel-restaurant at the foot of the Sache run in Les Brévières, about 50 m from the pistes.",
+  "signature": [
+   "Raclette",
+   "Penne with trompettes and foie gras",
+   "Cheeseburger with homemade fries",
+   "Seafood cassolette",
+   "Tarte Tatin"
+  ],
+  "access": "Bottom of the black Sache run (or via Myosotis/Courniche) into Les Brévières",
+  "pedestrian_access": true,
+  "website": null,
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 06 40 32",
+  "book_ahead": true,
+  "hours": "Lunch daily 11:30–14:30 (per Sluurpy; no evening service listed)",
+  "notes": "Some guides say 'not strictly on the mountain' – it is village-edge but skiable to. Coordinates approximate.",
+  "confidence": "medium",
+  "rating": {
+   "value": 4.5,
+   "count": 186,
+   "source": "Google",
+   "url": "https://www.sluurpy.fr/tignes/restaurant/2042100/la-sachette",
+   "rank": "Sluurpy-quoted Google rating (TripAdvisor 4.5/311)"
+  }
+ },
+ {
+  "id": "larmailly",
+  "name": "L'Armailly",
+  "side": "Tignes",
+  "sector": "Les Brévières",
+  "village": "Tignes",
+  "lat": 45.50711,
+  "lng": 6.92077,
+  "altitude_m": 1550,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "Italian & pizza",
+   "Grill & steak"
+  ],
+  "cuisine": "Savoyard, pizzas, pastas and steaks",
+  "price": "€€",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "description": "Restaurant-pizzeria on the main road of Les Brévières next to the piste, with a shaded terrace; popular with locals.",
+  "signature": [
+   "Steak with Savoyarde potatoes",
+   "Goat-cheese tartiflette",
+   "Pizzas"
+  ],
+  "access": "Reach Les Brévières via Rhododendron (blue), Myosotis and Chardons/Pavot (red) from Le Lavachet, or Courniche + Myosotis from Le Lac",
+  "pedestrian_access": true,
+  "website": null,
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 06 41 82",
+  "book_ahead": true,
+  "hours": "Lunch 12:00–14:30, dinner 19:00–22:00",
+  "notes": "On the road 'near the piste' rather than on the snow – short walk in boots. Busy at lunch; book in peak weeks.",
+  "confidence": "medium",
+  "rating": {
+   "value": 4.4,
+   "count": 277,
+   "source": "Google",
+   "url": "https://wanderlog.com/place/details/2703835/larmailly",
+   "rank": "Wanderlog-quoted Google rating (TripAdvisor 4.2/225)"
+  }
+ },
+ {
+  "id": "la-bouida",
+  "name": "La Bouida",
+  "side": "Tignes",
+  "sector": "Les Brévières",
+  "village": "Tignes",
+  "lat": null,
+  "lng": null,
+  "altitude_m": 1550,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "Italian & pizza",
+   "Crêpes"
+  ],
+  "cuisine": "Regional Savoyard specialities, pizzas, raclette, crêpes",
+  "price": "€€",
+  "meals": [
+   "lunch",
+   "apres",
+   "dinner"
+  ],
+  "description": "Family-run alpine restaurant in Les Brévières with a large terrace at the foot of the slopes looking up the Sache area.",
+  "signature": [
+   "Raclette",
+   "Fondue",
+   "Pierrade",
+   "Pizzas",
+   "Ice-cream sundaes"
+  ],
+  "access": "Foot of the slopes in Les Brévières, at the end of the Sache runs",
+  "pedestrian_access": true,
+  "website": "https://www.labouida.com/",
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 06 35 03",
+  "book_ahead": false,
+  "hours": "Non-stop 8:00–22:00 in winter",
+  "notes": "Take-away available. Rating and coordinates not found.",
+  "confidence": "medium",
+  "rating": null
+ },
+ {
+  "id": "la-folie-douce-val-disere",
+  "name": "La Folie Douce Val d'Isère",
+  "side": "Val d'Isère",
+  "sector": "La Daille / Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.45693,
+  "lng": 6.94303,
+  "altitude_m": 2400,
+  "type": "Bar / après-ski",
+  "categories": [
+   "Après-ski"
+  ],
+  "cuisine": "Bar, cabaret and DJ terrace (several restaurants inside)",
+  "price": "€€€",
+  "meals": [
+   "lunch",
+   "apres"
+  ],
+  "description": "The original high-altitude party venue: a huge terrace with DJs, live musicians and cabaret dancers from lunchtime, turning into a full-on after-ski party in the afternoon.",
+  "signature": [
+   "Cabaret après-ski on the terrace",
+   "Champagne",
+   "Vin chaud"
+  ],
+  "access": "Top of La Daille gondola (2,400 m). From Bellevarde: green La Verte, blue Diebold or red OK; pedestrians ride the La Daille gondola with a pedestrian pass.",
+  "pedestrian_access": true,
+  "website": "https://www.lafoliedouce.com/fr/restaurant-val-isere.html",
+  "booking_url": "https://www.lafoliedouce.com/fr/val-disere-reservation-restaurants-et-vip.html",
+  "booking_method": "online",
+  "phone": "+33 4 79 06 07 17",
+  "book_ahead": false,
+  "hours": "Daily 09:00-17:00, 28 Nov 2026 - 1 May 2027 (tourist-office hours flagged 'unsecured'); party peaks roughly 13:00-17:00.",
+  "notes": "Hosts La Fruitière, La Cucùcina, La Petite Cuisine, Le Butcher and Les 3 Caves (listed separately). Gets very crowded and loud at New Year. Ski down afterwards, or take the gondola down if the drinks went well. VIP tables can be reserved online.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.4,
+   "count": 2950,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog 'best spots for lunch in Val d'Isere' list, Google rating"
+  }
+ },
+ {
+  "id": "la-fruitiere-val-disere",
+  "name": "La Fruitière (La Folie Douce)",
+  "side": "Val d'Isère",
+  "sector": "La Daille / Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.45682,
+  "lng": 6.94416,
+  "altitude_m": 2400,
+  "type": "Table service",
+  "categories": [
+   "Fine dining",
+   "Savoyard",
+   "French & bistro"
+  ],
+  "cuisine": "Refined French/Savoyard bistro cooking in a former dairy setting",
+  "price": "€€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Folie Douce's flagship table-service restaurant, decorated like an old cheese dairy, serving upmarket French and Savoyard dishes with a view over the cabaret terrace.",
+  "signature": [
+   "Seasonal Savoie produce",
+   "Cheese buffet at Les 3 Caves",
+   "Dessert selection"
+  ],
+  "access": "Top of La Daille gondola (2,400 m). From Bellevarde: green La Verte, blue Diebold or red OK; pedestrians ride the La Daille gondola with a pedestrian pass.",
+  "pedestrian_access": true,
+  "website": "https://www.lafoliedouce.com/fr/restaurant-val-isere.html",
+  "booking_url": "https://app.overfull.fr/booking-v2?key_id=XztphArzxgd&source=Web",
+  "booking_method": "online",
+  "phone": "+33 4 79 06 07 17",
+  "book_ahead": true,
+  "hours": "Lunch daily 12:00-15:30 (Folie Douce site); tourist office lists 12:00-17:00, 2 Dec 2026 - 1 May 2027.",
+  "notes": "Les 3 Caves (cheese, wine and cigar cellars) shares the same booking. Book well ahead for New Year. Gilles Pudlowski quoted a 50-95 EUR à-la-carte budget (2022). Indoor tables are quieter than the terrace.",
+  "confidence": "high",
+  "rating": null
+ },
+ {
+  "id": "la-cucucina-val-disere",
+  "name": "La Cucùcina (La Folie Douce)",
+  "side": "Val d'Isère",
+  "sector": "La Daille / Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.4569,
+  "lng": 6.94378,
+  "altitude_m": 2400,
+  "type": "Table service",
+  "categories": [
+   "Italian & pizza",
+   "Fine dining"
+  ],
+  "cuisine": "Upscale Italian / Mediterranean (chef Denny Imbroisi)",
+  "price": "€€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Italian fine-dining room at La Folie Douce with Renaissance-workshop décor and cabaret performers on a long communal table; billed as the highest Italian restaurant in Val d'Isère-Tignes.",
+  "signature": [
+   "Fresh pasta",
+   "Italian antipasti",
+   "Tiramisu"
+  ],
+  "access": "Top of La Daille gondola (2,400 m). From Bellevarde: green La Verte, blue Diebold or red OK; pedestrians ride the La Daille gondola with a pedestrian pass.",
+  "pedestrian_access": true,
+  "website": "https://www.lafoliedouce.com/fr/restaurant-val-isere.html",
+  "booking_url": "https://app.overfull.fr/booking-v2?key_id=3GWs6BioXPC&source=Web",
+  "booking_method": "online",
+  "phone": "+33 4 79 06 07 17",
+  "book_ahead": true,
+  "hours": "Lunch daily 12:00-15:30 (Folie Douce site); tourist office lists 12:00-17:00, 9 Dec 2026 - 1 May 2027.",
+  "notes": "Reservation required. Coordinates from the tourist-office listing.",
+  "confidence": "high",
+  "rating": null
+ },
+ {
+  "id": "la-petite-cuisine-gare-centrale-val-disere",
+  "name": "La Petite Cuisine - Gare Centrale (La Folie Douce)",
+  "side": "Val d'Isère",
+  "sector": "La Daille / Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.4569,
+  "lng": 6.9435,
+  "altitude_m": 2400,
+  "type": "Self-service",
+  "categories": [
+   "Savoyard",
+   "World food",
+   "Café & light"
+  ],
+  "cuisine": "Large self-service with live-cooking counter",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Big modern self-service in the old La Daille gondola arrival station, with a 20 m open kitchen cooking daily-changing dishes, a dessert bar and a barista corner.",
+  "signature": [
+   "Tartiflette",
+   "Duck confit",
+   "Vegetable tagine",
+   "Barista coffee"
+  ],
+  "access": "Top of La Daille gondola (2,400 m). From Bellevarde: green La Verte, blue Diebold or red OK; pedestrians ride the La Daille gondola with a pedestrian pass.",
+  "pedestrian_access": true,
+  "website": "https://www.lafoliedouce.com/fr/restaurant-val-isere.html",
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 79 06 07 17",
+  "book_ahead": false,
+  "hours": "Daily, service 12:00-15:30 (Folie Douce site); tourist office lists 10:00-17:00, 28 Nov 2026 - 1 May 2027.",
+  "notes": "No reservations. The tourist-office coordinates for this outlet point at La Daille village (geocoded address), so the position here is approximated to the Folie Douce building at the gondola top.",
+  "confidence": "medium",
+  "rating": null
+ },
+ {
+  "id": "le-butcher-folie-douce-val-disere",
+  "name": "Le Butcher (La Folie Douce)",
+  "side": "Val d'Isère",
+  "sector": "La Daille / Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.4569,
+  "lng": 6.9435,
+  "altitude_m": 2400,
+  "type": "Snack & take-away",
+  "categories": [
+   "Burgers & pub"
+  ],
+  "cuisine": "Burgers, fries and waffles at the counter",
+  "price": "€€",
+  "meals": [
+   "lunch",
+   "apres"
+  ],
+  "description": "Counter-service burger and waffle stand at La Folie Douce, serving non-stop so you can eat on the terrace or grab food to go.",
+  "signature": [
+   "Burgers",
+   "Fries",
+   "Waffles"
+  ],
+  "access": "Top of La Daille gondola (2,400 m). From Bellevarde: green La Verte, blue Diebold or red OK; pedestrians ride the La Daille gondola with a pedestrian pass.",
+  "pedestrian_access": true,
+  "website": "https://www.lafoliedouce.com/fr/restaurant-val-isere.html",
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 79 06 07 17",
+  "book_ahead": false,
+  "hours": "Daily 11:30-17:00 continuous service.",
+  "notes": "Quickest food option at the Folie Douce. Exact position within the building not known; coordinates are those of the Folie Douce complex.",
+  "confidence": "medium",
+  "rating": null
+ },
+ {
+  "id": "maison-louly-val-disere",
+  "name": "Maison Louly",
+  "side": "Val d'Isère",
+  "sector": "Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.4421,
+  "lng": 6.9504,
+  "altitude_m": 2800,
+  "type": "Table service",
+  "categories": [
+   "French & bistro",
+   "Grill & steak"
+  ],
+  "cuisine": "Traditional French brasserie and grill, shared plates",
+  "price": "€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Family-run restaurant at the summit of Bellevarde, at the top of the Face, with a terrace looking over the peaks. A new chef (Frédéric Kempf) arrives for 2026-27.",
+  "signature": [
+   "Grilled meats",
+   "Shared plates",
+   "Dessert buffet"
+  ],
+  "access": "Top of Bellevarde (Roc de Bellevarde, ~2,800 m): arrival of the Olympique gondola, the La Daille funicular (Funival) and the Fontaine Froide and Marmottes chairlifts; close to the link with Tignes.",
+  "pedestrian_access": true,
+  "website": "https://www.maisonlouly.com",
+  "booking_url": "https://www.maisonlouly.com",
+  "booking_method": "online",
+  "phone": "+33 6 10 56 50 44",
+  "book_ahead": true,
+  "hours": "Restaurant lunch daily 11:45-15:00; building open 09:30-16:30, 28 Nov 2026 - 2 May 2027.",
+  "notes": "Highest restaurant on the Val d'Isère side. Exposed summit: wind and poor visibility up here in bad weather, and the top lifts can close. Not wheelchair accessible. Replaced the old Bellevarde summit restaurant.",
+  "confidence": "high",
+  "rating": {
+   "value": 3.9,
+   "count": 802,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog list entry 'Café Bellevarde - Maison Louly', Google rating; covers the whole summit building"
+  }
+ },
+ {
+  "id": "brasserie-cafe-bellevarde-val-disere",
+  "name": "Brasserie Le Bellevarde / Café Bellevarde (Maison Louly)",
+  "side": "Val d'Isère",
+  "sector": "Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.44218,
+  "lng": 6.95053,
+  "altitude_m": 2800,
+  "type": "Self-service",
+  "categories": [
+   "Café & light",
+   "Crêpes",
+   "French & bistro"
+  ],
+  "cuisine": "Quick brasserie food, crêpes, waffles, hot drinks",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "The quick-service side of the Maison Louly summit building: a no-booking brasserie with generous traditional dishes and a café for crêpes, waffles and hot chocolate.",
+  "signature": [
+   "Crêpes",
+   "Waffles",
+   "Hot chocolate"
+  ],
+  "access": "Top of Bellevarde (Roc de Bellevarde, ~2,800 m): arrival of the Olympique gondola, the La Daille funicular (Funival) and the Fontaine Froide and Marmottes chairlifts; close to the link with Tignes.",
+  "pedestrian_access": true,
+  "website": "https://www.maisonlouly.com",
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 6 10 56 50 44",
+  "book_ahead": false,
+  "hours": "Daily 09:30-16:30, 28 Nov 2026 - 2 May 2027.",
+  "notes": "Brasserie takes no reservations. Same building as Maison Louly; rating shared with that entry.",
+  "confidence": "medium",
+  "rating": null
+ },
+ {
+  "id": "la-peau-de-vache-val-disere",
+  "name": "La Peau de Vache",
+  "side": "Val d'Isère",
+  "sector": "Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.44532,
+  "lng": 6.9641,
+  "altitude_m": 2220,
+  "type": "Table service",
+  "categories": [
+   "Grill & steak",
+   "Burgers & pub",
+   "Savoyard"
+  ],
+  "cuisine": "Burgers, steaks and Savoyard dishes",
+  "price": "€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Chalet just off the top of the Bellevarde Express chair, with a sunny terrace over the village and a candle-lit Savoyard interior.",
+  "signature": [
+   "Burgers",
+   "Steaks"
+  ],
+  "access": "About 50 m to the right off the top of the Bellevarde Express chairlift (from the village front de neige); from above via the black La Face. Pedestrians can ride the Bellevarde Express.",
+  "pedestrian_access": true,
+  "website": null,
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 06 11 29",
+  "book_ahead": true,
+  "hours": "Lunch; exact 2026-27 hours not found.",
+  "notes": "Not on the tourist office's 2026-27 altitude-restaurant list, but Google reviews continue into April 2026, so presumed still operating. Website is http only.",
+  "confidence": "medium",
+  "rating": {
+   "value": 4.0,
+   "count": 328,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog 'best spots for lunch in Val d'Isere' list, Google rating"
+  }
+ },
+ {
+  "id": "les-marmottes-val-disere",
+  "name": "Les Marmottes",
+  "side": "Val d'Isère",
+  "sector": "Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.44877,
+  "lng": 6.9383,
+  "altitude_m": null,
+  "type": "Self-service",
+  "categories": [
+   "Savoyard",
+   "French & bistro"
+  ],
+  "cuisine": "Traditional home-made family cooking, self-service",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Big self-service chalet at the crossroads between Val d'Isère and Tignes, with a fireplace, an upstairs room with Mont Blanc views and a large sheltered sun terrace.",
+  "signature": [
+   "Home-made daily dishes",
+   "Tartiflette"
+  ],
+  "access": "At the foot of the Borsat and Marmottes chairlifts, next to the snowpark, on the Bellevarde side of the Val d'Isère-Tignes link (reachable from Bellevarde summit or from Tignes via Tovière).",
+  "pedestrian_access": false,
+  "website": null,
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 82 53 05 38",
+  "book_ahead": false,
+  "hours": "Daily 09:00-16:30; tourist office lists 28 Dec 2026 - 2 May 2027 (start date may be a typo for 28 Nov).",
+  "notes": "Reservations only for groups of 25+. Useful meeting point for groups split between Tignes and Val. Altitude not published (roughly 2,300-2,400 m area).",
+  "confidence": "high",
+  "rating": {
+   "value": 4.5,
+   "count": 225,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog list entry 'Les Marmottes Sarl', Google rating"
+  }
+ },
+ {
+  "id": "lempreinte-avaline-val-disere",
+  "name": "L'Empreinte Avaline",
+  "side": "Val d'Isère",
+  "sector": "Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.43025,
+  "lng": 6.94582,
+  "altitude_m": null,
+  "type": "Table service",
+  "categories": [
+   "French & bistro",
+   "World food",
+   "Café & light"
+  ],
+  "cuisine": "Bistronomic; brunch, pizzettas, dessert buffet",
+  "price": "€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Bistro in the quieter Grand Pré corner of Bellevarde, serving brunch and lunch with a dessert buffet and a mix of French, Mediterranean and Asian dishes.",
+  "signature": [
+   "Brunch",
+   "Pizzettas",
+   "Dessert buffet",
+   "Hot chocolate"
+  ],
+  "access": "At the foot of the Grand Pré chairlift, directly off the Collet and Génépi pistes; from the village via the Olympique gondola.",
+  "pedestrian_access": false,
+  "website": "https://www.lempreinte-avaline.com",
+  "booking_url": "https://lempreinte-avaline.com/en",
+  "booking_method": "online",
+  "phone": "+33 7 87 53 89 19",
+  "book_ahead": true,
+  "hours": "Daily 09:00-16:30, 28 Nov 2026 - 2 May 2027.",
+  "notes": "Book online, ideally by the day before. Gluten-free and vegetarian options. Coordinates match both the tourist office and OpenStreetMap.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.3,
+   "count": 290,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog 'best spots for lunch in Val d'Isere' list, Google rating"
+  }
+ },
+ {
+  "id": "le-trifollet-val-disere",
+  "name": "Le Trifollet",
+  "side": "Val d'Isère",
+  "sector": "La Daille",
+  "village": "Val d'Isère",
+  "lat": 45.45961,
+  "lng": 6.95437,
+  "altitude_m": 2000,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "Italian & pizza",
+   "French & bistro"
+  ],
+  "cuisine": "Traditional French and Savoyard",
+  "price": "€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Lively wooden chalet halfway down to La Daille with a sunny terrace and fireplace; a long-time favourite for a classic Savoyard lunch.",
+  "signature": [
+   "Tartiflette",
+   "Pizza"
+  ],
+  "access": "At the junction of the red OK and blue Diebold runs above La Daille; ski down from the La Daille gondola or the Funival.",
+  "pedestrian_access": false,
+  "website": "https://www.instagram.com/letrifollet",
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 41 96 99",
+  "book_ahead": true,
+  "hours": "Daily 09:00-16:30, 11 Dec 2026 - 23 Apr 2027.",
+  "notes": "Phone bookings only, from the day before at the earliest. Upper mezzanine recommended. Max 20 per group. No own website (Instagram only). Not open until 11 Dec.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.4,
+   "count": 377,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog 'best spots for lunch in Val d'Isere' list, Google rating"
+  }
+ },
+ {
+  "id": "les-equinoxes-la-daille",
+  "name": "Les Equinoxes",
+  "side": "Val d'Isère",
+  "sector": "La Daille",
+  "village": "Val d'Isère",
+  "lat": 45.46011,
+  "lng": 6.96409,
+  "altitude_m": null,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "Grill & steak",
+   "Après-ski"
+  ],
+  "cuisine": "French and Savoyard: fondue, raclette, grills",
+  "price": "€€",
+  "meals": [
+   "lunch",
+   "apres",
+   "dinner"
+  ],
+  "description": "Bar-restaurant at the very bottom of the La Daille runs with a sunny terrace, serving from breakfast to dinner; a ski-in stop at the end of the day.",
+  "signature": [
+   "Fondue",
+   "Raclette",
+   "Grilled meats"
+  ],
+  "access": "Bottom of the La Daille slopes (red OK, blue Diebold, Orange), next to the Funival base station.",
+  "pedestrian_access": true,
+  "website": "https://www.lesequinoxes.fr",
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 06 25 01",
+  "book_ahead": false,
+  "hours": "6 Dec 2026 - 25 Apr 2027: Mon/Sat/Sun 07:45-17:00, Tue-Fri 07:45-21:30.",
+  "notes": "Formerly 'Les Tufs' (OSM still shows that name). Piste-side at resort level, not on the mountain. Dinner Tue-Fri only.",
+  "confidence": "medium",
+  "rating": {
+   "value": 4.2,
+   "count": 84,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog list entry 'Bar Restaurant Les Equinoxes', Google rating"
+  }
+ },
+ {
+  "id": "restaurant-refuge-de-solaise",
+  "name": "Restaurant du Refuge de Solaise (Gigi)",
+  "side": "Val d'Isère",
+  "sector": "Solaise",
+  "village": "Val d'Isère",
+  "lat": 45.43456,
+  "lng": 6.99215,
+  "altitude_m": 2551,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "French & bistro"
+  ],
+  "cuisine": "Traditional French and Savoyard",
+  "price": "€€€",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "description": "Restaurant of France's highest hotel, in the former Solaise cable-car station, with a dining room and a big sunny terrace looking over the Solaise bowl.",
+  "signature": [
+   "Savoyard dinner (Wednesdays)",
+   "Fondue"
+  ],
+  "access": "Top of the Solaise gondola (2,551 m), from the Val d'Isère front de neige; pedestrians ride free.",
+  "pedestrian_access": true,
+  "website": "https://www.lerefuge-valdisere.com/restaurants-and-bars",
+  "booking_url": "https://www.lerefuge-valdisere.com/restaurants-and-bars",
+  "booking_method": "phone",
+  "phone": "+33 4 58 83 00 91",
+  "book_ahead": true,
+  "hours": "4 Dec 2026 - 11 Apr 2027. Lunch daily 12:00-15:00; dinner 19:00-21:00 Wed, Thu, Sat for non-residents (other nights hotel guests only).",
+  "notes": "Dinner by reservation only; the gondola runs up 19:00-20:00 and down 21:30-22:30. OSM and the tourist-office URL name the restaurant 'Gigi'. Gault&Millau 12/20. The old 'La Tête de Solaise' self-service at this lift top no longer appears in current listings and seems superseded by the Refuge.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.4,
+   "count": 709,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog list entry 'Le Refuge de Solaise' (may combine hotel and restaurant reviews), Google rating"
+  }
+ },
+ {
+  "id": "le-petit-refuge-la-cabane-solaise",
+  "name": "Le Petit Refuge / La Cabane du Refuge",
+  "side": "Val d'Isère",
+  "sector": "Solaise",
+  "village": "Val d'Isère",
+  "lat": 45.43447,
+  "lng": 6.99279,
+  "altitude_m": 2551,
+  "type": "Snack & take-away",
+  "categories": [
+   "Italian & pizza",
+   "Café & light"
+  ],
+  "cuisine": "Pizza, pasta, salads; savoury and sweet waffles",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "The Refuge de Solaise's casual outlets: Le Petit Refuge for home-made pizza and pasta, and La Cabane hatch for quick savoury and sweet waffles.",
+  "signature": [
+   "Home-made pizza",
+   "Reblochon-cream waffle",
+   "Diot de Savoie hot dog",
+   "Chestnut-cream waffle"
+  ],
+  "access": "Top of the Solaise gondola (2,551 m), from the Val d'Isère front de neige; pedestrians ride free.",
+  "pedestrian_access": true,
+  "website": "https://www.lerefuge-valdisere.com",
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 58 83 00 90",
+  "book_ahead": false,
+  "hours": "Daily 11:30-15:30, 4 Dec 2026 - 11 Apr 2027.",
+  "notes": "No booking needed. Le Bar du Refuge is in the same building.",
+  "confidence": "high",
+  "rating": null
+ },
+ {
+  "id": "la-datcha-solaise",
+  "name": "La Datcha",
+  "side": "Val d'Isère",
+  "sector": "Solaise",
+  "village": "Val d'Isère",
+  "lat": null,
+  "lng": null,
+  "altitude_m": null,
+  "type": "Self-service",
+  "categories": [
+   "Grill & steak",
+   "Café & light"
+  ],
+  "cuisine": "Self-service with bar and rotisserie",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Small self-service with a bar and rotisserie at a piste junction on the Solaise back bowl, with hot and cold food to eat in, on the terrace or take away.",
+  "signature": [
+   "Rotisserie"
+  ],
+  "access": "At the junction of the Glacier, Col de la Madeleine, Fourche and Marais pistes on Solaise (near the Datcha chairlift); about 10 min on foot from the Solaise gondola top.",
+  "pedestrian_access": true,
+  "website": null,
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 79 00 23 46",
+  "book_ahead": false,
+  "hours": "Around 10:00-16:00 (2024-25 listing); not confirmed for 2026-27.",
+  "notes": "Not on the tourist office's 2026-27 altitude-restaurant list, so check it is open. Phone from 2024-25 listing. Exact coordinates not found (an unnamed OSM café at 45.42748, 7.00128 may be it).",
+  "confidence": "low",
+  "rating": {
+   "value": 3.9,
+   "count": 125,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog list entry 'Restaurant la Datcha', Google rating"
+  }
+ },
+ {
+  "id": "la-plage-de-louillette",
+  "name": "La Plage de l'Ouillette",
+  "side": "Val d'Isère",
+  "sector": "Solaise",
+  "village": "Val d'Isère",
+  "lat": 45.42994,
+  "lng": 6.99457,
+  "altitude_m": 2500,
+  "type": "Self-service",
+  "categories": [
+   "French & bistro",
+   "Café & light",
+   "Après-ski"
+  ],
+  "cuisine": "Beach-style terrace: snack bar, brasserie and grill",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Beach-themed spot on the shore of the Ouillette lake with deckchairs, a snack bar (La Guinguette) and a brasserie serving generous traditional food.",
+  "signature": [
+   "Deckchairs on the 'beach'",
+   "Barbecue",
+   "Crêpes"
+  ],
+  "access": "Bottom of the Madeleine piste on Solaise, by the Ouillette lake; from the Solaise gondola top ski down towards the Madeleine chair.",
+  "pedestrian_access": true,
+  "website": "https://www.restaurant-ouillette.com",
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 79 06 63 10",
+  "book_ahead": false,
+  "hours": "Daily 09:00-16:30, 28 Nov 2026 - 1 May 2027.",
+  "notes": "Altitude is the tourist office's ~2,500 m for the lake. Le Brigitte (grill) is in the same complex, listed separately. Second phone +33 6 29 26 15 28.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.1,
+   "count": 586,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog list entry 'Restaurant La Plage - L'Ouillette & Le Brigitte' (shared with Le Brigitte), Google rating"
+  }
+ },
+ {
+  "id": "le-brigitte-ouillette",
+  "name": "Le Brigitte (La Plage de l'Ouillette)",
+  "side": "Val d'Isère",
+  "sector": "Solaise",
+  "village": "Val d'Isère",
+  "lat": 45.42994,
+  "lng": 6.99457,
+  "altitude_m": 2500,
+  "type": "Table service",
+  "categories": [
+   "Grill & steak",
+   "French & bistro"
+  ],
+  "cuisine": "Brazier grill",
+  "price": "€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Table-service grill in the Ouillette complex, cooking meat and fish around an open brazier; now in its second season.",
+  "signature": [
+   "Brazier-grilled meats"
+  ],
+  "access": "Bottom of the Madeleine piste on Solaise, by the Ouillette lake.",
+  "pedestrian_access": true,
+  "website": "https://www.restaurant-ouillette.com",
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 06 63 10",
+  "book_ahead": true,
+  "hours": "Lunch daily, same season as La Plage de l'Ouillette (28 Nov 2026 - 1 May 2027).",
+  "notes": "Listed by Gault&Millau. Shares building and Google listing with La Plage de l'Ouillette.",
+  "confidence": "medium",
+  "rating": null
+ },
+ {
+  "id": "letincelle-val-disere",
+  "name": "L'Étincelle",
+  "side": "Val d'Isère",
+  "sector": "Solaise",
+  "village": "Val d'Isère",
+  "lat": 45.44415,
+  "lng": 6.97798,
+  "altitude_m": 1850,
+  "type": "Table service",
+  "categories": [
+   "Grill & steak",
+   "Italian & pizza",
+   "Après-ski"
+  ],
+  "cuisine": "Grilled meat, fish, pizza, home-made pastries",
+  "price": "€€€",
+  "meals": [
+   "lunch",
+   "apres"
+  ],
+  "description": "Big piste-side chalet at the foot of Solaise with a large sunny terrace and cocktail sofas, paired with the Italian-inspired L'Aparté.",
+  "signature": [
+   "Grilled meats",
+   "Pizza",
+   "Home-made desserts",
+   "Terrace cocktails"
+  ],
+  "access": "Foot of the Solaise slopes, opposite the old Solaise cable-car base; ski in at the end of the Solaise home runs. On foot via the stairs from the Rond-Point des Pistes.",
+  "pedestrian_access": true,
+  "website": "https://letincellevaldisere.com",
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 41 13 11",
+  "book_ahead": true,
+  "hours": "Daily, 6 Dec 2026 - 30 Apr 2027; times not published (lunch; evenings only for groups).",
+  "notes": "Kids' games, trampoline and jacuzzi; DJ nights at times. At resort level, ski-in only at the bottom of the slopes.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.4,
+   "count": 369,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog 'best spots for lunch in Val d'Isere' list, Google rating"
+  }
+ },
+ {
+  "id": "cocorico-apres-ski-val-disere",
+  "name": "Cocorico Après-Ski",
+  "side": "Val d'Isère",
+  "sector": "Solaise",
+  "village": "Val d'Isère",
+  "lat": 45.4456,
+  "lng": 6.97806,
+  "altitude_m": null,
+  "type": "Bar / après-ski",
+  "categories": [
+   "Après-ski"
+  ],
+  "cuisine": "Bar with street food",
+  "price": "€€",
+  "meals": [
+   "apres"
+  ],
+  "description": "Open-air après-ski bar at the Rond-Point des Pistes with daily DJ sets and live bands; dancing in ski boots at the bottom of the runs.",
+  "signature": [
+   "Live bands",
+   "DJ sets",
+   "Beer"
+  ],
+  "access": "Rond-Point des Pistes, at the bottom of the Solaise and Bellevarde home runs.",
+  "pedestrian_access": true,
+  "website": "https://cocoricoapresski.com/apres-ski-val-disere/",
+  "booking_url": null,
+  "booking_method": null,
+  "phone": "+33 4 79 24 60 04",
+  "book_ahead": false,
+  "hours": "Daily 15:00-21:00, 2 Dec 2026 - 14 Apr 2027.",
+  "notes": "VIP tables via vip@cocoricoapresski.com. Arrive before about 17:00 for a seat. Wanderlog showed 'temporarily closed' (off-season).",
+  "confidence": "high",
+  "rating": {
+   "value": 4.4,
+   "count": 550,
+   "source": "Google",
+   "url": "https://wanderlog.com/place/details/2119763",
+   "rank": "Wanderlog place page, Google rating"
+  }
+ },
+ {
+  "id": "bananas-val-disere",
+  "name": "Bananas",
+  "side": "Val d'Isère",
+  "sector": "Bellevarde",
+  "village": "Val d'Isère",
+  "lat": 45.44794,
+  "lng": 6.9767,
+  "altitude_m": null,
+  "type": "Bar / après-ski",
+  "categories": [
+   "Après-ski",
+   "Burgers & pub"
+  ],
+  "cuisine": "Bar-restaurant, mountain specialities",
+  "price": "€€",
+  "meals": [
+   "lunch",
+   "apres",
+   "dinner"
+  ],
+  "description": "Long-running après bar at the bottom of La Face, one of the first stops on the way back into the village at the end of the day.",
+  "signature": [
+   "Après beers",
+   "Happy hour"
+  ],
+  "access": "At the bottom of the black La Face / Bellevarde home runs, near the Bellevarde Express base.",
+  "pedestrian_access": true,
+  "website": null,
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": null,
+  "book_ahead": false,
+  "hours": "Bar open all day in season; exact 2026-27 hours not found.",
+  "notes": "Status unclear: Google/aggregator listings for 'La Bananas' now show the address and website of 'Les Fils à Maman' (232 Rue du Parc des Sports), so it may have been renamed or rebranded. Rebuilt after a 2011 fire.",
+  "confidence": "low",
+  "rating": null
+ },
+ {
+  "id": "edelweiss-le-fornet",
+  "name": "Edelweiss",
+  "side": "Val d'Isère",
+  "sector": "Le Fornet / Pissaillas",
+  "village": "Val d'Isère",
+  "lat": 45.44894,
+  "lng": 7.0201,
+  "altitude_m": 2060,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "French & bistro",
+   "Grill & steak"
+  ],
+  "cuisine": "Traditional French and Savoyard",
+  "price": "€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Wooden chalet on the Mangard run above Le Fornet with valley views, a sunny terrace and panoramic windows; one of Val d'Isère's most popular lunch stops.",
+  "signature": [
+   "Steaks",
+   "Pasta",
+   "Seasonal specials"
+  ],
+  "access": "Le Fornet cable car to its top (2,330 m), then the blue Mangard run (restaurant on the right).",
+  "pedestrian_access": false,
+  "website": "https://edelweissgroupvaldisere.com/Edelweiss-restaurant",
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 6 10 28 70 64",
+  "book_ahead": true,
+  "hours": "Daily 08:30-17:00, 5 Dec 2026 - 25 Apr 2027.",
+  "notes": "Reservations recommended from 08:30 the same day; ask for the original indoor room. Terrace is cold in Dec-Feb. No pedestrian lift access in winter (walk ~30 min up from Le Fornet). René is downstairs.",
+  "confidence": "high",
+  "rating": {
+   "value": 4.4,
+   "count": 317,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog list entry 'Restaurant l'Edelweiss', Google rating"
+  }
+ },
+ {
+  "id": "rene-le-fornet",
+  "name": "René",
+  "side": "Val d'Isère",
+  "sector": "Le Fornet / Pissaillas",
+  "village": "Val d'Isère",
+  "lat": 45.44929,
+  "lng": 7.0194,
+  "altitude_m": 2060,
+  "type": "Table service",
+  "categories": [
+   "French & bistro",
+   "Grill & steak",
+   "Fine dining"
+  ],
+  "cuisine": "Bistronomic, charcoal-oven cooking",
+  "price": "€€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Intimate bistronomic restaurant on the lower level of the Edelweiss chalet, cooking meat and fish in a charcoal oven in an open kitchen.",
+  "signature": [
+   "Charcoal-oven meats",
+   "Fish"
+  ],
+  "access": "Le Fornet cable car to its top (2,330 m), then the blue Mangard run (lower level of the Edelweiss chalet).",
+  "pedestrian_access": false,
+  "website": "https://edelweissgroupvaldisere.com/Rene-restaurant",
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 7 71 00 18 17",
+  "book_ahead": true,
+  "hours": "Daily 09:00-17:00, 11 Dec 2026 - 24 Apr 2027.",
+  "notes": "Gault&Millau 11.5/20 (2026). Yonder (Oct 2025): starters from ~21 EUR, mains from ~32 EUR. Opens 11 Dec.",
+  "confidence": "high",
+  "rating": null
+ },
+ {
+  "id": "le-signal-le-fornet",
+  "name": "Le Signal",
+  "side": "Val d'Isère",
+  "sector": "Le Fornet / Pissaillas",
+  "village": "Val d'Isère",
+  "lat": 45.44247,
+  "lng": 7.01759,
+  "altitude_m": 2330,
+  "type": "Table service",
+  "categories": [
+   "French & bistro",
+   "Italian & pizza",
+   "Café & light"
+  ],
+  "cuisine": "French brasserie with gourmet pizzas; snack bar",
+  "price": "€€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Two-level restaurant at the top of the Le Fornet cable car: a waiter-served room upstairs, a walk-in level below, and an outdoor snack bar, with a log fire inside.",
+  "signature": [
+   "Gourmet pizzas",
+   "Regional produce menu",
+   "Breakfast at opening"
+  ],
+  "access": "Top of the Le Fornet cable car (Téléphérique du Fornet); also from the Vallon de l'Iseran gondola and Pissaillas glacier lifts. Pedestrians can ride the cable car.",
+  "pedestrian_access": true,
+  "website": "https://lesignalvaldisere.com/",
+  "booking_url": "https://lesignalvaldisere.com/",
+  "booking_method": "online",
+  "phone": "+33 4 79 06 03 38",
+  "book_ahead": true,
+  "hours": "Daily 09:15-16:45, 5 Dec 2026 - 25 Apr 2027.",
+  "notes": "Reservations (via Zenchef on the website) required for the upstairs restaurant; lower floor takes walk-ins. Upper Fornet area can close in high wind.",
+  "confidence": "high",
+  "rating": {
+   "value": 3.9,
+   "count": 552,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog list entry 'Restaurant d'Altitude Le Signal', Google rating"
+  }
+ },
+ {
+  "id": "la-cascade-pissaillas",
+  "name": "La Cascade",
+  "side": "Val d'Isère",
+  "sector": "Le Fornet / Pissaillas",
+  "village": "Val d'Isère",
+  "lat": 45.42194,
+  "lng": 7.04046,
+  "altitude_m": 2770,
+  "type": "Self-service",
+  "categories": [
+   "Savoyard",
+   "Burgers & pub",
+   "Café & light"
+  ],
+  "cuisine": "Self-service: pasta, lasagne, daily specials, burgers, salad bar",
+  "price": "€€",
+  "meals": [
+   "lunch"
+  ],
+  "description": "Large self-service at the foot of the Pissaillas glacier near the Col de l'Iseran, the only food stop at the top of the Fornet / Iseran sector.",
+  "signature": [
+   "Lasagne",
+   "Daily specials",
+   "Burgers"
+  ],
+  "access": "Foot of the Pissaillas glacier / Cascade chairlift: from Le Fornet cable car take the Vallon de l'Iseran gondola, or come over from Solaise via the Leissières/Glacier pistes.",
+  "pedestrian_access": true,
+  "website": "https://restaurant-lacascade.fr",
+  "booking_url": null,
+  "booking_method": "walk-in",
+  "phone": "+33 4 58 00 11 54",
+  "book_ahead": false,
+  "hours": "Winter 28 Nov 2026 - 2 May 2027, roughly 09:00-16:30 (several schedules listed, flagged 'unsecured').",
+  "notes": "High and exposed: lifts here close in bad weather or wind. Groups of 25+ must book. Google listing gives a Bonneval-sur-Arc postal address and showed 'temporarily closed' off-season. Pedestrian access assumes a pedestrian lift pass for Fornet cable car + gondola.",
+  "confidence": "medium",
+  "rating": {
+   "value": 4.5,
+   "count": 591,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog list entry 'La Cascade', Google rating"
+  }
+ },
+ {
+  "id": "lart-des-mets-manchet",
+  "name": "L'Art des Mets",
+  "side": "Val d'Isère",
+  "sector": "Manchet valley",
+  "village": "Val d'Isère",
+  "lat": 45.43074,
+  "lng": 6.97369,
+  "altitude_m": null,
+  "type": "Table service",
+  "categories": [
+   "Savoyard",
+   "Burgers & pub",
+   "French & bistro"
+  ],
+  "cuisine": "Regional produce: fondue, pierrade, burgers, charcuterie",
+  "price": "€€",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "description": "Remote spot in the Manchet valley serving regional products for lunch or a snack, with yurt dinners by reservation.",
+  "signature": [
+   "Fondue",
+   "Pierrade",
+   "Burgers"
+  ],
+  "access": "Not on a lift-served piste: reached via the Manchet valley multi-activity / cross-country trails, or by off-piste descents from the Arcelle (Solaise) side. Easy walk / snowshoe from the end of the Manchet road.",
+  "pedestrian_access": true,
+  "website": null,
+  "booking_url": null,
+  "booking_method": "phone",
+  "phone": "+33 4 79 08 59 09",
+  "book_ahead": false,
+  "hours": "Daily 10:00-17:30, 28 Nov 2026 - 2 May 2027; yurt dinners by reservation.",
+  "notes": "Only skiable via off-piste (guide recommended) or cross-country; better for non-skiers and walkers. OSM shows 'Au Bout du Monde' at almost the same point, possibly an older name.",
+  "confidence": "medium",
+  "rating": {
+   "value": 4.7,
+   "count": 113,
+   "source": "Google",
+   "url": "https://wanderlog.com/list/geoCategory/312126",
+   "rank": "Wanderlog 'best spots for lunch in Val d'Isere' list, Google rating"
+  }
+ }
+]

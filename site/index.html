@@ -655,7 +655,11 @@ nav.tabs .count{display:inline-block;min-width:18px;padding:0 5px;border-radius:
 main{padding-block:16px 40px}
 .work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
 .mapbox{position:sticky;top:12px;height:calc(100vh - 24px);min-height:420px;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
-#map{position:absolute;inset:0;background:var(--map-land)}
+#map,#smap{position:absolute;inset:0;background:var(--map-land)}
+.sdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px;vertical-align:-1px}
+.alt .sym{width:26px;height:26px}.alt .min{font-size:15px!important}
+.access{font-size:13px;margin:4px 0 0}.access b{font-weight:600}
+.lbl-peak{font-size:11px;color:var(--muted);white-space:nowrap;text-shadow:0 0 3px var(--map-land),0 0 3px var(--map-land)}
 .maplegend{position:absolute;left:10px;bottom:10px;z-index:500;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;max-width:calc(100% - 20px)}
 .maphint{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:500;background:var(--accent);color:var(--accent-fg);padding:6px 12px;border-radius:20px;font-weight:600;font-size:13px;box-shadow:var(--shadow)}
 .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -764,11 +768,19 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
     <h1>Tignes <span>Table</span> Planner</h1>
     <p class="gate-dates">Sat 2 Jan – Sat 9 Jan 2027</p>
     <form id="gateForm" hidden>
-      <p>Sign in with your email. We'll send you a one-time link, no password needed. Your plan is saved online and shared with everyone on the trip.</p>
+      <p>Sign in with your email, no password needed. You only do this once per browser or phone: after that you stay signed in. Your plan is saved online and shared with everyone on the trip.</p>
       <label for="gateEmail">Email</label>
       <input class="field" id="gateEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-      <button class="btn primary" id="gateSend" type="submit">Email me a sign-in link</button>
+      <button class="btn primary" id="gateSend" type="submit">Email me a sign-in code</button>
       <p class="gate-msg" id="gateMsg" role="status"></p>
+    </form>
+    <form id="gateCode" hidden>
+      <p id="gateCodeIntro"></p>
+      <label for="gateCodeIn">Code from the email</label>
+      <input class="field" id="gateCodeIn" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required placeholder="123456">
+      <button class="btn primary" id="gateVerify" type="submit">Sign in</button>
+      <p class="gate-msg" id="gateCodeMsg" role="status"></p>
+      <button class="btn small" id="gateBack" type="button">Use a different email</button>
     </form>
     <p class="gate-msg" id="gateBusy">Loading…</p>
     <div id="gateDenied" hidden><p class="gate-msg" id="gateDeniedMsg" role="alert"></p><button class="btn" id="gateSignOut" type="button">Sign out</button></div>
@@ -821,6 +833,7 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-eat" aria-selected="true" aria-controls="view-eat">Restaurants</button>
+      <button role="tab" id="tab-slopes" aria-selected="false" aria-controls="view-slopes">On the slopes</button>
       <button role="tab" id="tab-week" aria-selected="false" aria-controls="view-week">My week <span class="count" id="planCount">0</span></button>
       <button role="tab" id="tab-share" aria-selected="false" aria-controls="view-share">Share / Export</button>
     </nav>
@@ -876,9 +889,51 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
     </div>
   </section>
 
+  <section id="view-slopes" role="tabpanel" aria-labelledby="tab-slopes" hidden>
+    <div class="work">
+      <div style="min-width:0">
+        <div class="filters">
+          <div class="chips" id="sSideChips"><span class="flabel">Side</span></div>
+          <div class="chips" id="sSectorChips"><span class="flabel">Sector</span></div>
+          <div class="chips" id="sTypeChips"><span class="flabel">Type</span></div>
+          <div class="chips" id="sRateChips"><span class="flabel">Rating</span></div>
+          <div class="chips" id="sHasChips"><span class="flabel">Has</span></div>
+          <div class="chips" id="sPlanChips"><span class="flabel">My plan</span></div>
+          <div class="chips" id="sPriceChips"><span class="flabel">Price</span></div>
+          <div class="row">
+            <input class="field" id="sq" placeholder="Search name, dish, lift or piste…" style="flex:1;min-width:160px">
+            <select class="field" id="ssort" style="width:auto" aria-label="Sort">
+              <option value="rating">Top rated</option>
+              <option value="name">A–Z</option>
+              <option value="alt">Highest first</option>
+              <option value="price">Cheapest first</option>
+            </select>
+            <button class="btn small" id="sFavOnly" aria-pressed="false">♥ Favourites</button>
+          </div>
+        </div>
+        <div class="summary" id="sSummary"></div>
+        <div class="list" id="sList"></div>
+      </div>
+      <div class="mapbox">
+        <div id="smap" aria-label="Map of mountain restaurants on the Tignes and Val d'Isère slopes"></div>
+        <div class="maplegend">
+          <span class="lg"><svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke="var(--g)" stroke-width="3"/></svg>Green</span>
+          <span class="lg"><svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke="var(--b)" stroke-width="3"/></svg>Blue</span>
+          <span class="lg"><svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke="var(--r)" stroke-width="3"/></svg>Red</span>
+          <span class="lg"><svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke="var(--k)" stroke-width="3"/></svg>Black</span>
+          <span class="lg"><svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke="var(--map-lift)" stroke-width="2" stroke-dasharray="3 2"/></svg>Lifts</span>
+          <span class="lg"><span class="sdot" style="background:var(--accent)"></span>Restaurant</span>
+          <span class="lg"><span class="sdot" style="background:var(--b)"></span>Self-service</span>
+          <span class="lg"><span class="sdot" style="background:#8a3ffc"></span>Bar / après</span>
+          <span class="lg"><span class="sdot" style="background:var(--g)"></span>Snack</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="view-week" role="tabpanel" aria-labelledby="tab-week" hidden>
     <div class="weekhead">
-      <p>Pick a restaurant for each night's dinner. Places marked <span class="need">Book ahead</span> fill up fast in the New Year week, so book them early. Tick <b>Pending confirmation</b> while you wait to hear back, then <b>Booked</b> once it's confirmed. Tick <b>Card given</b> if the restaurant took your credit card to guarantee the table, so you remember to cancel in time if plans change. Only dinner places within your walking limit are offered.</p>
+      <p>Pick a lunch for each ski day (on the slopes or in the village) and a restaurant for each night's dinner. Places marked <span class="need">Book ahead</span> fill up fast in the New Year week, so book them early. Tick <b>Pending confirmation</b> while you wait to hear back, then <b>Booked</b> once it's confirmed. Tick <b>Card given</b> if the restaurant took your credit card to guarantee the table, so you remember to cancel in time if plans change. Village places are limited to your walking distance; lunch also offers every restaurant on the slopes, Tignes and Val d'Isère.</p>
       <button class="btn small" id="clearPlan">Clear the week</button>
     </div>
     <div class="week" id="week"></div>
@@ -917,8 +972,10 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 <script>
 (function(){
 "use strict";
-const TRIP_DAYS=[];{const d0=Date.UTC(2027,0,2);for(let i=0;i<7;i++){TRIP_DAYS.push(new Date(d0+i*864e5))}}
-const SLOTS=[["dinner","Dinner"]];
+const TRIP_DAYS=[];{const d0=Date.UTC(2027,0,2);for(let i=0;i<8;i++){TRIP_DAYS.push(new Date(d0+i*864e5))}} // 2–9 Jan
+const SLOTS=[["lunch","Lunch"],["dinner","Dinner"]];
+const LAST_DAY=TRIP_DAYS.length-1; // Sat 9 Jan: departure, lunch only
+function slotsFor(i){return SLOTS.filter(([s])=>s!=="dinner"||i<LAST_DAY)}
 const HAS={web:{label:"Website",test:r=>/^https:\/\//i.test(r.website||"")},online:{label:"Online booking",test:r=>/^https:\/\//i.test(r.booking_url||"")},phone:{label:"Phone booking",test:r=>!!r.phone}};
 const MEALS={lunch:"Lunch",apres:"Après",dinner:"Dinner"};
 const VILLAGES=["Tignes le Lac","Le Lavachet","Val Claret"];
@@ -935,17 +992,17 @@ const SB_URL="https://chdtjqdqvbyxvnbxcisz.supabase.co";
 const SB_KEY="sb_publishable_4zsSDtDeJm6a3ShTtMcNnA__0rqmxSU"; // public key; row-level security protects the data
 let sb=null,TRIP=null,synced=null,saveTimer=null,saving=false,dirty=false,refreshAgain=false,booted=false;
 
-let R=[]; // restaurants
+let R=[],S=[]; // R: village restaurants, S: on the slopes
 let state={
   resort:null, maxWalk:15, favs:[], plan:{}, booked:{},
   meals:new Set(), prices:new Set(), cats:new Set(), minRating:0, has:new Set(), planF:"all", villages:new Set(), q:"", sort:"dist", favOnly:false, active:null, picking:null
 };
 function night(id,booked,pending,card){return{restaurant_id:id,booked:!!booked,pending:!!pending,card_given:!!card}}
 function snapshot(){const nights={};
-  TRIP_DAYS.forEach(d=>{const k=dkey(d),id=(state.plan[k]||{}).dinner;if(id)nights[k]=night(id,state.booked[k+":dinner"],state.booked["pend:"+k+":dinner"],state.booked["card:"+k+":dinner"])});
+  TRIP_DAYS.forEach((d,i)=>{const k=dkey(d);slotsFor(i).forEach(([m])=>{const id=(state.plan[k]||{})[m],b=k+":"+m;if(id)nights[b]=night(id,state.booked[b],state.booked["pend:"+b],state.booked["card:"+b])})});
   return{resort:state.resort,max_walk:state.maxWalk,nights,favs:[...state.favs].sort()}}
 function applySnapshot(s){state.resort=s.resort;state.maxWalk=s.max_walk;state.favs=s.favs.slice();state.plan={};state.booked={};
-  Object.entries(s.nights).forEach(([k,n])=>{state.plan[k]={dinner:n.restaurant_id};if(n.booked)state.booked[k+":dinner"]=true;if(n.pending)state.booked["pend:"+k+":dinner"]=true;if(n.card_given)state.booked["card:"+k+":dinner"]=true})}
+  Object.entries(s.nights).forEach(([b,n])=>{const[k,m]=b.split(":");(state.plan[k]=state.plan[k]||{})[m]=n.restaurant_id;if(n.booked)state.booked[b]=true;if(n.pending)state.booked["pend:"+b]=true;if(n.card_given)state.booked["card:"+b]=true})}
 function setSync(kind,err){const el=$("#syncState");if(!el)return;el.dataset.k=kind;
   el.textContent=kind==="saving"?"Saving…":kind==="ok"?"Saved ✓":kind==="err"?"Not saved: "+((err&&err.message)||"connection problem")+". Retrying on your next change.":""}
 function save(){if(!TRIP)return;clearTimeout(saveTimer);setSync("saving");saveTimer=setTimeout(flush,350)}
@@ -954,9 +1011,9 @@ async function flush(){saveTimer=null;if(!sb||!TRIP)return;if(saving){dirty=true
   try{
     if(J(now.resort)!==J(was.resort)||now.max_walk!==was.max_walk)ops.push(sb.from("trips").update({resort:now.resort,max_walk:now.max_walk}).eq("id",TRIP.id));
     const up=[],del=[];
-    new Set([...Object.keys(now.nights),...Object.keys(was.nights)]).forEach(k=>{const a=now.nights[k],b=was.nights[k];if(!a)del.push(k);else if(J(a)!==J(b))up.push({trip_id:TRIP.id,night:k,...a})});
+    new Set([...Object.keys(now.nights),...Object.keys(was.nights)]).forEach(k=>{const a=now.nights[k],b=was.nights[k],[night,meal]=k.split(":");if(!a)del.push([night,meal]);else if(J(a)!==J(b))up.push({trip_id:TRIP.id,night,meal,...a})});
     if(up.length)ops.push(sb.from("plan_nights").upsert(up));
-    if(del.length)ops.push(sb.from("plan_nights").delete().eq("trip_id",TRIP.id).in("night",del));
+    del.forEach(([night,meal])=>ops.push(sb.from("plan_nights").delete().eq("trip_id",TRIP.id).eq("night",night).eq("meal",meal)));
     const addF=now.favs.filter(x=>!was.favs.includes(x)),rmF=was.favs.filter(x=>!now.favs.includes(x));
     if(addF.length)ops.push(sb.from("favourites").upsert(addF.map(id=>({trip_id:TRIP.id,restaurant_id:id})),{ignoreDuplicates:true}));
     if(rmF.length)ops.push(sb.from("favourites").delete().eq("trip_id",TRIP.id).in("restaurant_id",rmF));
@@ -966,11 +1023,11 @@ async function flush(){saveTimer=null;if(!sb||!TRIP)return;if(saving){dirty=true
   finally{saving=false;if(dirty){dirty=false;flush()}else if(refreshAgain){refreshAgain=false;refresh()}}}
 async function fetchRemote(){
   const[n,f]=await Promise.all([
-    sb.from("plan_nights").select("night,restaurant_id,booked,pending,card_given").eq("trip_id",TRIP.id),
+    sb.from("plan_nights").select("night,meal,restaurant_id,booked,pending,card_given").eq("trip_id",TRIP.id),
     sb.from("favourites").select("restaurant_id").eq("trip_id",TRIP.id)]);
   const t=await sb.from("trips").select("resort,max_walk").eq("id",TRIP.id).single();
   const e=n.error||f.error||t.error;if(e)throw e;
-  const nights={};n.data.sort((a,b)=>a.night<b.night?-1:1).forEach(x=>{nights[x.night]=night(x.restaurant_id,x.booked,x.pending,x.card_given)});
+  const nights={};n.data.sort((a,b)=>(a.night+a.meal)<(b.night+b.meal)?-1:1).forEach(x=>{nights[x.night+":"+x.meal]=night(x.restaurant_id,x.booked,x.pending,x.card_given)});
   return{resort:t.data.resort,max_walk:t.data.max_walk,nights,favs:f.data.map(x=>x.restaurant_id).sort()}}
 let refreshT=null;
 function refresh(){clearTimeout(refreshT);refreshT=setTimeout(async()=>{
@@ -991,7 +1048,7 @@ function gmaps(r){return "https://www.google.com/maps/search/?api=1&query="+enco
 function gdir(r){return "https://www.google.com/maps/dir/?api=1&origin="+state.resort.lat+","+state.resort.lng+"&destination="+r.lat+","+r.lng+"&travelmode=walking"}
 function bookLink(r){return safeUrl(r.booking_url)||null}
 function walkable(r){const d=dist(r);return !d||d.min<=state.maxWalk}
-function byId(id){return R.find(r=>r.id===id)}
+function byId(id){return R.find(r=>r.id===id)||S.find(r=>r.id===id)}
 
 /* ---------- Map ---------- */
 let map,markers={},homeMarker,baseLayer;
@@ -1065,8 +1122,7 @@ function card(r){
   const d=dist(r),g=grade(d&&d.min);const fav=state.favs.includes(r.id);const bl=bookLink(r);const web=safeUrl(r.website);
   const tags=[];if(r.book_ahead)tags.push('<span class="tag warn">Book ahead</span>');
   if(r.star)tags.push(`<span class="tag star">${esc(r.star)}</span>`);
-  {const days=TRIP_DAYS.filter(d=>{const p=state.plan[dkey(d)];return p&&Object.values(p).includes(r.id)}).map(dlabel);
-   if(days.length)tags.push(`<span class="tag star">In my plan: ${esc(days.join(", "))}</span>`)}
+  {const pt=planTag(r);if(pt)tags.push(pt)}
   (r.categories||[]).forEach(c=>tags.push(`<span class="tag cat">${esc(c)}</span>`));
   (r.meals||[]).forEach(m=>tags.push(`<span class="tag">${esc(MEALS[m]||m)}</span>`));
   if(r.confidence==="low")tags.push('<span class="tag warn">Check it’s open</span>');
@@ -1086,19 +1142,26 @@ function card(r){
       ${web?`<a class="btn small" href="${esc(web)}" target="_blank" rel="noopener">Website ↗</a>`:""}
       <a class="btn small" href="${esc(gmaps(r))}" target="_blank" rel="noopener">Google Maps ↗</a>
       ${state.resort?`<a class="btn small" href="${esc(gdir(r))}" target="_blank" rel="noopener">Walking route ↗</a>`:""}
-      ${(!r.meals||!r.meals.length||r.meals.includes("dinner"))?`<button class="btn small" data-act="plan">+ Add to a dinner</button>`:""}
+      ${canPlan(r)?`<button class="btn small" data-act="plan">+ Add to my week</button>`:""}
       <button class="btn small fav" data-act="fav" aria-pressed="${fav}" aria-label="Favourite">${fav?"♥ Saved":"♡ Save"}</button>
     </div>
     ${state.picking===r.id?planPicker(r):""}
   </article>`}
 function ratingHtml(r){const t=r.rating;if(!t||!t.value)return `<span class="rating none" title="No reliable rating found">No rating yet</span>`;
   const inner=`${t.pos?`<small>#${t.pos}</small> `:""}<span class="st">★</span>${(+t.value).toFixed(1)}<small>${t.count?" ("+Number(t.count).toLocaleString("en")+")":""} ${esc(t.source||"")}</small>`;
-  const u=safeUrl(t.url);const ti=esc(`${t.pos?`Ranked #${t.pos} of ${t.of} rated restaurants here. `:""}${t.source||""} rating ${t.value}/5${t.count?` from ${t.count} reviews`:""}${t.rank?". "+t.rank:""}`);
+  const u=safeUrl(t.url);const ti=esc(`${t.pos?`Ranked #${t.pos} of ${t.of} rated ${t.scope||"restaurants here"}. `:""}${t.source||""} rating ${t.value}/5${t.count?` from ${t.count} reviews`:""}${t.rank?". "+t.rank:""}`);
   return u?`<a class="rating" href="${esc(u)}" target="_blank" rel="noopener" title="${ti}">${inner}</a>`:`<span class="rating" title="${ti}">${inner}</span>`}
+function serves(r,m){return !r.meals||!r.meals.length||r.meals.includes(m)}
+function canPlan(r){return SLOTS.some(([m])=>serves(r,m))}
+function plannedIds(){const ids=new Set();Object.values(state.plan).forEach(p=>Object.values(p).forEach(v=>v&&ids.add(v)));return ids}
+function planTag(r){const hits=[];TRIP_DAYS.forEach((d,i)=>slotsFor(i).forEach(([m,l])=>{if((state.plan[dkey(d)]||{})[m]===r.id)hits.push(dlabel(d)+" "+l.toLowerCase())}));
+  return hits.length?`<span class="tag star">In my plan: ${esc(hits.join(", "))}</span>`:""}
 function planPicker(r){
-  const opts=TRIP_DAYS.map(d=>{const k=dkey(d);return `<option value="${k}">${dlabel(d)}</option>`}).join("");
-  const sl=SLOTS.filter(([s])=>!r.meals||!r.meals.length||r.meals.includes(s)).map(([s,l])=>`<option value="${s}">${l}</option>`).join("")||SLOTS.map(([s,l])=>`<option value="${s}">${l}</option>`).join("");
-  return `<div class="planpick"><select class="field" style="width:auto" data-pp="day" aria-label="Day">${opts}</select><select class="field" style="width:auto" data-pp="slot" aria-label="Meal">${sl}</select><button class="btn small primary" data-act="planok">Add</button><button class="btn small" data-act="plancancel">Cancel</button></div>`}
+  const opts=TRIP_DAYS.flatMap((d,i)=>slotsFor(i).filter(([m])=>serves(r,m)).map(([m,l])=>{const k=dkey(d),cur=(state.plan[k]||{})[m],cn=cur&&cur!==r.id&&byId(cur);
+    return `<option value="${k}:${m}">${dlabel(d)} · ${l}${cn?` (replaces ${esc(cn.name)})`:""}</option>`})).join("");
+  return `<div class="planpick"><select class="field" style="width:auto" data-pp="when" aria-label="Day and meal">${opts}</select><button class="btn small primary" data-act="planok">Add</button><button class="btn small" data-act="plancancel">Cancel</button></div>`}
+function addToPlan(id,when){const[k,m]=when.split(":");(state.plan[k]=state.plan[k]||{})[m]=id;["",'pend:','card:'].forEach(x=>delete state.booked[x+when]);save();
+  const r=byId(id);return `Added <b>${esc(r?r.name:id)}</b> to ${esc(dlabel(new Date(k+"T00:00:00Z")))} · ${esc(SLOTS.find(x=>x[0]===m)[1])}. See <b>My week</b>.`}
 function renderList(){
   const f=sortList(filtered());const inside=f.filter(walkable),out=f.filter(r=>!walkable(r));
   const sum=$("#summary");
@@ -1112,22 +1175,137 @@ function renderList(){
 function setActive(id,scroll){state.active=id;renderList();
   const el=document.getElementById("c-"+id);if(el&&scroll){if(!walkable(byId(id))&&$("#outside").hidden===false){$("#outside").open=true;renderList()}const e2=document.getElementById("c-"+id);e2&&e2.scrollIntoView({behavior:"smooth",block:"nearest"})}}
 
+/* ---------- On the slopes ---------- */
+const STYPES=["Table service","Self-service","Bar / après-ski","Snack & take-away"];
+const STYPE_COLOR={"Table service":"var(--accent)","Self-service":"var(--b)","Bar / après-ski":"#8a3ffc","Snack & take-away":"var(--g)"};
+const SIDES=["Tignes","Val d'Isère"];
+let ss={sides:new Set(),sectors:new Set(),types:new Set(),minRating:0,has:new Set(),planF:"all",prices:new Set(),q:"",sort:"rating",favOnly:false,active:null,picking:null};
+function sFiltered(){const q=ss.q.trim().toLowerCase(),planned=plannedIds();
+  return S.filter(r=>(!ss.sides.size||ss.sides.has(r.side))&&(!ss.sectors.size||ss.sectors.has(r.sector))&&(!ss.types.size||ss.types.has(r.type))
+    &&(!ss.minRating||(r.rating&&r.rating.value>=ss.minRating))&&[...ss.has].every(h=>HAS[h].test(r))
+    &&(ss.planF==="all"||(ss.planF==="in")===planned.has(r.id))&&(!ss.prices.size||ss.prices.has(r.price))
+    &&(!ss.favOnly||state.favs.includes(r.id))
+    &&(!q||[r.name,r.cuisine,r.description,(r.signature||[]).join(" "),r.sector,r.side,r.access,r.type].join(" ").toLowerCase().includes(q)))}
+function sSort(a){const s=ss.sort;return a.sort((x,y)=>{
+  if(s==="rating")return ((y.rating&&y.rating.value)||0)-((x.rating&&x.rating.value)||0)||((y.rating&&y.rating.count)||0)-((x.rating&&x.rating.count)||0)||x.name.localeCompare(y.name);
+  if(s==="alt")return (y.altitude_m||0)-(x.altitude_m||0)||x.name.localeCompare(y.name);
+  if(s==="price")return (x.price||"zzzz").length-(y.price||"zzzz").length||x.name.localeCompare(y.name);
+  return x.name.localeCompare(y.name)})}
+function sgmaps(r){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r.name+", "+(r.sector?r.sector+", ":"")+(r.side==="Tignes"?"Tignes":"Val d'Isère")+", France")}
+function mountainSvg(c){return `<svg class="sym" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path d="M2 22 10 8l4 6 3-4 7 12Z" fill="${c}"/></svg>`}
+function slopeCard(r){
+  const fav=state.favs.includes(r.id),bl=bookLink(r),web=safeUrl(r.website),col=STYPE_COLOR[r.type]||"var(--muted)";
+  const tags=[];if(r.book_ahead)tags.push('<span class="tag warn">Book ahead</span>');
+  {const pt=planTag(r);if(pt)tags.push(pt)}
+  if(r.type)tags.push(`<span class="tag" style="border:1px solid ${col}">${esc(r.type)}</span>`);
+  (r.categories||[]).forEach(c=>tags.push(`<span class="tag cat">${esc(c)}</span>`));
+  (r.meals||[]).forEach(m=>tags.push(`<span class="tag">${esc(MEALS[m]||m)}</span>`));
+  if(r.pedestrian_access)tags.push('<span class="tag">Non-skiers can get there</span>');
+  if(r.confidence==="low")tags.push('<span class="tag warn">Check it’s open</span>');
+  return `<article class="card${ss.active===r.id?" active":""}" id="s-${esc(r.id)}" data-id="${esc(r.id)}">
+    <div class="grade alt" title="${esc(r.type||"")}${r.altitude_m?`, ${r.altitude_m} m`:""}">${mountainSvg(col)}<div class="min">${r.altitude_m?Number(r.altitude_m).toLocaleString("en"):"–"}</div><div class="unit">metres</div></div>
+    <h3 data-act="focus">${esc(r.name)} <span class="price">${esc(r.price||"")}</span>${ratingHtml(r)}</h3>
+    <div class="meta"><span>${esc(r.cuisine||"")}</span><span>${esc(r.side||"")}${r.sector?" · "+esc(r.sector):""}</span>${r.hours?`<span>${esc(r.hours)}</span>`:""}</div>
+    ${r.access?`<p class="access"><b>⛷ Getting there:</b> ${esc(r.access)}</p>`:""}
+    <p class="desc">${esc(r.description||"")}</p>
+    ${(r.signature&&r.signature.length)?`<div class="sig"><b>Try:</b> ${esc(r.signature.join(", "))}</div>`:""}
+    ${r.notes?`<div class="sig">${esc(r.notes)}</div>`:""}
+    <div class="tags">${tags.join("")}</div>
+    <div class="actions">
+      ${bl?`<a class="btn small primary" href="${esc(bl)}" target="_blank" rel="noopener">Book a table ↗</a>`:""}
+      ${r.phone?`<span class="phone" title="Phone">${bl?"☎":"<b>Book by phone</b> ☎"} <span>${esc(r.phone)}</span></span><button class="btn small" data-act="copy" data-v="${esc(r.phone)}">Copy number</button>`:(bl?"":`<span class="phone">${r.type==="Table service"?"Walk-in, or book on the spot":"No booking needed"}</span>`)}
+      ${web?`<a class="btn small" href="${esc(web)}" target="_blank" rel="noopener">Website ↗</a>`:""}
+      <a class="btn small" href="${esc(sgmaps(r))}" target="_blank" rel="noopener">Google Maps ↗</a>
+      ${canPlan(r)?`<button class="btn small" data-act="plan">+ Add to my week</button>`:""}
+      <button class="btn small fav" data-act="fav" aria-pressed="${fav}" aria-label="Favourite">${fav?"♥ Saved":"♡ Save"}</button>
+    </div>
+    ${ss.picking===r.id?planPicker(r):""}
+  </article>`}
+function renderSlopes(){if(!$("#sList"))return;
+  const f=sSort(sFiltered());
+  $("#sSummary").innerHTML=S.length?`<b>${f.length}</b> of ${S.length} mountain restaurants and bars across Tignes and Val d'Isère. Rankings compare places on the slopes only.`:"No mountain restaurants loaded yet.";
+  $("#sList").innerHTML=f.length?f.map(slopeCard).join(""):`<div class="empty">Nothing matches these filters. Clear a filter to see more.</div>`;
+  drawSlopeMarkers(f)}
+let smap=null,smarkers={};
+function initSlopeMap(){
+  if(smap||!window.L||!$("#smap"))return;
+  smap=L.map("smap",{preferCanvas:true,zoomSnap:.5,minZoom:11.5,maxZoom:18,attributionControl:true}).setView([45.455,6.935],12.5);
+  smap.setMaxBounds([[45.37,6.80],[45.53,7.08]]);
+  smap.attributionControl.setPrefix(false).addAttribution('Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors');
+  [["Tignes",45.4687,6.9065],["Val Claret",45.4562,6.9008],["Val d'Isère",45.4485,6.9800],["La Daille",45.4650,6.9550],["Le Fornet",45.4300,7.0250]].forEach(([n,la,lo])=>L.marker([la,lo],{interactive:false,icon:L.divIcon({className:"",html:`<div class="lbl-village">${esc(n)}</div>`,iconSize:[0,0]})}).addTo(smap));
+  fetch("basemap_slopes.json").then(r=>r.json()).then(gj=>{
+    const C={pg:"--g",pb:"--b",pr:"--r",pk:"--k"};
+    const st=f=>{const k=f.properties.k;
+      if(k==="water")return{color:css("--map-water"),weight:1,fillColor:css("--map-water"),fillOpacity:1};
+      if(k==="lift")return{color:css("--map-lift"),weight:1.6,dashArray:"4 3",opacity:.9};
+      if(k==="road")return{color:css("--map-road"),weight:2.5,opacity:1};
+      if(k==="pf")return{color:css("--muted"),weight:1.5,dashArray:"2 4",opacity:.6};
+      return{color:css(C[k]||"--muted"),weight:2.5,opacity:.75}};
+    const order={water:0,road:1,pf:2,pg:3,pb:4,pr:5,pk:6,lift:7};
+    gj.features.sort((a,b)=>(order[a.properties.k]??3)-(order[b.properties.k]??3));
+    const layer=L.geoJSON(gj,{style:st,interactive:false,pointToLayer:(f,ll)=>L.marker(ll,{interactive:false,icon:L.divIcon({className:"",html:`<div class="lbl-peak">▲ ${esc(f.properties.name||"")}</div>`,iconSize:[0,0]})})}).addTo(smap);
+    layer.bringToBack();
+    const restyle=()=>layer.setStyle(st);
+    try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(restyle,50))}catch(e){}
+  }).catch(()=>{});
+  const pts=S.filter(r=>isFinite(r.lat)&&isFinite(r.lng)).map(r=>[r.lat,r.lng]);if(pts.length>1)smap.fitBounds(pts,{padding:[24,24]});
+}
+function drawSlopeMarkers(list){if(!smap)return;const vis=new Set(list.map(r=>r.id));
+  S.forEach(r=>{const show=(vis.has(r.id)||ss.active===r.id)&&isFinite(r.lat)&&isFinite(r.lng)&&r.lat!=null;
+    if(!show){if(smarkers[r.id]){smarkers[r.id].remove();delete smarkers[r.id]}return}
+    const icon=L.divIcon({className:"",iconSize:[22,22],iconAnchor:[11,11],html:`<div class="rm${ss.active===r.id?" on":""}" style="background:${STYPE_COLOR[r.type]||"var(--muted)"}">${r.rating&&r.rating.pos&&r.rating.pos<=9?r.rating.pos:""}</div>`});
+    if(!smarkers[r.id])smarkers[r.id]=L.marker([r.lat,r.lng],{icon,title:r.name,riseOnHover:true}).addTo(smap).on("click",()=>sSetActive(r.id,true))
+      .bindPopup(()=>`<b>${esc(r.name)}</b><br>${esc(r.type||"")}${r.altitude_m?` · ${r.altitude_m} m`:""}<br>${esc(r.sector||r.side||"")}${r.rating?`<br>★ ${(+r.rating.value).toFixed(1)}`:""}`,{closeButton:false,offset:[0,-8]});
+    else smarkers[r.id].setIcon(icon);
+    smarkers[r.id].setZIndexOffset(ss.active===r.id?1000:0)})}
+function sSetActive(id,scroll){ss.active=id;renderSlopes();const el=document.getElementById("s-"+id);if(el&&scroll)el.scrollIntoView({behavior:"smooth",block:"nearest"})}
+function wireSlopes(){
+  const sectors=[...new Set(S.map(r=>r.sector).filter(Boolean))].sort((a,b)=>{const sa=(S.find(r=>r.sector===a)||{}).side||"",sb2=(S.find(r=>r.sector===b)||{}).side||"";return sa.localeCompare(sb2)||a.localeCompare(b)});
+  chips($("#sSideChips"),SIDES,ss.sides,v=>`${v} · ${S.filter(r=>r.side===v).length}`,renderSlopes);
+  chips($("#sSectorChips"),sectors,ss.sectors,v=>`${v} · ${S.filter(r=>r.sector===v).length}`,renderSlopes);
+  chips($("#sTypeChips"),STYPES.filter(t=>S.some(r=>r.type===t)),ss.types,v=>`${v} · ${S.filter(r=>r.type===v).length}`,renderSlopes);
+  chips($("#sHasChips"),Object.keys(HAS),ss.has,v=>`${HAS[v].label} · ${S.filter(HAS[v].test).length}`,renderSlopes);
+  chips($("#sPriceChips"),PRICES,ss.prices,null,renderSlopes);
+  const radio=(el,opts,get,set,fmt)=>opts.forEach(([v,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.dataset.v=v;b.setAttribute("aria-pressed",String(v===get()));
+    b.onclick=()=>{set(v);el.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===String(v))));renderSlopes()};el.appendChild(b)});
+  radio($("#sRateChips"),[[0,"Any"],[4,"★ 4.0+"],[4.5,"★ 4.5+"]],()=>ss.minRating,v=>ss.minRating=v);
+  radio($("#sPlanChips"),[["all","All"],["out","Not in my plan"],["in","Already in my plan"]],()=>ss.planF,v=>ss.planF=v);
+  $("#sq").oninput=e=>{ss.q=e.target.value;renderSlopes()};
+  $("#ssort").onchange=e=>{ss.sort=e.target.value;renderSlopes()};
+  $("#sFavOnly").onclick=e=>{ss.favOnly=!ss.favOnly;e.currentTarget.setAttribute("aria-pressed",ss.favOnly);renderSlopes()};
+  $("#sList").onclick=e=>{const c=e.target.closest(".card");if(!c)return;const id=c.dataset.id;const a=e.target.closest("[data-act]");if(!a)return;const act=a.dataset.act;
+    if(act==="focus"){const r=byId(id);sSetActive(id,false);if(smap&&isFinite(r.lat)&&r.lat!=null){smap.setView([r.lat,r.lng],Math.max(smap.getZoom(),15));smarkers[id]&&smarkers[id].openPopup()}
+      if(window.innerWidth<=900)document.querySelector("#view-slopes .mapbox").scrollIntoView({behavior:"smooth"})}
+    else if(act==="fav"){const i=state.favs.indexOf(id);i>=0?state.favs.splice(i,1):state.favs.push(id);save();renderSlopes();renderWeek();refreshExport()}
+    else if(act==="plan"){ss.picking=ss.picking===id?null:id;renderSlopes()}
+    else if(act==="plancancel"){ss.picking=null;renderSlopes()}
+    else if(act==="planok"){const msg=addToPlan(id,c.querySelector('[data-pp="when"]').value);ss.picking=null;renderSlopes();renderWeek();refreshExport();$("#sSummary").innerHTML=msg}
+    else if(act==="copy"){copyText(a.dataset.v,a,"Copied")}}}
+
 /* ---------- Week ---------- */
 const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 function dkey(d){return d.toISOString().slice(0,10)}
 function dlabel(d){return DOW[d.getUTCDay()]+" "+d.getUTCDate()+" Jan"}
+function optionsFor(m,id){
+  const village=sortList(R.filter(x=>walkable(x)&&serves(x,m)).slice());
+  const slope=m==="lunch"?S.filter(x=>serves(x,"lunch")).sort((a,b)=>(a.side||"").localeCompare(b.side||"")||((b.rating&&b.rating.value)||0)-((a.rating&&a.rating.value)||0)):S.filter(x=>x.meals&&x.meals.includes("dinner"));
+  const cur=id&&byId(id);if(cur&&!village.includes(cur)&&!slope.includes(cur))(cur.zone==="slope"?slope:village).unshift(cur);
+  const fav=a=>a.slice().sort((x,y)=>state.favs.includes(y.id)-state.favs.includes(x.id));
+  const o=x=>{const dd=x.zone==="slope"?null:dist(x);return `<option value="${esc(x.id)}" ${x.id===id?"selected":""}>${state.favs.includes(x.id)?"♥ ":""}${esc(x.name)}${dd?` · ${dd.min} min`:x.zone==="slope"?` · ${esc(x.sector||x.side||"")}`:""}</option>`};
+  const groups=[];
+  if(m==="lunch"){["Tignes","Val d'Isère"].forEach(sd=>{const g=fav(slope.filter(x=>x.side===sd));if(g.length)groups.push(`<optgroup label="On the slopes · ${esc(sd)}">${g.map(o).join("")}</optgroup>`)});
+    if(village.length)groups.push(`<optgroup label="In the village (walkable)">${fav(village).map(o).join("")}</optgroup>`)}
+  else{groups.push(fav(village).map(o).join(""));if(slope.length)groups.push(`<optgroup label="On the slopes">${fav(slope).map(o).join("")}</optgroup>`)}
+  return groups.join("")}
 function renderWeek(){
-  const avail=sortList(R.filter(walkable).slice());
   $("#week").innerHTML=TRIP_DAYS.map((d,i)=>{const k=dkey(d);const p=state.plan[k]||{};
-    return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${i===0?" · arrival":i===6?" · last night":""}</small></h3>${SLOTS.map(([s,l])=>{
-      const id=p[s];const r=id&&byId(id);const opts=avail.filter(x=>!x.meals||!x.meals.length||x.meals.includes(s)||x.id===id);
-      if(r&&!opts.includes(r))opts.unshift(r);
-      const favFirst=opts.slice().sort((a,b)=>(state.favs.includes(b.id)-state.favs.includes(a.id)));
-      const bk=state.booked[k+":"+s];const d2=r&&dist(r);
+    const note=i===0?" · arrival":i===LAST_DAY-1?" · last night":i===LAST_DAY?" · departure, no dinner":"";
+    return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${note}</small></h3>${slotsFor(i).map(([s,l])=>{
+      const id=p[s];const r=id&&byId(id);const b=k+":"+s;
+      const bk=state.booked[b];const d2=r&&r.zone!=="slope"&&dist(r);
       let sx="";if(r){const bl=bookLink(r);
-        sx=`${d2?`<span>${d2.min} min walk</span>`:""}${r.book_ahead?(bk?'<span class="okb">Booked ✓</span>':'<span class="need">Book ahead</span>'):""}${bl?`<a href="${esc(bl)}" target="_blank" rel="noopener">Book ↗</a>`:""}${r.phone?`<span class="phone">☎ ${esc(r.phone)}</span>`:""}<label class="booked" title="Tick while you wait for the restaurant to confirm the booking"><input type="checkbox" data-bk="pend:${k}:${s}" ${state.booked["pend:"+k+":"+s]?"checked":""}> ⏳ Pending confirmation</label><label class="booked"><input type="checkbox" data-bk="${k}:${s}" ${bk?"checked":""}> Booked</label>${state.booked["pend:"+k+":"+s]?'<span class="need">Waiting for the restaurant to confirm</span>':""}<label class="booked" title="Tick if the restaurant holds your credit card as a guarantee (no-show / late-cancel fee)"><input type="checkbox" data-bk="card:${k}:${s}" ${state.booked["card:"+k+":"+s]?"checked":""}> 💳 Card given</label>${state.booked["card:"+k+":"+s]?'<span class="need">Cancel in time if plans change</span>':""}`}
-      return `<div class="slot"><span class="sl">${l}</span><select data-slot="${k}:${s}" aria-label="${dlabel(d)} ${l}"><option value="">—</option>${favFirst.map(x=>{const dd=dist(x);return `<option value="${esc(x.id)}" ${x.id===id?"selected":""}>${state.favs.includes(x.id)?"♥ ":""}${esc(x.name)}${dd?` · ${dd.min} min`:""}</option>`}).join("")}</select><div class="sx">${sx}</div></div>`}).join("")}</div>`}).join("");
-  $("#week").insertAdjacentHTML("beforeend",`<div class="day" style="opacity:.7"><h3>Sat 9 Jan <small>Departure</small></h3><p style="margin:0;color:var(--muted);font-size:13px">Travel day, no dinner planned.</p></div>`);
+        sx=`${d2?`<span>${d2.min} min walk</span>`:""}${r.zone==="slope"&&r.access?`<span title="${esc(r.access)}">⛷ ${esc(r.sector||r.side)}${r.altitude_m?" · "+r.altitude_m+" m":""}</span>`:""}${r.book_ahead?(bk?'<span class="okb">Booked ✓</span>':'<span class="need">Book ahead</span>'):""}${bl?`<a href="${esc(bl)}" target="_blank" rel="noopener">Book ↗</a>`:""}${r.phone?`<span class="phone">☎ ${esc(r.phone)}</span>`:""}<label class="booked" title="Tick while you wait for the restaurant to confirm the booking"><input type="checkbox" data-bk="pend:${b}" ${state.booked["pend:"+b]?"checked":""}> ⏳ Pending confirmation</label><label class="booked"><input type="checkbox" data-bk="${b}" ${bk?"checked":""}> Booked</label>${state.booked["pend:"+b]?'<span class="need">Waiting for the restaurant to confirm</span>':""}<label class="booked" title="Tick if the restaurant holds your credit card as a guarantee (no-show / late-cancel fee)"><input type="checkbox" data-bk="card:${b}" ${state.booked["card:"+b]?"checked":""}> 💳 Card given</label>${state.booked["card:"+b]?'<span class="need">Cancel in time if plans change</span>':""}`}
+      return `<div class="slot"><span class="sl">${l}</span><select data-slot="${b}" aria-label="${dlabel(d)} ${l}"><option value="">—</option>${optionsFor(s,id)}</select><div class="sx">${sx}</div></div>`}).join("")}</div>`}).join("");
   updateCount();
 }
 function updateCount(){let n=0;Object.values(state.plan).forEach(p=>Object.values(p).forEach(v=>{if(v)n++}));$("#planCount").textContent=n}
@@ -1169,9 +1347,9 @@ function applyImport(j){
 
 /* ---------- Wiring ---------- */
 function syncControls(){$("#maxWalk").value=state.maxWalk;$("#maxWalkVal").textContent=state.maxWalk+" min"}
-function renderAll(){renderList();drawCircle();renderWeek();refreshExport()}
-function chips(el,vals,set,label){vals.forEach(v=>{const b=document.createElement("button");b.className="chip";b.textContent=label?label(v):v;b.setAttribute("aria-pressed","false");
-  b.onclick=()=>{set.has(v)?set.delete(v):set.add(v);b.setAttribute("aria-pressed",set.has(v));renderList()};el.appendChild(b)})}
+function renderAll(){renderList();drawCircle();renderSlopes();renderWeek();refreshExport()}
+function chips(el,vals,set,label,cb){cb=cb||renderList;vals.forEach(v=>{const b=document.createElement("button");b.className="chip";b.textContent=label?label(v):v;b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{set.has(v)?set.delete(v):set.add(v);b.setAttribute("aria-pressed",set.has(v));cb()};el.appendChild(b)})}
 
 function wire(){
   {const all=[...new Set(R.flatMap(r=>r.categories||[]))];const order=["Savoyard","French & bistro","Fine dining","Italian & pizza","Burgers & pub","Grill & steak","Crêpes","World food","Café & light"];
@@ -1197,14 +1375,13 @@ function wire(){
     else if(act==="fav"){const i=state.favs.indexOf(id);i>=0?state.favs.splice(i,1):state.favs.push(id);save();renderList();renderWeek();refreshExport()}
     else if(act==="plan"){state.picking=state.picking===id?null:id;renderList()}
     else if(act==="plancancel"){state.picking=null;renderList()}
-    else if(act==="planok"){const day=c.querySelector('[data-pp="day"]').value,slot=c.querySelector('[data-pp="slot"]').value;(state.plan[day]=state.plan[day]||{})[slot]=id;state.picking=null;save();renderList();renderWeek();refreshExport();
-      $("#summary").innerHTML=`Added <b>${esc(byId(id).name)}</b> to ${esc(dlabel(new Date(day+"T00:00:00Z")))} · ${esc(SLOTS.find(x=>x[0]===slot)[1])}. See <b>My week</b>.`}
+    else if(act==="planok"){const msg=addToPlan(id,c.querySelector('[data-pp="when"]').value);state.picking=null;renderList();renderWeek();refreshExport();$("#summary").innerHTML=msg}
     else if(act==="copy"){copyText(a.dataset.v,a,"Copied")}};
   $("#list").onclick=onListClick;$("#outList").onclick=onListClick;
 
   // tabs
   document.querySelectorAll('[role="tab"]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[role="tab"]').forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);document.getElementById(x.getAttribute("aria-controls")).hidden=!on});
-    if(t.id==="tab-eat"){renderList();if(map)setTimeout(()=>map.invalidateSize(),30)}if(t.id==="tab-week")renderWeek();if(t.id==="tab-share")refreshExport()});
+    if(t.id==="tab-eat"){renderList();if(map)setTimeout(()=>map.invalidateSize(),30)}if(t.id==="tab-slopes"){initSlopeMap();renderSlopes();if(smap)setTimeout(()=>smap.invalidateSize(),30)}if(t.id==="tab-week")renderWeek();if(t.id==="tab-share")refreshExport()});
 
   // week
   $("#week").onchange=e=>{const s=e.target.dataset.slot,b=e.target.dataset.bk;
@@ -1213,7 +1390,7 @@ function wire(){
       if(e.target.checked&&!b.startsWith("pend:")&&!b.startsWith("card:"))delete state.booked["pend:"+b];
       if(e.target.checked&&b.startsWith("pend:"))delete state.booked[b.slice(5)]}
     save();renderWeek();refreshExport()};
-  let clearArmed=false;$("#clearPlan").onclick=e=>{if(!clearArmed){clearArmed=true;e.target.textContent="Click again to clear all 7 dinners";setTimeout(()=>{clearArmed=false;e.target.textContent="Clear the week"},4000);return}
+  let clearArmed=false;$("#clearPlan").onclick=e=>{if(!clearArmed){clearArmed=true;e.target.textContent="Click again to clear the whole week";setTimeout(()=>{clearArmed=false;e.target.textContent="Clear the week"},4000);return}
     state.plan={};state.booked={};save();renderWeek();refreshExport();clearArmed=false;e.target.textContent="Clear the week"};
 
   // resort
@@ -1251,14 +1428,14 @@ function copyText(t,btn,ok){const old=btn.textContent;const done=m=>{btn.textCon
   try{navigator.clipboard.writeText(t).then(()=>done(ok||"Copied"),()=>{fallbackSel(t);done("Press ⌘C / Ctrl+C")})}catch(e){fallbackSel(t);done("Press ⌘C / Ctrl+C")}}
 function fallbackSel(t){const ta=$("#exportText");if(ta.value!==t){const r=document.createElement("textarea");r.value=t;r.style.position="fixed";r.style.opacity="0";document.body.appendChild(r);r.select();setTimeout(()=>r.remove(),4000)}else{ta.focus();ta.select()}}
 
-function boot(data){R=data;
-  {const rated=R.filter(r=>r.rating&&r.rating.value).sort((x,y)=>y.rating.value-x.rating.value||(y.rating.count||0)-(x.rating.count||0));
-   rated.forEach((r,i)=>{r.rating.pos=i+1;r.rating.of=rated.length})}wire();syncControls();renderResort();initMap();renderAll();
+function rank(list,scope){const rated=list.filter(r=>r.rating&&r.rating.value).sort((x,y)=>y.rating.value-x.rating.value||(y.rating.count||0)-(x.rating.count||0));
+  rated.forEach((r,i)=>{r.rating.pos=i+1;r.rating.of=rated.length;r.rating.scope=scope})}
+function boot(data){R=data;rank(R,"restaurants in the villages");rank(S,"places on the slopes");wire();wireSlopes();syncControls();renderResort();initMap();renderAll();
   if(map&&state.resort)map.setView([state.resort.lat,state.resort.lng],15.5)}
 
 /* ---------- Sign-in and start-up ---------- */
 function gate(mode,msg){const g=$("#gate");g.hidden=mode==="off";if(mode==="off")return;
-  $("#gateForm").hidden=mode!=="signin";$("#gateBusy").hidden=mode!=="busy";$("#gateDenied").hidden=mode!=="denied";
+  $("#gateForm").hidden=mode!=="signin";$("#gateCode").hidden=mode!=="code";$("#gateBusy").hidden=mode!=="busy";$("#gateDenied").hidden=mode!=="denied";
   if(msg!=null)$(mode==="denied"?"#gateDeniedMsg":mode==="busy"?"#gateBusy":"#gateMsg").textContent=msg}
 let starting=false;
 async function start(session){
@@ -1270,9 +1447,9 @@ async function start(session){
     if(t.error)throw t.error;
     if(!t.data.length){gate("denied",`${email} isn’t on this trip’s list yet. Ask the trip owner to add this email, then reload.`);return}
     TRIP=t.data[0];
-    const rs=await sb.from("restaurants").select("data");if(rs.error)throw rs.error;
+    const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
-    booted=true;boot(rs.data.map(x=>x.data));gate("off");setSync("ok");
+    booted=true;S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
     sb.channel("trip-"+TRIP.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"plan_nights"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)
@@ -1282,10 +1459,18 @@ async function start(session){
 function init(){
   if(!window.supabase||!window.supabase.createClient){gate("denied","The database library didn’t load. Check your connection and reload.");return}
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  $("#gateForm").onsubmit=async e=>{e.preventDefault();const email=$("#gateEmail").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("#gateMsg").textContent="Enter a valid email address.";return}
+  let pendingEmail="";
+  $("#gateForm").onsubmit=async e=>{e.preventDefault();const email=$("#gateEmail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("#gateMsg").textContent="Enter a valid email address.";return}
     const btn=$("#gateSend");btn.disabled=true;$("#gateMsg").textContent="Sending…";
     const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-    btn.disabled=false;$("#gateMsg").textContent=error?"Couldn’t send the link: "+error.message:`Check ${email} for a sign-in link and open it in this browser.`};
+    btn.disabled=false;if(error){$("#gateMsg").textContent="Couldn’t send the email: "+error.message;return}
+    pendingEmail=email;$("#gateCodeIntro").textContent=`We emailed ${email}. Type the code from the email here, or tap the link in it. Check spam if it hasn’t arrived within a minute.`;
+    $("#gateCodeMsg").textContent="";$("#gateCodeIn").value="";gate("code");$("#gateCodeIn").focus()};
+  $("#gateCode").onsubmit=async e=>{e.preventDefault();const token=$("#gateCodeIn").value.replace(/\D/g,"");if(token.length<6){$("#gateCodeMsg").textContent="Enter the code from the email.";return}
+    const btn=$("#gateVerify");btn.disabled=true;$("#gateCodeMsg").textContent="Checking…";
+    const{error}=await sb.auth.verifyOtp({email:pendingEmail,token,type:"email"});
+    btn.disabled=false;$("#gateCodeMsg").textContent=error?(/expired|invalid/i.test(error.message)?"That code is wrong or has expired. Ask for a new one.":"Couldn’t sign in: "+error.message):"Signed in…"};
+  $("#gateBack").onclick=()=>{gate("signin","")};
   const out=async()=>{await sb.auth.signOut();location.reload()};$("#signOut").onclick=out;$("#gateSignOut").onclick=out;
   sb.auth.onAuthStateChange((ev,session)=>{if(session&&!booted)setTimeout(()=>start(session),0)});
   sb.auth.getSession().then(({data})=>{if(data.session)start(data.session);else gate("signin","")});
