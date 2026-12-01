@@ -882,6 +882,25 @@ nav.tabs button{white-space:nowrap;flex:none}
   .ai-chip{padding:12px}
 }
 html:has(.ai-panel:not([hidden])) body{overflow:hidden}
+/* Restaurant filters: on phones the chip groups fold behind a Filters button */
+.fmore{display:grid;gap:10px}
+.ftoggle{display:none}
+.fcount:not(:empty){margin-left:6px;min-width:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:var(--accent-fg);font-size:12px;font-weight:700;line-height:20px;text-align:center}
+@media (max-width:600px){
+  .filters{gap:8px;padding:10px}
+  .filters .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+  .filters .row .field:first-child{grid-column:1/-1;min-width:0!important}
+  .filters .row select{width:100%!important}
+  .ftoggle{display:inline-flex;justify-content:center}
+  .ftoggle[aria-expanded="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .fmore{display:none;order:9}
+  .filters.open .fmore{display:grid}
+  .fmore .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-10px;padding-inline:10px;align-items:center}
+  .fmore .chips::-webkit-scrollbar{display:none}
+  .fmore .chip{flex:none;white-space:nowrap}
+  .fmore .flabel{flex:none;min-width:58px}
+  .walkrow{gap:8px}
+}
 
 /* ---------- Packing ---------- */
 .narrow{display:none}
@@ -1015,13 +1034,15 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
             <input type="range" id="maxWalk" min="5" max="30" step="1" value="15" aria-label="Maximum walking time in minutes">
             <span class="walkval" id="maxWalkVal">15 min</span>
           </div>
-          <div class="chips" id="catChips"><span class="flabel">Category</span></div>
-          <div class="chips" id="mealChips"><span class="flabel">Meal</span></div>
-          <div class="chips" id="rateChips"><span class="flabel">Rating</span></div>
-          <div class="chips" id="hasChips"><span class="flabel">Has</span></div>
-          <div class="chips" id="planChips"><span class="flabel">My plan</span></div>
-          <div class="chips" id="priceChips"><span class="flabel">Price</span></div>
-          <div class="chips" id="villageChips"><span class="flabel">Village</span></div>
+          <div class="fmore" id="eatMore">
+            <div class="chips" id="catChips"><span class="flabel">Category</span></div>
+            <div class="chips" id="mealChips"><span class="flabel">Meal</span></div>
+            <div class="chips" id="rateChips"><span class="flabel">Rating</span></div>
+            <div class="chips" id="hasChips"><span class="flabel">Has</span></div>
+            <div class="chips" id="planChips"><span class="flabel">My plan</span></div>
+            <div class="chips" id="priceChips"><span class="flabel">Price</span></div>
+            <div class="chips" id="villageChips"><span class="flabel">Village</span></div>
+          </div>
           <div class="row">
             <input class="field" id="q" placeholder="Search name or cuisine: fondue, pizza, sushi…" style="flex:1;min-width:160px">
             <select class="field" id="sort" style="width:auto" aria-label="Sort">
@@ -1030,7 +1051,8 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
               <option value="rating">Top rated</option>
               <option value="price">Cheapest first</option>
             </select>
-            <button class="btn small" id="favOnly" aria-pressed="false">♥ Favourites</button>
+            <button class="btn ftoggle" type="button" aria-expanded="false" aria-controls="eatMore">Filters<span class="fcount"></span></button>
+            <button class="btn small" id="favOnly" aria-pressed="false" aria-label="Favourites only">♥<span class="wide"> Favourites</span></button>
           </div>
         </div>
         <div class="summary" id="summary"></div>
@@ -1058,13 +1080,15 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     <div class="work">
       <div style="min-width:0">
         <div class="filters">
-          <div class="chips" id="sSideChips"><span class="flabel">Side</span></div>
-          <div class="chips" id="sSectorChips"><span class="flabel">Sector</span></div>
-          <div class="chips" id="sTypeChips"><span class="flabel">Type</span></div>
-          <div class="chips" id="sRateChips"><span class="flabel">Rating</span></div>
-          <div class="chips" id="sHasChips"><span class="flabel">Has</span></div>
-          <div class="chips" id="sPlanChips"><span class="flabel">My plan</span></div>
-          <div class="chips" id="sPriceChips"><span class="flabel">Price</span></div>
+          <div class="fmore" id="slopeMore">
+            <div class="chips" id="sSideChips"><span class="flabel">Side</span></div>
+            <div class="chips" id="sSectorChips"><span class="flabel">Sector</span></div>
+            <div class="chips" id="sTypeChips"><span class="flabel">Type</span></div>
+            <div class="chips" id="sRateChips"><span class="flabel">Rating</span></div>
+            <div class="chips" id="sHasChips"><span class="flabel">Has</span></div>
+            <div class="chips" id="sPlanChips"><span class="flabel">My plan</span></div>
+            <div class="chips" id="sPriceChips"><span class="flabel">Price</span></div>
+          </div>
           <div class="row">
             <input class="field" id="sq" placeholder="Search name, dish, lift or piste…" style="flex:1;min-width:160px">
             <select class="field" id="ssort" style="width:auto" aria-label="Sort">
@@ -1073,7 +1097,8 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
               <option value="alt">Highest first</option>
               <option value="price">Cheapest first</option>
             </select>
-            <button class="btn small" id="sFavOnly" aria-pressed="false">♥ Favourites</button>
+            <button class="btn ftoggle" type="button" aria-expanded="false" aria-controls="slopeMore">Filters<span class="fcount"></span></button>
+            <button class="btn small" id="sFavOnly" aria-pressed="false" aria-label="Favourites only">♥<span class="wide"> Favourites</span></button>
           </div>
         </div>
         <div class="summary" id="sSummary"></div>
@@ -1546,6 +1571,11 @@ function renderAll(){renderList();drawCircle();renderSlopes();renderWeek();refre
 function chips(el,vals,set,label,cb){cb=cb||renderList;vals.forEach(v=>{const b=document.createElement("button");b.className="chip";b.textContent=label?label(v):v;b.setAttribute("aria-pressed","false");
   b.onclick=()=>{set.has(v)?set.delete(v):set.add(v);b.setAttribute("aria-pressed",set.has(v));cb()};el.appendChild(b)})}
 
+// Filters fold behind a button on phones; the badge counts the filters in use.
+function wireFilterToggles(){document.querySelectorAll(".ftoggle").forEach(btn=>{const more=document.getElementById(btn.getAttribute("aria-controls")),box=btn.closest(".filters"),badge=btn.querySelector(".fcount");
+  const count=()=>{const n=[...more.querySelectorAll('.chip[aria-pressed="true"]')].filter(c=>!/^(Any|All)$/.test(c.textContent.trim())).length;badge.textContent=n?String(n):"";btn.setAttribute("aria-label",n?`Filters, ${n} in use`:"Filters")};
+  btn.onclick=()=>{const open=!box.classList.contains("open");box.classList.toggle("open",open);btn.setAttribute("aria-expanded",String(open))};
+  new MutationObserver(count).observe(more,{subtree:true,attributes:true,attributeFilter:["aria-pressed"],childList:true});count()})}
 function wire(){
   {const all=[...new Set(R.flatMap(r=>r.categories||[]))];const order=["Savoyard","French & bistro","Fine dining","Italian & pizza","Burgers & pub","Grill & steak","Crêpes","World food","Café & light"];
    all.sort((a,b)=>(order.indexOf(a)+99*(order.indexOf(a)<0))-(order.indexOf(b)+99*(order.indexOf(b)<0)));
@@ -1791,7 +1821,7 @@ async function start(session){
     TRIP=t.data[0];
     const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
-    booted=true;wireAssistant();wirePacking(email);S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
+    booted=true;wireAssistant();wirePacking(email);wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
     sb.channel("trip-"+TRIP.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"plan_nights"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)
