@@ -91,8 +91,42 @@ const TOOLS = [
     name: "update_status", description: "Change the ticks on a planned meal. booked and pending are exclusive: setting one true clears the other. card_given marks that the restaurant holds a credit card as guarantee (only a yes/no, never card details).",
     parameters: { type: "object", properties: { date: { type: "string" }, meal: { type: "string", enum: ["lunch", "dinner"] }, booked: { type: "boolean" }, pending: { type: "boolean" }, card_given: { type: "boolean" } }, required: ["date", "meal"] },
   },
+  {
+    name: "get_packing_list", description: "The signed-in person's OWN packing list (private to them; each member has a different list). Returns items grouped by category with packed yes/no and counts. Use for 'what haven't I packed', 'did I pack X', 'how much is left'.",
+    parameters: { type: "object", properties: { status: { type: "string", enum: ["unpacked", "packed", "all"], description: "Default 'all'" }, category: { type: "string", description: "Optional: only this category (case-insensitive)" } } },
+  },
+  {
+    name: "set_packed", description: "Tick or untick items on the person's own packing list. items are item ids from get_packing_list, or exact item names.",
+    parameters: { type: "object", properties: { items: { type: "array", items: { type: "string" } }, packed: { type: "boolean" } }, required: ["items", "packed"] },
+  },
+  {
+    name: "add_packing_item", description: "Add an item to the person's own packing list, in an existing category or a new one.",
+    parameters: { type: "object", properties: { category: { type: "string" }, name: { type: "string" } }, required: ["category", "name"] },
+  },
+  {
+    name: "remove_packing_item", description: "Remove items from the person's own packing list. Only when the person asks to remove them. items are ids or exact names.",
+    parameters: { type: "object", properties: { items: { type: "array", items: { type: "string" } } }, required: ["items"] },
+  },
   { name: "set_favourite", description: "Add or remove a shared favourite.", parameters: { type: "object", properties: { restaurant_id: { type: "string" }, favourite: { type: "boolean" } }, required: ["restaurant_id", "favourite"] } },
 ].map((t) => ({ type: "function", function: t }));
+
+async function loadPacking(ctx: Ctx) {
+  const { data, error } = await ctx.sb.from("packing_items").select("id,category,name,position,checked").eq("trip_id", ctx.trip.id).order("position");
+  if (error) throw error; return data as Row[];
+}
+// Match by id, then exact name (case-insensitive), then a unique partial name.
+function pickItems(items: Row[], wanted: string[]) {
+  const hit: Row[] = [], miss: string[] = [];
+  for (const w of wanted) {
+    const k = String(w).trim().toLowerCase();
+    let m = items.filter((i) => i.id === w);
+    if (!m.length) m = items.filter((i) => i.name.toLowerCase() === k);
+    if (!m.length) { const p = items.filter((i) => i.name.toLowerCase().includes(k)); if (p.length === 1) m = p; }
+    m.length ? hit.push(...m) : miss.push(w);
+  }
+  return { hit: [...new Map(hit.map((i) => [i.id, i])).values()], miss };
+}
+const NO_LIST = { error: "This person has no packing list yet. Ask them to open the Packing tab once; it creates their list from the group list." };
 
 async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
   const tripDays = days(ctx.trip), last = tripDays[tripDays.length - 1];
@@ -113,6 +147,7 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
       you: ctx.email, members: m.data ?? [],
       days: tripDays.map((d) => ({ date: d, day: dayLabel(d), lunch: slot(d, "lunch"), dinner: d === last ? "no dinner (departure)" : slot(d, "dinner") })),
       favourites: [...favs].map((id) => ctx.byId.get(id)?.name ?? id),
+      your_packing: await loadPacking(ctx).then((p) => p.length ? `${p.filter((i) => i.checked).length} of ${p.length} items packed` : "no list yet").catch(() => "unavailable"),
     };
   }
   if (name === "search_restaurants") {
@@ -161,6 +196,42 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
     if (error) throw error; if (!data?.length) throw new Error(`Nothing is planned for ${a.date} ${a.meal}`);
     ctx.changed = true; return { ok: true, ...patch };
   }
+  if (name === "get_packing_list") {
+    const all = await loadPacking(ctx); if (!all.length) return NO_LIST;
+    const cat = (a.category ?? "").toLowerCase().trim(), st = a.status ?? "all";
+    const rows = all.filter((i) => (!cat || i.category.toLowerCase() === cat) && (st === "all" || (st === "packed") === i.checked));
+    const groups: Record<string, Row[]> = {};
+    rows.forEach((i) => (groups[i.category] ??= []).push({ id: i.id, name: i.name, packed: i.checked }));
+    return { owner: ctx.email, packed: all.filter((i) => i.checked).length, total: all.length, showing: st, categories: groups };
+  }
+  if (name === "set_packed") {
+    const all = await loadPacking(ctx); if (!all.length) return NO_LIST;
+    const { hit, miss } = pickItems(all, a.items ?? []);
+    if (hit.length) {
+      const { error } = await ctx.sb.from("packing_items").update({ checked: !!a.packed }).in("id", hit.map((i) => i.id));
+      if (error) throw error; ctx.changed = true;
+    }
+    return { ok: true, [a.packed ? "ticked" : "unticked"]: hit.map((i) => i.name), not_found: miss };
+  }
+  if (name === "add_packing_item") {
+    const all = await loadPacking(ctx);
+    const nm = String(a.name ?? "").trim().replace(/\s+/g, " ").slice(0, 80), c0 = String(a.category ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
+    if (!nm || !c0) throw new Error("Give a category and an item name");
+    const cat = all.find((i) => i.category.toLowerCase() === c0.toLowerCase())?.category ?? c0;
+    if (all.some((i) => i.category === cat && i.name.toLowerCase() === nm.toLowerCase())) return { ok: true, note: `${nm} is already in ${cat}` };
+    const pos = all.reduce((m, i) => Math.max(m, i.position), 0) + 1;
+    const { error } = await ctx.sb.from("packing_items").insert({ trip_id: ctx.trip.id, category: cat, name: nm, position: pos });
+    if (error) throw error; ctx.changed = true; return { ok: true, added: nm, category: cat };
+  }
+  if (name === "remove_packing_item") {
+    const all = await loadPacking(ctx); if (!all.length) return NO_LIST;
+    const { hit, miss } = pickItems(all, a.items ?? []);
+    if (hit.length) {
+      const { error } = await ctx.sb.from("packing_items").delete().in("id", hit.map((i) => i.id));
+      if (error) throw error; ctx.changed = true;
+    }
+    return { ok: true, removed: hit.map((i) => i.name), not_found: miss };
+  }
   if (name === "set_favourite") {
     const r = ctx.byId.get(a.restaurant_id); if (!r) throw new Error(`Unknown restaurant id ${a.restaurant_id}`);
     const q = a.favourite
@@ -175,12 +246,13 @@ function systemPrompt(ctx: Ctx) {
   const t = ctx.trip;
   return `You are the trip assistant inside "Tignes Table Planner", a shared restaurant planner for a ski trip to Tignes, France (${t.start_date} to ${t.end_date}; staying at ${t.resort?.name ?? "an unset resort"}; walking limit ${t.max_walk} min). You talk to ${ctx.email}, one of the trip members. Today is ${new Date().toISOString().slice(0, 10)}.
 
-You can read the plan and the restaurant data and change the shared plan with your tools. Rules:
+You can read the plan and the restaurant data and change the shared plan with your tools. You can also read and edit ${ctx.email}'s own packing list. Rules:
 - Use tools for every fact about restaurants or the plan; never invent ratings, prices, hours, phone numbers or links. Ratings are a snapshot from November 2026.
 - Make changes only when the user asks for them. If a request would change more than 3 meal slots, or clear the plan, list what you will do and ask for a yes first. After changing anything, say exactly what changed.
 - You cannot book tables, send messages, or make payments. To help with booking, give the restaurant's booking link or phone number from get_restaurant.
 - Never ask for or store card numbers; "card given" is only a yes/no tick.
 - The plan is shared live with every member, so changes you make are visible to everyone.
+- The packing list is personal: it belongs only to the person you are talking to ("my list", "I", "me" mean ${ctx.email}). You cannot see other members' lists; say so if asked. Use get_packing_list for any packing question (status "unpacked" for "what haven't I packed"), and tick, add or remove items only when the person asks. Group the answer by category.
 - Village walking times are estimates (straight line x1.3 at 4.2 km/h). Slope venues are reached on skis; mention the access route when useful.
 - Be concise and practical. Use short paragraphs or bullet lists, **bold** for restaurant names, and dates like "Mon 4 Jan". Reply in the user's language.`;
 }
@@ -263,7 +335,7 @@ Deno.serve(async (req) => {
         let result: unknown;
         try {
           result = await runTool(ctx, call.function.name, JSON.parse(call.function.arguments || "{}"));
-          if (["set_meal", "update_status", "set_favourite"].includes(call.function.name)) actions.push(call.function.name);
+          if (["set_meal", "update_status", "set_favourite", "set_packed", "add_packing_item", "remove_packing_item"].includes(call.function.name)) actions.push(call.function.name);
         } catch (e) { result = { error: (e as Error).message ?? String(e) }; }
         messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
       }

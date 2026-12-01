@@ -72,4 +72,5 @@ How it works:
 - The first time someone opens the tab, their list is filled from the group list in `index.html` (`PACK`). That list was copied from https://ynoncoen.github.io/ski/#packing.
 - An item marked for one person (for example Ynon's Machinetta) goes only onto that person's list. It's matched by a hint in their email (`PACK_HINT`).
 - **Edit list** lets you add items or a new category, remove items, and reset your list to the group list.
+- The trip assistant can read and edit the packing list of the person it is talking to (`get_packing_list`, `set_packed`, `add_packing_item`, `remove_packing_item`). It runs with that person's token, so it cannot see anyone else's list.
 - `packing_checks` is the earlier ticks-only table. It is unused and empty, and can be dropped.

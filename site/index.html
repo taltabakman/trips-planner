@@ -1630,7 +1630,7 @@ function boot(data){R=data;rank(R,"restaurants in the villages");rank(S,"places 
 
 /* ---------- Trip assistant (chat) ---------- */
 const AI_ICON=document.querySelector("#aiFab svg").outerHTML;
-const AI_SUGGEST=["Which meals still need booking?","Find a top-rated lunch on the Tignes slopes for Mon 4 Jan","What's the best fondue within a 10-minute walk?","Compare our planned dinners by rating and price"];
+const AI_SUGGEST=["Which meals still need booking?","Find a top-rated lunch on the Tignes slopes for Mon 4 Jan","What's the best fondue within a 10-minute walk?","Compare our planned dinners by rating and price","What haven't I packed yet?"];
 let aiHist=[],aiBusy=false,aiSession=null,aiSessions=null,aiLoaded=false; // chats are saved in Supabase, private to each person
 function aiMd(t){const e=esc(t);
   const inline=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
@@ -1647,7 +1647,7 @@ function aiAdd(role,text,extra){const log=$("#aiLog");const d=document.createEle
   if(role==="user")d.querySelector(".ai-bubble").textContent=text;
   if(role==="typing"){d.className="ai-msg bot";d.id="aiTyping";d.querySelector(".ai-bubble").style.padding="0"}
   log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm your trip assistant.</h3><p>I can look through all 85 restaurants and your shared plan, and add or change lunches, dinners, booking ticks and favourites for you.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
+function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm your trip assistant.</h3><p>I can look through all 85 restaurants and your shared plan, change lunches, dinners, booking ticks and favourites, and check or update your own packing list.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
   $("#aiLog").querySelectorAll(".ai-chip").forEach(b=>b.onclick=()=>aiSend(b.textContent))}
 async function aiSend(text){text=(text||"").trim();if(!text||aiBusy)return;
   aiShowHistory(false);
@@ -1660,9 +1660,10 @@ async function aiSend(text){text=(text||"").trim();if(!text||aiBusy)return;
     const out=await res.json().catch(()=>({}));
     if(!res.ok||out.error)throw new Error(out.error||out.message||("The assistant returned an error ("+res.status+")."));
     typing.remove();const reply=out.reply||"(no answer)";aiHist.push({role:"assistant",content:reply});
-    aiAdd("bot",reply,(out.changed?'<span class="ai-changed">✓ Plan updated for everyone</span>':"")+(out.saved===false?'<span class="ai-changed" style="color:var(--r)">Not saved to your chat history</span>':""));
+    const acts=out.actions||[],packAct=acts.some(x=>/pack/.test(x)),planAct=acts.some(x=>!/pack/.test(x));
+    aiAdd("bot",reply,(out.changed?`<span class="ai-changed">✓ ${planAct&&packAct?"Plan and your packing list updated":packAct?"Your packing list updated":"Plan updated for everyone"}</span>`:"")+(out.saved===false?'<span class="ai-changed" style="color:var(--r)">Not saved to your chat history</span>':""));
     if(out.session_id){if(out.session_id!==aiSession)aiSessions=null;aiSession=out.session_id}
-    if(out.changed)refresh();
+    if(out.changed){if(planAct||!acts.length)refresh();if(packAct&&packLoaded)packLoad()}
   }catch(e){typing.remove();aiHist.pop();aiAdd("bot err",(e&&e.message)||"Couldn’t reach the assistant. Try again.");$("#aiText").value=text;aiResize()}
   finally{aiBusy=false;$("#aiSend").disabled=false;$("#aiText").focus()}}
 function aiWhen(iso){const d=new Date(iso),now=new Date(),mins=(now-d)/6e4;
@@ -1676,7 +1677,7 @@ async function aiOpenSession(id){aiShowHistory(false);aiSession=id;aiHist=[];$("
   const r=await sb.from("chat_messages").select("role,content,changed").eq("session_id",id).order("id");
   typing.remove();
   if(r.error||!r.data.length){aiSession=null;aiHello();return}
-  r.data.forEach(m=>{aiHist.push({role:m.role,content:m.content});aiAdd(m.role==="user"?"user":"bot",m.content,m.changed?'<span class="ai-changed">✓ Plan updated for everyone</span>':"")})}
+  r.data.forEach(m=>{aiHist.push({role:m.role,content:m.content});aiAdd(m.role==="user"?"user":"bot",m.content,m.changed?'<span class="ai-changed">✓ Updated</span>':"")})}
 function aiNew(){if(aiBusy)return;aiShowHistory(false);aiSession=null;aiHist=[];aiHello();$("#aiText").focus()}
 function aiShowHistory(on){$("#aiHist").hidden=!on;$("#aiLog").hidden=on;$("#aiHistory").setAttribute("aria-pressed",String(on))}
 async function aiRenderHistory(){const box=$("#aiHist");aiShowHistory(true);box.innerHTML='<h3>Your chats</h3><div class="empty">Loading…</div>';
