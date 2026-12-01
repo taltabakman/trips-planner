@@ -833,6 +833,8 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .ai-send{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:var(--ai-grad);color:#fff;display:grid;place-items:center;cursor:pointer}
 .ai-send:disabled{opacity:.45;cursor:default}.ai-send svg{width:18px;height:18px}
 .ai-iconbtn[aria-pressed="true"]{background:rgba(255,255,255,.25)}
+.ai-status{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.ai-typing+.ai-status{padding:0 13px 10px;margin-top:-4px}
 .ai-hist{flex:1;overflow-y:auto;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
 .ai-hist h3{margin:4px 4px 6px;font:700 13px/1.2 var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .ai-sess{display:flex;align-items:center;gap:6px;flex-shrink:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -1679,6 +1681,19 @@ function aiAdd(role,text,extra){const log=$("#aiLog");const d=document.createEle
   log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm your trip assistant.</h3><p>I can look through all 85 restaurants and your shared plan, change lunches, dinners, booking ticks and favourites, and check or update your own packing list.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
   $("#aiLog").querySelectorAll(".ai-chip").forEach(b=>b.onclick=()=>aiSend(b.textContent))}
+// Keeps the chat scrolled to the newest text, unless the reader has scrolled up.
+function aiStick(force){const log=$("#aiLog");if(force||log.scrollHeight-log.scrollTop-log.clientHeight<120)log.scrollTop=log.scrollHeight}
+// Reads the streamed reply (one JSON object per line) and draws the text into the typing bubble as it arrives.
+async function aiReadStream(res,msgEl){const bub=msgEl.querySelector(".ai-bubble");let text="",status="",out=null,raf=0,buf="";
+  const draw=()=>{raf=0;bub.style.padding=text?"":"0";
+    bub.innerHTML=(text?aiMd(text):'<div class="ai-typing"><i></i><i></i><i></i></div>')+(status?`<span class="ai-status">${esc(status)}…</span>`:"");aiStick()};
+  const rd=res.body.pipeThrough(new TextDecoderStream()).getReader();
+  for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;let i;
+    while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line)continue;let ev;try{ev=JSON.parse(line)}catch(e){continue}
+      if(ev.t==="delta"){text+=ev.text;status=""}else if(ev.t==="reset")text="";else if(ev.t==="tool")status=ev.label;else if(ev.t==="done"||ev.t==="error"){out=ev;continue}
+      if(!raf)raf=requestAnimationFrame(draw)}}
+  if(raf)cancelAnimationFrame(raf);
+  return out||{error:"The answer was cut off. Try again."}}
 async function aiSend(text){text=(text||"").trim();if(!text||aiBusy)return;
   aiShowHistory(false);
   if(!aiHist.length)$("#aiLog").innerHTML="";
@@ -1686,12 +1701,15 @@ async function aiSend(text){text=(text||"").trim();if(!text||aiBusy)return;
   aiBusy=true;$("#aiSend").disabled=true;const typing=aiAdd("typing");
   try{
     const{data}=await sb.auth.getSession();const tok=data.session&&data.session.access_token;if(!tok)throw new Error("Please sign in again.");
-    const res=await fetch(SB_URL+"/functions/v1/trip-assistant",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:JSON.stringify({session_id:aiSession,message:text})});
-    const out=await res.json().catch(()=>({}));
+    const res=await fetch(SB_URL+"/functions/v1/trip-assistant",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:JSON.stringify({session_id:aiSession,message:text,stream:true})});
+    const streamed=res.ok&&/ndjson/.test(res.headers.get("content-type")||"")&&!!res.body;
+    const out=streamed?await aiReadStream(res,typing):await res.json().catch(()=>({}));
     if(!res.ok||out.error)throw new Error(out.error||out.message||("The assistant returned an error ("+res.status+")."));
-    typing.remove();const reply=out.reply||"(no answer)";aiHist.push({role:"assistant",content:reply});
+    const reply=out.reply||"(no answer)";aiHist.push({role:"assistant",content:reply});
     const acts=out.actions||[],packAct=acts.some(x=>/pack/.test(x)),planAct=acts.some(x=>!/pack/.test(x));
-    aiAdd("bot",reply,(out.changed?`<span class="ai-changed">✓ ${planAct&&packAct?"Plan and your packing list updated":packAct?"Your packing list updated":"Plan updated for everyone"}</span>`:"")+(out.saved===false?'<span class="ai-changed" style="color:var(--r)">Not saved to your chat history</span>':""));
+    const extra=(out.changed?`<span class="ai-changed">✓ ${planAct&&packAct?"Plan and your packing list updated":packAct?"Your packing list updated":"Plan updated for everyone"}</span>`:"")+(out.saved===false?'<span class="ai-changed" style="color:var(--r)">Not saved to your chat history</span>':"");
+    if(streamed){typing.removeAttribute("id");const b=typing.querySelector(".ai-bubble");b.style.padding="";b.innerHTML=aiMd(reply)+extra;aiStick()}
+    else{typing.remove();aiAdd("bot",reply,extra)}
     if(out.session_id){if(out.session_id!==aiSession)aiSessions=null;aiSession=out.session_id}
     if(out.changed){if(planAct||!acts.length)refresh();if(packAct&&packLoaded)packLoad()}
   }catch(e){typing.remove();aiHist.pop();aiAdd("bot err",(e&&e.message)||"Couldn’t reach the assistant. Try again.");$("#aiText").value=text;aiResize()}

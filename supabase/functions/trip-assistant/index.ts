@@ -23,6 +23,13 @@ const json = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 
 type Row = Record<string, any>;
+class ModelError extends Error { status: number; constructor(status: number) { super(`model ${status}`); this.status = status; } }
+const TOOL_LABEL: Record<string, string> = {
+  get_trip_overview: "Reading the plan", search_restaurants: "Searching restaurants", get_restaurant: "Looking up the restaurant",
+  set_meal: "Updating the plan", update_status: "Updating booking ticks", set_favourite: "Updating favourites",
+  get_packing_list: "Checking your packing list", set_packed: "Updating your packing list",
+  add_packing_item: "Updating your packing list", remove_packing_item: "Updating your packing list",
+};
 interface Ctx { sb: SupabaseClient; trip: Row; rest: Row[]; byId: Map<string, Row>; email: string; changed: boolean }
 
 function hav(a: number, b: number, c: number, d: number) {
@@ -305,7 +312,7 @@ Deno.serve(async (req) => {
         if (m.error) throw m.error;
         await sb.from("chat_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sessionId);
       } catch (e) { saved = false; console.error("save chat", e); }
-      return json(req, { reply, changed: ctx.changed, actions, session_id: sessionId, title, saved });
+      return { reply, changed: ctx.changed, actions, session_id: sessionId, title, saved };
     };
 
     const rs = await sb.from("restaurants").select("data,zone");
@@ -319,30 +326,89 @@ Deno.serve(async (req) => {
     const ctx: Ctx = { sb, trip: t.data[0], rest, byId: new Map(rest.map((r) => [r.id, r])), email: u.user.email, changed: false };
 
     const messages: Row[] = [{ role: "system", content: systemPrompt(ctx) }, ...history];
-    for (let round = 0; round < MAX_ROUNDS; round++) {
+    const wantStream = body.stream === true;
+
+    // One model call, streamed from OpenRouter: text goes to onText as it arrives, tool calls are collected.
+    const callModel = async (onText: (s: string) => void) => {
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": ALLOWED_ORIGINS[0], "X-Title": "Tignes Table Planner" },
-        body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, max_tokens: 1200, temperature: 0.3 }),
+        body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, max_tokens: 1200, temperature: 0.3, stream: true }),
       });
-      const out = await res.json().catch(() => null);
-      if (!res.ok || !out?.choices?.length) {
-        console.error("openrouter", res.status, JSON.stringify(out)?.slice(0, 500));
-        return json(req, { error: `The AI service returned an error (${res.status}). Try again in a moment.` }, 502);
+      if (!res.ok || !res.body) {
+        console.error("openrouter", res.status, (await res.text().catch(() => "")).slice(0, 500));
+        throw new ModelError(res.status);
       }
-      const msg = out.choices[0].message;
-      messages.push({ role: "assistant", content: msg.content ?? "", ...(msg.tool_calls?.length ? { tool_calls: msg.tool_calls } : {}) });
-      if (!msg.tool_calls?.length) return await finish(msg.content ?? "");
-      for (const call of msg.tool_calls) {
-        let result: unknown;
-        try {
-          result = await runTool(ctx, call.function.name, JSON.parse(call.function.arguments || "{}"));
-          if (["set_meal", "update_status", "set_favourite", "set_packed", "add_packing_item", "remove_packing_item"].includes(call.function.name)) actions.push(call.function.name);
-        } catch (e) { result = { error: (e as Error).message ?? String(e) }; }
-        messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = "", content = "";
+      const calls: Row[] = [];
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += value;
+        let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+          if (!line.startsWith("data:")) continue; // skips keep-alive comments
+          const data = line.slice(5).trim();
+          if (data === "[DONE]") continue;
+          let j: Row;
+          try { j = JSON.parse(data); } catch { continue; }
+          if (j.error) { console.error("openrouter stream", JSON.stringify(j.error).slice(0, 500)); throw new ModelError(Number(j.error.code) || 502); }
+          const d = j.choices?.[0]?.delta;
+          if (!d) continue;
+          if (d.content) { content += d.content; onText(d.content); }
+          for (const tc of d.tool_calls ?? []) {
+            const c = (calls[tc.index ?? 0] ??= { id: "", type: "function", function: { name: "", arguments: "" } });
+            if (tc.id) c.id = tc.id;
+            if (tc.function?.name) c.function.name += tc.function.name;
+            if (tc.function?.arguments) c.function.arguments += tc.function.arguments;
+          }
+        }
+      }
+      return { content, tool_calls: calls.filter(Boolean) };
+    };
+
+    // emit sends progress to a streaming client: delta (text), reset (drop text before a tool step), tool (status).
+    const run = async (emit: (o: Row) => void) => {
+      for (let round = 0; round < MAX_ROUNDS; round++) {
+        const msg = await callModel((s) => emit({ t: "delta", text: s }));
+        messages.push({ role: "assistant", content: msg.content, ...(msg.tool_calls.length ? { tool_calls: msg.tool_calls } : {}) });
+        if (!msg.tool_calls.length) return await finish(msg.content);
+        if (msg.content) emit({ t: "reset" });
+        for (const call of msg.tool_calls) {
+          emit({ t: "tool", label: TOOL_LABEL[call.function.name] ?? "Working" });
+          let result: unknown;
+          try {
+            result = await runTool(ctx, call.function.name, JSON.parse(call.function.arguments || "{}"));
+            if (["set_meal", "update_status", "set_favourite", "set_packed", "add_packing_item", "remove_packing_item"].includes(call.function.name)) actions.push(call.function.name);
+          } catch (e) { result = { error: (e as Error).message ?? String(e) }; }
+          messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
+        }
+      }
+      return await finish("I took too many steps on that one. Could you ask in a simpler way?");
+    };
+    const modelErr = (e: ModelError) => `The AI service returned an error (${e.status}). Try again in a moment.`;
+
+    if (!wantStream) {
+      try { return json(req, await run(() => {})); } catch (e) {
+        if (e instanceof ModelError) return json(req, { error: modelErr(e) }, 502);
+        throw e;
       }
     }
-    return await finish("I took too many steps on that one. Could you ask in a simpler way?");
+    // Streaming reply: one JSON object per line, ending with {t:"done", ...} or {t:"error"}.
+    const enc = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(c) {
+        const emit = (o: Row) => { try { c.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { /* the page went away */ } };
+        try { emit({ t: "done", ...(await run(emit)) }); } catch (e) {
+          console.error(e);
+          emit({ t: "error", error: e instanceof ModelError ? modelErr(e) : "Something went wrong in the assistant. Try again." });
+        }
+        try { c.close(); } catch { /* already closed */ }
+      },
+    });
+    return new Response(stream, { headers: { ...cors(req), "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache" } });
   } catch (e) {
     console.error(e);
     return json(req, { error: "Something went wrong in the assistant. Try again." }, 500);
