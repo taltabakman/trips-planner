@@ -11,7 +11,7 @@ A **Packing** tab gives each person their own packing list. They can add or remo
 
 ## How it works
 
-- **`site/`** is the whole app, and any static host can serve it:
+- **`site/`** is the whole app, and any static host can serve it. `vercel.json` and `netlify.toml` configure Vercel and Netlify; both only serve these files:
   - `index.html` is the page.
   - `basemap.json` holds OpenStreetMap roads, buildings and lifts for the village map.
   - `basemap_slopes.json` holds the pistes and lifts for the slopes map.

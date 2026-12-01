@@ -5,13 +5,15 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "anthropic/claude-sonnet-5.5";
 const ALLOWED_ORIGINS = ["https://trips-planner-wxvz.netlify.app", "http://localhost:8130", "http://127.0.0.1:8130"];
+// Vercel production and preview addresses for this project (trips-planner*.vercel.app).
+const VERCEL_ORIGIN = /^https:\/\/trips-planner[a-z0-9-]*\.vercel\.app$/;
 const MAX_ROUNDS = 8, MAX_HISTORY = 16, MAX_CHARS = 2000;
 const WALK_KMH = 4.2, ROUTE = 1.3;
 
 function cors(req: Request) {
   const o = req.headers.get("origin") ?? "";
   return {
-    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(o) ? o : ALLOWED_ORIGINS[0],
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(o) || VERCEL_ORIGIN.test(o) ? o : ALLOWED_ORIGINS[0],
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
