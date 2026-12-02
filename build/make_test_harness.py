@@ -3,7 +3,8 @@ import json, os
 B = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.join(B, "..", "site")
 html = open(os.path.join(SITE, "index.html")).read()
 i = html.rindex("<script>")
-open(os.path.join(SITE, "_test.html"), "w").write(html[:i] + '<script src="_fake.js"></script>\n' + html[i:])
+extra = '<script src="_test_brand.js"></script>\n' if os.path.exists(os.path.join(SITE, "_test_brand.js")) else ""
+open(os.path.join(SITE, "_test.html"), "w").write(html[:i] + '<script src="_fake.js"></script>\n' + extra + html[i:])
 rows = [{"data": r, "zone": "village"} for r in json.load(open(os.path.join(B, "restaurants_final.json")))]
 sp = os.path.join(B, "slopes", "slopes_final.json")
 if os.path.exists(sp):

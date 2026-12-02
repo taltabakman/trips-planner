@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Tignes Table Planner</title>
+<title>Tignes Table Planner · La Gazezet</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2258%22%20fill%3D%22%23e4572e%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22%2313284a%22/%3E%3Cpath%20d%3D%22M24%2084l22-31%2013%2015%2013-21%2026%2037z%22%20fill%3D%22%23e8f0f8%22/%3E%3Cpath%20d%3D%22M46%2053l-7%2010h13zM72%2047l-6%209h12z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@400;500;600&display=swap">
@@ -868,6 +869,17 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .ai-sess button.del:hover,.ai-sess button.del.armed{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}
 .ai-hist .empty{color:var(--muted);font-size:13px;padding:8px 4px}
 .ai-newbtn{flex-shrink:0;align-self:flex-start;margin:0 0 6px;padding:8px 12px;border:0;border-radius:10px;background:var(--ai-grad);color:#fff;font:600 13px/1 var(--body);cursor:pointer}
+/* ---------- La Gazezet branding ---------- */
+.lg-row{display:flex;align-items:center;gap:12px;min-width:0}
+.lg-crest{flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.25))}
+.dates .nw,.gate-dates .nw{white-space:nowrap}
+.gate-logo.lg{width:auto;height:auto;margin:0 auto 6px;background:none;box-shadow:none;border-radius:0}
+.gate-logo.lg svg{width:104px;height:104px;animation:lgIn .6s cubic-bezier(.2,.9,.3,1.3) both;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3))}
+@keyframes lgIn{from{transform:scale(.6) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.lg-sig{margin:6px 0 0;text-align:center;font:700 11px/1.2 var(--display);font-stretch:85%;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.lg-foot{text-align:center;font-size:12px;color:var(--muted);padding:20px 16px 32px}.lg-foot b{color:var(--fg)}
+@media (max-width:520px){.lg-crest{width:44px;height:44px}.lg-row{gap:9px}.dates .sep{display:none}.dates .lg-d{display:block;margin-top:3px}}
+@media (prefers-reduced-motion:reduce){.gate-logo.lg svg{animation:none}}
 /* ---------- Mountain alerts ---------- */
 .top-actions{display:flex;align-items:center;gap:10px;flex:none}
 .al-fab{position:relative;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
@@ -1012,9 +1024,9 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     <path class="piste" d="M600 320C560 290 640 268 590 245S520 214 560 196" />
   </svg>
   <div class="gate-panel">
-    <div class="gate-logo" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg></div>
+    <div class="gate-logo lg"><svg class="lg-crest" width="104" height="104" viewBox="0 0 120 120" role="img" aria-label="La Gazezet ski club"><defs><path id="lgTg" d="M22 60a38 38 0 0 1 76 0"/><path id="lgBg" d="M26 66a34 34 0 0 0 68 0"/></defs><circle cx="60" cy="60" r="57" fill="var(--accent)"/><circle cx="60" cy="60" r="49" fill="#13284a" stroke="#fff" stroke-width="2.5"/><text font-size="11.5" font-weight="800" letter-spacing="2.2" fill="#fff" font-family="Arial,sans-serif"><textPath href="#lgTg" startOffset="50%" text-anchor="middle">LA GAZEZET</textPath></text><text font-size="9" font-weight="700" letter-spacing="2.4" fill="#ffd7c2" font-family="Arial,sans-serif"><textPath href="#lgBg" startOffset="50%" text-anchor="middle" side="left">SKI CLUB · 2027</textPath></text><path d="M34 78l15-21 9 10 9-14 19 25z" fill="#e8f0f8"/><path d="M49 57l-5 7h9zM67 53l-5 7h9z" fill="#fff"/><circle cx="88" cy="44" r="2" fill="#fff"/><circle cx="31" cy="46" r="1.6" fill="#fff"/></svg></div>
     <h1>Tignes <span>Table</span> Planner</h1>
-    <p class="gate-dates"><span class="nw">Sat 2 Jan – Sat 9 Jan 2027</span> · <span class="nw">Tignes &amp; Val d’Isère</span></p>
+    <p class="gate-dates"><span class="nw">La Gazezet ski club</span> · <span class="nw">2 – 9 Jan 2027</span></p>
     <form id="gateForm" hidden>
       <p>Sign in with your email. We'll send you a one-time link, no password needed. Your plan is saved online and shared with everyone on the trip.</p>
       <label for="gateEmail">Email</label>
@@ -1027,6 +1039,7 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
       <p class="gate-msg" id="gateBusy" role="status">Loading…</p>
       <p class="gate-fun" id="gateFun" aria-hidden="true"></p>
     </div>
+    <p class="lg-sig" id="gateSig">A La Gazezet production</p>
     <div id="gateDenied" hidden><p class="gate-msg" id="gateDeniedMsg" role="alert"></p><button class="btn" id="gateSignOut" type="button">Sign out</button></div>
   </div>
 </div>
@@ -1038,11 +1051,11 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
   </svg>
   <div class="wrap">
     <div class="topline">
-    <div class="brand">
+    <div class="lg-row"><svg class="lg-crest" width="52" height="52" viewBox="0 0 120 120" role="img" aria-label="La Gazezet ski club"><defs><path id="lgTh" d="M22 60a38 38 0 0 1 76 0"/><path id="lgBh" d="M26 66a34 34 0 0 0 68 0"/></defs><circle cx="60" cy="60" r="57" fill="var(--accent)"/><circle cx="60" cy="60" r="49" fill="#13284a" stroke="#fff" stroke-width="2.5"/><text font-size="11.5" font-weight="800" letter-spacing="2.2" fill="#fff" font-family="Arial,sans-serif"><textPath href="#lgTh" startOffset="50%" text-anchor="middle">LA GAZEZET</textPath></text><text font-size="9" font-weight="700" letter-spacing="2.4" fill="#ffd7c2" font-family="Arial,sans-serif"><textPath href="#lgBh" startOffset="50%" text-anchor="middle" side="left">SKI CLUB · 2027</textPath></text><path d="M34 78l15-21 9 10 9-14 19 25z" fill="#e8f0f8"/><path d="M49 57l-5 7h9zM67 53l-5 7h9z" fill="#fff"/><circle cx="88" cy="44" r="2" fill="#fff"/><circle cx="31" cy="46" r="1.6" fill="#fff"/></svg><div class="brand">
       <h1>Tignes <span>Table</span> Planner</h1>
-      <div class="dates">Sat 2 Jan – Sat 9 Jan 2027<span class="wide"> · Tignes le Lac · Le Lavachet · Val Claret</span></div>
-    </div>
-    <div class="top-actions"><button class="al-fab" id="alFab" type="button" aria-label="Mountain alerts" aria-expanded="false" aria-controls="alPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="al-dot" id="alDot" hidden></span></button><button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button></div>
+      <div class="dates"><span class="nw">La Gazezet ski club</span><span class="sep"> · </span><span class="nw lg-d">2 – 9 Jan 2027</span><span class="wide"> · Tignes le Lac · Le Lavachet · Val Claret</span></div>
+    </div></div>
+    <div class="top-actions"><button class="al-fab" id="alFab" type="button" aria-label="La Gazezet mountain desk" aria-expanded="false" aria-controls="alPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="al-dot" id="alDot" hidden></span></button><button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button></div>
     </div>
     <div class="resortbar">
       <div class="resort-now">
@@ -1238,11 +1251,12 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     </div>
   </section>
 </main>
+<footer class="lg-foot">Made with ❄ by <b>La Gazezet</b> · Tignes 2027</footer>
 
 <section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiTitle" hidden>
   <header class="ai-head">
     <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg></div>
-    <div class="ai-titles"><h2 id="aiTitle">Trip assistant</h2><p>Restaurants, slopes and bookings in one chat (Claude Sonnet)</p></div>
+    <div class="ai-titles"><h2 id="aiTitle">Gazezet concierge</h2><p>Restaurants, slopes and bookings in one chat (Claude Sonnet)</p></div>
     <button class="ai-iconbtn" id="aiHistory" type="button" title="Past chats" aria-label="Past chats" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="ai-iconbtn" id="aiReset" type="button" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="ai-iconbtn" id="aiClose" type="button" aria-label="Close the assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -1258,7 +1272,7 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
 <section class="ai-panel al-panel" id="alPanel" role="dialog" aria-modal="false" aria-labelledby="alTitle" hidden>
   <header class="ai-head al-head">
     <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></div>
-    <div class="ai-titles"><h2 id="alTitle">Mountain alerts</h2><p id="alSub">An agent checks the forecast every hour</p></div>
+    <div class="ai-titles"><h2 id="alTitle">La Gazezet mountain desk</h2><p id="alSub">An agent checks the forecast every hour</p></div>
     <button class="ai-iconbtn" id="alCheck" type="button" title="Check now" aria-label="Check now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="ai-iconbtn" id="alClose" type="button" aria-label="Close alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </header>
@@ -1756,7 +1770,7 @@ function aiAdd(role,text,extra){const log=$("#aiLog");const d=document.createEle
   if(role==="user")d.querySelector(".ai-bubble").textContent=text;
   if(role==="typing"){d.className="ai-msg bot";d.id="aiTyping";d.querySelector(".ai-bubble").style.padding="0"}
   log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm your trip assistant.</h3><p>I can look through all 85 restaurants and your shared plan, change lunches, dinners, booking ticks and favourites, and check or update your own packing list.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
+function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm the Gazezet concierge.</h3><p>I can look through all 85 restaurants and your shared plan, change lunches, dinners, booking ticks and favourites, and check or update your own packing list.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
   $("#aiLog").querySelectorAll(".ai-chip").forEach(b=>b.onclick=()=>aiSend(b.textContent))}
 // Keeps the chat scrolled to the newest text, unless the reader has scrolled up.
 function aiStick(force){const log=$("#aiLog");if(force||log.scrollHeight-log.scrollTop-log.clientHeight<120)log.scrollTop=log.scrollHeight}
@@ -1850,7 +1864,7 @@ function alRender(){const act=alRows.filter(a=>a.active).sort((x,y)=>(AL_SEV[x.s
   const old=alRows.filter(a=>!a.active).slice(0,10);
   const unseen=act.filter(a=>a.updated_at>alSeen);
   const dot=$("#alDot");dot.hidden=!unseen.length;dot.textContent=unseen.length;dot.classList.toggle("warn",unseen.some(a=>a.severity==="warning"));
-  $("#alFab").setAttribute("aria-label","Mountain alerts"+(unseen.length?` (${unseen.length} new)`:""));
+  $("#alFab").setAttribute("aria-label","La Gazezet mountain desk"+(unseen.length?` (${unseen.length} new)`:""));
   const runTxt=alRun?`Last checked ${aiWhen(alRun.ran_at)}${alRun.error?" (the check failed, will retry next hour)":""}`:"Not checked yet";
   $("#alSub").textContent=runTxt+" · every hour";
   if($("#alPanel").hidden)return;
