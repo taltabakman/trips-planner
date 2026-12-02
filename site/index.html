@@ -880,6 +880,61 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .lg-foot{text-align:center;font-size:12px;color:var(--muted);padding:20px 16px 32px}.lg-foot b{color:var(--fg)}
 @media (max-width:520px){.lg-crest{width:44px;height:44px}.lg-row{gap:9px}.dates .sep{display:none}.dates .lg-d{display:block;margin-top:3px}}
 @media (prefers-reduced-motion:reduce){.gate-logo.lg svg{animation:none}}
+/* ---------- Weather ---------- */
+.wx-chip{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 14px/1 var(--body);cursor:pointer;transition:transform .15s}
+.wx-chip:hover{transform:translateY(-1px)}.wx-i{font-size:19px;line-height:1}.wx-s{color:var(--b);font-weight:600;font-size:13px}.wx-s:empty{display:none}
+.wx-chip.warn,.wx-strip.warn{border-color:#e39a12;box-shadow:0 0 0 2px color-mix(in srgb,#e39a12 30%,transparent)}
+.wx-chip[aria-expanded="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--b) 35%,transparent)}
+.wx-strip{display:none;width:100%;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 85%,transparent);color:var(--fg);font:600 14px/1 var(--body);cursor:pointer;text-align:left}
+.wx-strip .wx-go{margin-left:auto;color:var(--muted);font-weight:600;font-size:13px}
+@media (max-width:520px){.wx-chip{display:none!important}.wx-strip:not([hidden]){display:flex}}
+.wx-head{background:linear-gradient(135deg,#1d74ad,#4fb0d8)}
+:root[data-theme="dark"] .wx-head{background:linear-gradient(135deg,#123f61,#22698f)}
+:root[data-scheme="alpenglow"] .wx-head{background:linear-gradient(135deg,#a24d6f,#e58a5a)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wx-head{background:linear-gradient(135deg,#123f61,#22698f)}}
+.wx-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.wx-body>*{flex-shrink:0}
+.wx-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--sunk)}
+.wx-seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:9px;font:600 13px/1.1 var(--body);color:var(--muted);cursor:pointer}
+.wx-seg button small{display:block;font-weight:500;font-size:11px;opacity:.8;margin-top:2px}
+.wx-seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wx-now{display:flex;align-items:center;gap:14px}
+.wx-now .ic{font-size:54px;line-height:1}
+.wx-now .tp{font:800 46px/1 var(--display);font-stretch:80%}
+.wx-now .ds{color:var(--muted);font-size:14px;margin-top:4px}
+.wx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wx-stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center}
+.wx-stat b{display:block;font-size:15px}.wx-stat small{color:var(--muted);font-size:11px}
+.wx-alert{display:flex;gap:8px;align-items:center;width:100%;text-align:left;font:600 13px/1.35 var(--body);color:var(--fg);background:color-mix(in srgb,var(--sev) 12%,var(--surface));border:1px solid var(--line);border-left:4px solid var(--sev);border-radius:0 10px 10px 0;padding:9px 11px;cursor:pointer}
+.wx-score{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.wx-score .n{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 var(--display);color:#fff;background:var(--sc)}
+.wx-score b{display:block;font-size:15px}.wx-score span{color:var(--muted);font-size:13px;line-height:1.4}
+.wx-h3{margin:0 0 -6px;font:700 12px/1 var(--display);font-stretch:85%;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.wx-hours{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.wx-hour{flex:none;width:54px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px 0;text-align:center;font-size:12px;display:grid;gap:3px}
+.wx-hour .i{font-size:20px}.wx-hour .sn{color:var(--b);font-weight:600;min-height:1.2em}.wx-hour .g{color:var(--muted);font-size:11px}
+.wx-bars{display:flex;align-items:flex-end;gap:3px;height:84px;padding-top:16px;border-bottom:1px solid var(--line);position:relative}
+.wx-bars span{flex:1;min-height:2px;border-radius:3px 3px 0 0;background:var(--b);position:relative}
+.wx-bars span.past{background:color-mix(in srgb,var(--b) 40%,var(--line))}.wx-bars span.trip{background:var(--accent)}
+.wx-bars span.today{outline:2px solid var(--fg);outline-offset:1px}
+.wx-bars span em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 10px/1.4 var(--body);font-style:normal;color:var(--muted);white-space:nowrap}
+.wx-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-8px}
+.wx-key{display:flex;gap:12px;font-size:11px;color:var(--muted);flex-wrap:wrap}.wx-key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.wx-days{display:grid;gap:4px}
+.wx-day{display:grid;grid-template-columns:78px 26px minmax(0,1fr) 70px 48px;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;font-size:13px;background:var(--surface);border:1px solid var(--line)}
+.wx-day .i{font-size:19px}.wx-day .sk{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wx-day .t{text-align:right;font-weight:600}
+.wx-day .sn{text-align:right;color:var(--b);font-weight:600}.wx-day .sn.z{color:var(--muted);font-weight:400}
+.wx-day.trip{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.wx-tag{display:inline-block;margin-left:4px;padding:2px 5px;border-radius:5px;background:var(--accent);color:var(--accent-fg);font:700 10px/1 var(--body);vertical-align:1px}
+.wx-lock{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:var(--sunk);font-size:13px;color:var(--muted);line-height:1.45}
+.wx-typ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wx-err{padding:24px;text-align:center;color:var(--muted)}
+.wx-wk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.wx-wk .b{display:inline-flex;gap:5px;align-items:center;padding:3px 8px;border-radius:8px;background:var(--sunk);color:var(--fg);font-weight:600}
+.wx-wk .b.typ{font-weight:500;color:var(--muted)}
+.wx-hint{font-size:12px;line-height:1.35;padding:6px 8px;border-radius:8px}
+.wx-hint.bad{background:color-mix(in srgb,#e39a12 15%,transparent);color:var(--fg)}.wx-hint.good{background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--fg)}
+@media (max-width:420px){.wx-day{grid-template-columns:66px 24px minmax(0,1fr) 64px 44px;font-size:12px;padding:8px}.wx-stats{gap:6px}.wx-stat b{font-size:14px}}
 /* ---------- Mountain alerts ---------- */
 .top-actions{display:flex;align-items:center;gap:10px;flex:none}
 .al-fab{position:relative;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
@@ -1055,8 +1110,9 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
       <h1>Tignes <span>Table</span> Planner</h1>
       <div class="dates"><span class="nw">La Gazezet ski club</span><span class="sep"> · </span><span class="nw lg-d">2 – 9 Jan 2027</span><span class="wide"> · Tignes le Lac · Le Lavachet · Val Claret</span></div>
     </div></div>
-    <div class="top-actions"><button class="al-fab" id="alFab" type="button" aria-label="La Gazezet mountain desk" aria-expanded="false" aria-controls="alPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="al-dot" id="alDot" hidden></span></button><button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button></div>
+    <div class="top-actions"><button class="wx-chip" id="wxChip" type="button" aria-controls="wxPanel" aria-expanded="false" hidden><span class="wx-i">⛅</span><b class="wx-t">–</b><span class="wx-s"></span></button><button class="al-fab" id="alFab" type="button" aria-label="La Gazezet mountain desk" aria-expanded="false" aria-controls="alPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="al-dot" id="alDot" hidden></span></button><button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button></div>
     </div>
+    <button class="wx-strip" id="wxStrip" type="button" aria-controls="wxPanel" hidden><span class="wx-i">⛅</span><b class="wx-t">–</b><span class="wx-s"></span><span class="wx-go">Weather ›</span></button>
     <div class="resortbar">
       <div class="resort-now">
         <div class="pin" aria-hidden="true"></div>
@@ -1268,6 +1324,16 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     <button class="ai-send" id="aiSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button>
   </form>
   <p class="ai-foot">AI can make mistakes. Check bookings with the restaurant.</p>
+</section>
+<section class="ai-panel wx-panel" id="wxPanel" role="dialog" aria-modal="false" aria-labelledby="wxTitle" hidden>
+  <header class="ai-head wx-head">
+    <div class="ai-badge" style="font-size:22px" aria-hidden="true">🌨️</div>
+    <div class="ai-titles"><h2 id="wxTitle">Tignes weather</h2><p id="wxSub">Forecast from Open-Meteo</p></div>
+    <button class="ai-iconbtn" id="wxReload" type="button" title="Refresh" aria-label="Refresh the forecast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="ai-iconbtn" id="wxClose" type="button" aria-label="Close weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="wx-body" id="wxBody" aria-live="polite"></div>
+  <p class="ai-foot">Model forecast for the mountain, not an official bulletin. Lifts and avalanche risk: check the Tignes app and Météo-France.</p>
 </section>
 <section class="ai-panel al-panel" id="alPanel" role="dialog" aria-modal="false" aria-labelledby="alTitle" hidden>
   <header class="ai-head al-head">
@@ -1613,7 +1679,7 @@ function optionsFor(m,id){
 function renderWeek(){
   $("#week").innerHTML=TRIP_DAYS.map((d,i)=>{const k=dkey(d);const p=state.plan[k]||{};
     const note=i===0?" · arrival":i===LAST_DAY-1?" · last night":i===LAST_DAY?" · departure, no dinner":"";
-    return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${note}</small></h3>${slotsFor(i).map(([s,l])=>{
+    return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${note}</small></h3>${wxWeekLine(k,p.lunch)}${slotsFor(i).map(([s,l])=>{
       const id=p[s];const r=id&&byId(id);const b=k+":"+s;
       const bk=state.booked[b];const d2=r&&r.zone!=="slope"&&dist(r);
       let sx="";if(r){const bl=bookLink(r);
@@ -1831,7 +1897,7 @@ async function aiRenderHistory(){const box=$("#aiHist");aiShowHistory(true);box.
 function aiResize(){const t=$("#aiText");t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px"}
 async function aiOpen(open){$("#aiPanel").hidden=!open;$("#aiFab").setAttribute("aria-expanded",String(open));
   if(!open){$("#aiFab").focus();return}
-  if(!$("#alPanel").hidden)alOpen(false);
+  if(!$("#alPanel").hidden)alOpen(false);if(!$("#wxPanel").hidden)wxOpen(false);
   setTimeout(()=>$("#aiText").focus(),50);
   if(!aiLoaded){aiLoaded=true;aiHello();try{const list=await aiListSessions();if(list.length&&!aiHist.length)await aiOpenSession(list[0].id)}catch(e){}}}
 // Colour scheme: per-device preference, kept in this browser only.
@@ -1851,6 +1917,118 @@ function wireAssistant(){$("#aiFab").hidden=false;
   $("#aiText").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend($("#aiText").value)}};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#aiPanel").hidden)aiOpen(false)})}
 
+/* ---------- Weather (Open-Meteo, fetched straight from the browser; no key) ---------- */
+const WX_SPOTS=[{id:"village",label:"Village",alt:"2,100 m",lat:45.4687,lng:6.9065,elev:2100},{id:"summit",label:"Glacier",alt:"3,000 m",lat:45.4275,lng:6.9002,elev:3000},{id:"val",label:"Val d’Isère",alt:"1,850 m",lat:45.4486,lng:6.9797,elev:1850}];
+const WX_TZ="Europe/Paris",WX_TTL=30*6e4;
+const WMO_T={0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Freezing fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Showers",81:"Showers",82:"Heavy showers",85:"Snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm, hail",99:"Thunderstorm, hail"};
+function wxIcon(c,day){if(c===0)return day===0?"🌙":"☀️";if(c===1)return day===0?"🌙":"🌤️";if(c===2)return"⛅";if(c===3)return"☁️";if(c===45||c===48)return"🌫️";if(c>=51&&c<=57)return"🌦️";if((c>=61&&c<=67)||(c>=80&&c<=82))return"🌧️";if(c===75||c===86)return"❄️";if((c>=71&&c<=77)||c===85)return"🌨️";if(c>=95)return"⛈️";return"🌡️"}
+let WX=null,WXT=0,WXC=null,wxSpot="village",wxBusy=null,wxTimer=null;
+try{wxSpot=localStorage.getItem("tignes-wx-spot")||"village"}catch(e){}
+const wxR=x=>x==null?null:Math.round(x),wxR1=x=>x==null?null:Math.round(x*10)/10;
+const wxDeg=x=>{if(x==null)return"–";const r=Math.round(x)||0;return(r<0?"−":"")+Math.abs(r)+"°"};
+function wxToday(){return new Date().toLocaleDateString("en-CA",{timeZone:WX_TZ})}
+function wxNowKey(){const hr=new Intl.DateTimeFormat("en-GB",{timeZone:WX_TZ,hour:"2-digit",hourCycle:"h23"}).format(new Date()).slice(0,2);return wxToday()+"T"+hr+":00"}
+function wxDayLabel(iso){const d=new Date(iso+"T12:00:00Z");return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})}
+async function wxLoad(force){if(!force&&WX&&Date.now()-WXT<WX_TTL)return WX;if(wxBusy)return wxBusy;
+  const p=new URLSearchParams({latitude:WX_SPOTS.map(s=>s.lat).join(","),longitude:WX_SPOTS.map(s=>s.lng).join(","),elevation:WX_SPOTS.map(s=>s.elev).join(","),
+    current:"temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_gusts_10m,snowfall",
+    hourly:"temperature_2m,apparent_temperature,weather_code,is_day,snowfall,rain,wind_gusts_10m,visibility,freezing_level_height,snow_depth",
+    daily:"weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,snowfall_sum,rain_sum,wind_gusts_10m_max,sunshine_duration",
+    timezone:WX_TZ,forecast_days:"16",past_days:"7"});
+  wxBusy=fetch("https://api.open-meteo.com/v1/forecast?"+p).then(r=>{if(!r.ok)throw new Error("forecast "+r.status);return r.json()})
+    .then(d=>{const a=Array.isArray(d)?d:[d];WX={};WX_SPOTS.forEach((s,i)=>WX[s.id]=a[i]);WXT=Date.now();wxAfterLoad();return WX})
+    .finally(()=>{wxBusy=null});
+  return wxBusy}
+// Typical weather for the trip dates: the same 8 days over the last 5 winters (archive data), cached for a week.
+async function wxClimate(){if(WXC)return WXC;
+  try{const c=JSON.parse(localStorage.getItem("tignes-wx-clim")||"null");if(c&&Date.now()-c.t<7*864e5){WXC=c.v;return WXC}}catch(e){}
+  const y=new Date().getUTCFullYear(),p=new URLSearchParams({latitude:WX_SPOTS.map(s=>s.lat).join(","),longitude:WX_SPOTS.map(s=>s.lng).join(","),elevation:WX_SPOTS.map(s=>s.elev).join(","),
+    start_date:(y-5)+"-01-02",end_date:y+"-01-09",daily:"temperature_2m_max,temperature_2m_min,snowfall_sum",timezone:WX_TZ});
+  const r=await fetch("https://archive-api.open-meteo.com/v1/archive?"+p);if(!r.ok)throw new Error("archive "+r.status);
+  const d=await r.json(),a=Array.isArray(d)?d:[d],out={};
+  WX_SPOTS.forEach((s,i)=>{const D=a[i].daily,rows=[];D.time.forEach((t,j)=>{const md=t.slice(5);if(md>="01-02"&&md<="01-09"&&D.temperature_2m_min[j]!=null)rows.push(j)});
+    const avg=k=>rows.reduce((x,j)=>x+(D[k][j]||0),0)/Math.max(1,rows.length);
+    out[s.id]={tmin:avg("temperature_2m_min"),tmax:avg("temperature_2m_max"),snow:avg("snowfall_sum"),snowDays:Math.round(100*rows.filter(j=>(D.snowfall_sum[j]||0)>=1).length/Math.max(1,rows.length)),years:new Set(rows.map(j=>D.time[j].slice(0,4))).size}});
+  WXC=out;try{localStorage.setItem("tignes-wx-clim",JSON.stringify({t:Date.now(),v:out}))}catch(e){}return WXC}
+function wxDaily(spot,iso){const f=WX&&WX[spot];if(!f)return null;const D=f.daily,i=D.time.indexOf(iso);if(i<0)return null;
+  return{date:iso,code:D.weather_code[i],tmin:D.temperature_2m_min[i],tmax:D.temperature_2m_max[i],feels:D.apparent_temperature_min[i],snow:D.snowfall_sum[i]||0,rain:D.rain_sum[i]||0,gust:D.wind_gusts_10m_max[i],sun:(D.sunshine_duration[i]||0)/3600}}
+function wxHoursOf(spot,iso,from,to){const H=WX[spot].hourly,out=[];H.time.forEach((t,i)=>{if(t.slice(0,10)===iso){const h=+t.slice(11,13);if(h>=from&&h<=to)out.push(i)}});return out}
+// Ski-day rating: a plain rule of thumb from snow, sun, wind, visibility, cold and rain (no AI).
+function wxScore(iso){const v=wxDaily("village",iso),top=wxDaily("summit",iso);if(!v||!top)return null;
+  const H=WX.village.hourly,prevIso=new Date(Date.parse(iso+"T12:00:00Z")-864e5).toISOString().slice(0,10);
+  let fresh=0;H.time.forEach((t,i)=>{if((t.slice(0,10)===prevIso&&+t.slice(11,13)>=16)||(t.slice(0,10)===iso&&+t.slice(11,13)<9))fresh+=H.snowfall[i]||0});
+  const ski=wxHoursOf("village",iso,9,16),vis=Math.min(...ski.map(i=>H.visibility[i]??99999)),daySnow=ski.reduce((x,i)=>x+(H.snowfall[i]||0),0);
+  let s=5;const why=[];
+  if(fresh>=10){s+=2;why.push(Math.round(fresh)+" cm overnight")}else if(fresh>=3){s+=1;why.push(Math.round(fresh)+" cm overnight")}
+  if(v.sun>=6){s+=2;why.push(Math.round(v.sun)+" h of sun")}else if(v.sun>=3){s+=1;why.push(Math.round(v.sun)+" h of sun")}else why.push("little sun");
+  if(top.gust>=70){s-=2;why.push("gusts "+wxR(top.gust)+" km/h up top")}else if(top.gust>=50){s-=1;why.push("windy up top")}else why.push("light wind");
+  if(vis<1000){s-=1;why.push("flat light")}
+  if(top.feels!=null&&top.feels<=-22){s-=1;why.push("very cold up top ("+wxDeg(top.feels)+")")}
+  if(v.rain>=1){s-=2;why.push("rain in the village")}
+  if(daySnow>=5&&fresh<10)why.unshift("snowing in ski hours");
+  s=Math.max(1,Math.min(10,s));
+  const label=v.rain>=1?"Wet day":top.gust>=70?"Windy up top":fresh>=10&&v.sun>=3?"Powder day":fresh>=10?"Fresh snow":daySnow>=5?"Snowy day":vis<1000?"Flat light":v.sun>=6?"Bluebird day":s>=6?"Good day":"Grey day";
+  return{s,label,why:why.slice(0,4).join(", ")}}
+function wxTripTag(iso){const i=TRIP_DAYS.findIndex(d=>dkey(d)===iso);if(i<0)return"";return i===0?"Arrival":i===LAST_DAY?"Departure":"Day "+(i+1)}
+function wxChip(){if(!WX)return;const f=WX.village,c=f.current,H=f.hourly,ni=H.time.indexOf(wxNowKey());
+  let fresh=0;if(ni>=0)for(let i=Math.max(0,ni-24);i<ni;i++)fresh+=H.snowfall[i]||0;
+  const warn=typeof alRows!=="undefined"&&alRows.some(a=>a.active&&a.severity!=="info");
+  document.querySelectorAll("#wxChip,#wxStrip").forEach(el=>{el.hidden=false;el.querySelector(".wx-i").textContent=wxIcon(c.weather_code,c.is_day);el.querySelector(".wx-t").textContent=wxDeg(c.temperature_2m);
+    el.querySelector(".wx-s").textContent=fresh>=1?Math.round(fresh)+" cm":"";el.classList.toggle("warn",warn);
+    el.setAttribute("aria-label",`Weather: ${wxDeg(c.temperature_2m)}, ${(WMO_T[c.weather_code]||"").toLowerCase()}${fresh>=1?", "+Math.round(fresh)+" cm fresh snow":""}. Open the forecast`)});
+  const sw=$("#wxStrip");if(sw)sw.querySelector(".wx-go").textContent=(WMO_T[c.weather_code]||"Weather")+" ›"}
+function wxAfterLoad(){wxChip();if(typeof renderWeek==="function"&&booted)renderWeek();if(!$("#wxPanel").hidden)wxRender()}
+function wxRender(){const box=$("#wxBody");
+  if(!WX){box.innerHTML='<div class="wx-err">Loading the forecast…</div>';return}
+  const sp=WX_SPOTS.find(s=>s.id===wxSpot)||WX_SPOTS[0],f=WX[sp.id],c=f.current,H=f.hourly,D=f.daily,today=wxToday(),ni=Math.max(0,H.time.indexOf(wxNowKey()));
+  let fresh=0;for(let i=Math.max(0,ni-24);i<ni;i++)fresh+=H.snowfall[i]||0;
+  const depth=H.snow_depth[ni],fl=H.freezing_level_height[ni];
+  const trip0=dkey(TRIP_DAYS[0]),trip1=dkey(TRIP_DAYS[LAST_DAY]);
+  $("#wxSub").textContent=`${sp.label} ${sp.alt} · updated ${new Date(WXT).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}`;
+  const alert=typeof alRows!=="undefined"&&alRows.filter(a=>a.active&&a.severity!=="info").sort((a,b)=>(a.severity==="warning"?0:1)-(b.severity==="warning"?0:1))[0];
+  const hr=+wxNowKey().slice(11,13),scoreDay=hr<15?today:D.time[D.time.indexOf(today)+1];const sc=scoreDay&&wxScore(scoreDay);
+  const scCol=sc?(sc.s>=8?"var(--g)":sc.s>=5?"#e39a12":"var(--r)"):"";
+  // hourly: next 24 h in 2-hour steps
+  const hours=[];for(let i=ni;i<Math.min(H.time.length,ni+26);i+=2){let sn=(H.snowfall[i]||0)+(H.snowfall[i+1]||0);hours.push(`<div class="wx-hour"><span>${i===ni?"Now":H.time[i].slice(11,13)}</span><span class="i" aria-hidden="true">${wxIcon(H.weather_code[i],H.is_day[i])}</span><b>${wxDeg(H.temperature_2m[i])}</b><span class="sn">${sn>=.5?wxR1(sn)+" cm":""}</span><span class="g">${wxR(H.wind_gusts_10m[i])} km/h</span></div>`)}
+  const days=D.time.filter(t=>t>=today).map(t=>{const d=wxDaily(sp.id,t),tag=wxTripTag(t);
+    return `<div class="wx-day${tag?" trip":""}"><span>${t===today?"Today":wxDayLabel(t)}</span><span class="i" aria-hidden="true">${wxIcon(d.code,1)}</span><span class="sk">${esc(WMO_T[d.code]||"")}${tag?`<span class="wx-tag">${tag}</span>`:""}</span><span class="t">${wxDeg(d.tmin)} / ${wxDeg(d.tmax)}</span><span class="sn${d.snow<1?" z":""}">${d.snow<1?"0 cm":wxR(d.snow)+" cm"}</span></div>`}).join("");
+  const last=D.time[D.time.length-1],missing=TRIP_DAYS.map(dkey).filter(t=>t>last);
+  let lock="";if(missing.length){const from=new Date(Date.parse(missing[0]+"T12:00:00Z")-15*864e5);
+    lock=`<div class="wx-lock"><span aria-hidden="true">🗓️</span><span>The forecast for ${missing.length===TRIP_DAYS.length?"the trip":wxDayLabel(missing[0])+" – 9 Jan"} arrives from <b>${wxDayLabel(from.toISOString().slice(0,10))}</b> (16 days ahead). Until then, here is the typical weather for these dates.</span></div><div class="wx-typ" id="wxTyp"><div class="wx-stat"><b>…</b><small>loading</small></div></div>`}
+  box.innerHTML=`<div class="wx-seg" role="group" aria-label="Altitude">${WX_SPOTS.map(s=>`<button type="button" data-spot="${s.id}" aria-pressed="${s.id===sp.id}">${s.label}<small>${s.alt}</small></button>`).join("")}</div>
+    <div class="wx-now"><span class="ic" aria-hidden="true">${wxIcon(c.weather_code,c.is_day)}</span><div><div class="tp">${wxDeg(c.temperature_2m)}</div><div class="ds">${esc(WMO_T[c.weather_code]||"")} · feels ${wxDeg(c.apparent_temperature)}</div></div></div>
+    <div class="wx-stats"><div class="wx-stat"><b>${wxR(fresh)} cm</b><small>last 24 h</small></div><div class="wx-stat"><b>${depth!=null?wxR(depth*100)+" cm":"–"}</b><small>snow depth</small></div><div class="wx-stat"><b>${wxR(c.wind_gusts_10m)}</b><small>gusts km/h</small></div><div class="wx-stat"><b>${fl!=null?(Math.round(fl/100)*100).toLocaleString("en-GB")+" m":"–"}</b><small>freezing level</small></div></div>
+    ${alert?`<button class="wx-alert" type="button" id="wxToAlerts" data-sev="${esc(alert.severity)}" style="--sev:${alert.severity==="warning"?"var(--r)":"#e39a12"}"><span aria-hidden="true">⚠️</span><span>${esc(alert.title)}</span></button>`:""}
+    ${sc?`<div class="wx-score" style="--sc:${scCol}"><div class="n" aria-label="Ski-day rating ${sc.s} out of 10">${sc.s}</div><div><b>${scoreDay===today?"Today":"Tomorrow"}: ${sc.label}</b><span>${esc(sc.why)}</span></div></div>`:""}
+    <h3 class="wx-h3">Next 24 hours</h3><div class="wx-hours">${hours.join("")}</div>
+    <h3 class="wx-h3">Fresh snow, village</h3><div class="wx-bars" role="img" aria-label="Daily fresh snow in the village for the past 7 and next 16 days">${WX.village.daily.time.map((t,i)=>{const v=WX.village.daily.snowfall_sum[i]||0,mx2=Math.max(10,...WX.village.daily.snowfall_sum.map(x=>x||0)),cls=[t<today?"past":"",t>=trip0&&t<=trip1?"trip":"",t===today?"today":""].join(" ");return `<span class="${cls}" style="height:${Math.max(2,v/mx2*100)}%" title="${wxDayLabel(t)}: ${wxR1(v)} cm">${v>=5?`<em>${wxR(v)}</em>`:""}</span>`}).join("")}</div>
+    <div class="wx-axis"><span>${wxDayLabel(D.time[0])}</span><span>Today</span><span>${wxDayLabel(last)}</span></div>
+    <div class="wx-key"><span><i style="background:color-mix(in srgb,var(--b) 40%,var(--line))"></i>Past</span><span><i style="background:var(--b)"></i>Forecast</span><span><i style="background:var(--accent)"></i>Trip days</span></div>
+    <h3 class="wx-h3">Next 16 days · ${esc(sp.label)}</h3><div class="wx-days">${days}</div>${lock}`;
+  box.querySelectorAll("[data-spot]").forEach(b=>b.onclick=()=>{wxSpot=b.dataset.spot;try{localStorage.setItem("tignes-wx-spot",wxSpot)}catch(e){}wxRender()});
+  const ta=$("#wxToAlerts");if(ta)ta.onclick=()=>alOpen(true);
+  if(missing.length)wxClimate().then(C=>{const t=C[sp.id],el=$("#wxTyp");if(!el||!t)return;
+    el.innerHTML=`<div class="wx-stat"><b>${wxDeg(t.tmin)} / ${wxDeg(t.tmax)}</b><small>typical low / high</small></div><div class="wx-stat"><b>${wxR1(t.snow)} cm</b><small>snow per day</small></div><div class="wx-stat"><b>${t.snowDays}%</b><small>days with snow</small></div>`;
+    el.insertAdjacentHTML("afterend",`<div class="wx-key">2–9 Jan in the last ${t.years} winters at ${esc(sp.label)} ${esc(sp.alt)} (Open-Meteo archive).</div>`)}).catch(()=>{const el=$("#wxTyp");if(el)el.innerHTML=""})}
+function wxOpen(open){$("#wxPanel").hidden=!open;document.querySelectorAll("#wxChip,#wxStrip").forEach(b=>b.setAttribute("aria-expanded",String(open)));
+  if(!open){($("#wxChip").offsetParent?$("#wxChip"):$("#wxStrip")).focus();return}
+  if(!$("#aiPanel").hidden)aiOpen(false);if(!$("#alPanel").hidden)alOpen(false);
+  wxRender();wxLoad().then(wxRender).catch(()=>{if(!WX)$("#wxBody").innerHTML='<div class="wx-err">Couldn’t load the forecast. Check your connection and try again.</div>'});setTimeout(()=>$("#wxClose").focus(),50)}
+// Small forecast line and lunch hints for each day in My week.
+function wxWeekLine(iso,lunchId){if(!WX)return"";const v=wxDaily("village",iso),top=wxDaily("summit",iso);
+  if(!v){const t=WXC&&WXC.village;return t?`<div class="wx-wk"><span class="b typ">typical ${wxDeg(t.tmin)} / ${wxDeg(t.tmax)}</span><span>forecast later</span></div>`:""}
+  const bits=[`<span class="b">${wxIcon(v.code,1)} ${wxDeg(v.tmin)} / ${wxDeg(v.tmax)}</span>`];if(v.snow>=1)bits.push(`<span class="b" style="color:var(--b)">❄ ${wxR(v.snow)} cm</span>`);if(top&&top.gust>=50)bits.push(`<span class="b">💨 ${wxR(top.gust)} km/h up top</span>`);
+  let hint="";const r=lunchId&&byId(lunchId);
+  if(r&&r.zone==="slope"&&top&&(top.gust>=60||v.snow>=15))hint=`<div class="wx-hint bad">${top.gust>=60?"Windy up top":"Heavy snow"}: lunch at ${esc(r.name)} could be hard to reach. Keep a village fallback.</div>`;
+  else if(!lunchId&&v.sun>=6&&top&&top.gust<40&&v.snow<1)hint=`<div class="wx-hint good">☀️ Sunny and calm: a good day for a lunch on the slopes.</div>`;
+  return `<div class="wx-wk">${bits.join("")}</div>${hint}`}
+function wireWeather(){["#wxChip","#wxStrip"].forEach(id=>$(id).onclick=()=>wxOpen($("#wxPanel").hidden));
+  $("#wxClose").onclick=()=>wxOpen(false);$("#wxReload").onclick=()=>{const b=$("#wxReload");b.classList.add("spin");wxLoad(true).then(wxRender).catch(()=>{}).finally(()=>b.classList.remove("spin"))};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#wxPanel").hidden)wxOpen(false)});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)wxLoad().catch(()=>{})});
+  clearInterval(wxTimer);wxTimer=setInterval(()=>{if(!document.hidden)wxLoad().catch(()=>{})},WX_TTL);
+  wxLoad().then(()=>{const last=WX.village.daily.time.slice(-1)[0];if(TRIP_DAYS.some(d=>dkey(d)>last))wxClimate().then(()=>renderWeek()).catch(()=>{})}).catch(()=>{})}
+
 /* ---------- Mountain alerts (written hourly by the site-alerts agent) ---------- */
 const AL_ICON={snow:"❄️",wind:"💨",cold:"🥶",sun:"☀️",visibility:"🌫️",avalanche:"⚠️",travel:"🚗",plan:"🍽️",other:"🏔️"};
 const AL_SEV={warning:["Warning",0],heads_up:["Heads-up",1],info:["Info",2]};
@@ -1866,7 +2044,7 @@ function alRender(){const act=alRows.filter(a=>a.active).sort((x,y)=>(AL_SEV[x.s
   const dot=$("#alDot");dot.hidden=!unseen.length;dot.textContent=unseen.length;dot.classList.toggle("warn",unseen.some(a=>a.severity==="warning"));
   $("#alFab").setAttribute("aria-label","La Gazezet mountain desk"+(unseen.length?` (${unseen.length} new)`:""));
   const runTxt=alRun?`Last checked ${aiWhen(alRun.ran_at)}${alRun.error?" (the check failed, will retry next hour)":""}`:"Not checked yet";
-  $("#alSub").textContent=runTxt+" · every hour";
+  $("#alSub").textContent=runTxt+" · every hour";if(typeof wxChip==="function")wxChip();
   if($("#alPanel").hidden)return;
   $("#alList").innerHTML=(act.length?act.map(a=>alCard(a,a.updated_at>alSeen)).join(""):`<div class="al-empty"><div class="big" aria-hidden="true">🏔️</div><b>All clear</b><span>Nothing to flag on the mountain right now.</span></div>`)
     +(alRun&&alRun.summary?`<div class="al-status">Agent’s last note: ${esc(alRun.summary)}</div>`:"")
@@ -1881,7 +2059,7 @@ async function alLoad(){if(!TRIP)return;
 function alMarkSeen(){const m=alRows.reduce((x,a)=>a.updated_at>x?a.updated_at:x,alSeen);alSeen=m;try{localStorage.setItem(alSeenKey,m)}catch(e){}}
 function alOpen(open){$("#alPanel").hidden=!open;$("#alFab").setAttribute("aria-expanded",String(open));
   if(!open){alMarkSeen();alRender();$("#alFab").focus();return}
-  if(!$("#aiPanel").hidden)aiOpen(false);
+  if(!$("#aiPanel").hidden)aiOpen(false);if(!$("#wxPanel").hidden)wxOpen(false);
   alRender();alLoad().then(()=>setTimeout(alMarkSeen,0));setTimeout(()=>$("#alClose").focus(),50)}
 async function alCheck(){if(alBusy)return;alBusy=true;const b=$("#alCheck");b.classList.add("spin");b.disabled=true;$("#alSub").textContent="Checking the mountain…";
   try{const{data}=await sb.auth.getSession();const tok=data.session&&data.session.access_token;
@@ -1981,7 +2159,7 @@ async function start(session){
     TRIP=t.data[0];
     const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
-    booted=true;wireAssistant();wireAlerts(email);wirePacking(email);wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
+    booted=true;wireAssistant();wireAlerts(email);wireWeather();wirePacking(email);wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
     sb.channel("trip-"+TRIP.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"plan_nights"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)

@@ -85,3 +85,18 @@ The bell next to **Ask AI** opens a board of mountain alerts (snow storms, wind,
 - When the rounded forecast, the plan and the active alerts haven't changed since the last model run, the hour is logged without calling the model. Even with no change, the model is asked again at least every 6 hours. Every run is logged in `alert_runs`.
 - Members can read alerts but not write them. **Check now** on the board runs the agent for the signed-in member, at most once every 10 minutes.
 - Optional secret `ALERTS_MODEL` overrides the model (default `anthropic/claude-sonnet-5.5`). It uses the same `OPENROUTER_API_KEY` as the assistant.
+
+## Weather
+
+A weather chip in the header (a full-width strip on phones) shows the village's current temperature and fresh snow. It opens the weather panel.
+
+- **Data:** the page fetches Open-Meteo directly from the browser (free, no key) and refreshes every 30 minutes. It covers three spots: the village at 2,100 m, the Grande Motte glacier at 3,000 m and Val d'Isère at 1,850 m.
+- **Panel:**
+  - current conditions, fresh snow in the last 24 h, snow depth, gusts and freezing level
+  - a link to the top active alert
+  - a rule-based ski-day rating (no AI)
+  - the next 24 hours
+  - fresh snow over the past 7 and next 16 days, with trip days in orange
+  - a 16-day list with the trip days tagged
+- **Before the trip:** trip days beyond the 16-day range show the typical weather for 2–9 Jan. It is averaged over recent winters from the Open-Meteo archive and cached for a week.
+- **My week:** each day shows its forecast. A slope lunch on a windy or very snowy day gets a fallback hint, and a sunny, calm day with no lunch planned gets a "good day for a slope lunch" hint.
