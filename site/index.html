@@ -1819,7 +1819,7 @@ function boot(data){R=data;rank(R,"restaurants in the villages");rank(S,"places 
 
 /* ---------- Trip assistant (chat) ---------- */
 const AI_ICON=document.querySelector("#aiFab svg").outerHTML;
-const AI_SUGGEST=["Which meals still need booking?","Find a top-rated lunch on the Tignes slopes for Mon 4 Jan","What's the best fondue within a 10-minute walk?","Compare our planned dinners by rating and price","What haven't I packed yet?"];
+const AI_SUGGEST=["Which meals still need booking?","Find a top-rated lunch on the Tignes slopes for Mon 4 Jan","What's the best fondue within a 10-minute walk?","Compare our planned dinners by rating and price","What haven't I packed yet?","What weather should we expect for the trip?"];
 let aiHist=[],aiBusy=false,aiSession=null,aiSessions=null,aiLoaded=false; // chats are saved in Supabase, private to each person
 function aiMd(t){const e=esc(t);
   const inline=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")

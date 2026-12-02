@@ -29,8 +29,9 @@ const TOOL_LABEL: Record<string, string> = {
   set_meal: "Updating the plan", update_status: "Updating booking ticks", set_favourite: "Updating favourites",
   get_packing_list: "Checking your packing list", set_packed: "Updating your packing list",
   add_packing_item: "Updating your packing list", remove_packing_item: "Updating your packing list",
+  get_weather: "Checking the forecast",
 };
-interface Ctx { sb: SupabaseClient; trip: Row; rest: Row[]; byId: Map<string, Row>; email: string; changed: boolean }
+interface Ctx { sb: SupabaseClient; trip: Row; rest: Row[]; byId: Map<string, Row>; email: string; changed: boolean; wx?: Row }
 
 function hav(a: number, b: number, c: number, d: number) {
   const r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r;
@@ -117,7 +118,103 @@ const TOOLS = [
     parameters: { type: "object", properties: { items: { type: "array", items: { type: "string" } } }, required: ["items"] },
   },
   { name: "set_favourite", description: "Add or remove a shared favourite.", parameters: { type: "object", properties: { restaurant_id: { type: "string" }, favourite: { type: "boolean" } }, required: ["restaurant_id", "favourite"] } },
+  {
+    name: "get_weather", description: "Mountain weather from Open-Meteo for Tignes village (2,100 m), the Grande Motte glacier (3,000 m) and Val d'Isère (1,850 m): conditions now, fresh snow and snow depth, and a daily forecast (up to 16 days ahead). Set hours=true for 3-hour blocks (06:00–21:00, at most 2 days). Dates beyond the forecast come back with the typical weather for those dates over recent winters.",
+    parameters: {
+      type: "object", properties: {
+        spot: { type: "string", enum: ["village", "summit", "val_disere", "all"], description: "Default 'all'" },
+        from_date: { type: "string", description: "YYYY-MM-DD, default today" }, to_date: { type: "string", description: "YYYY-MM-DD, default today + 6 days" },
+        hours: { type: "boolean", description: "Include 3-hour blocks (keep the range to 1–2 days)" },
+      },
+    },
+  },
 ].map((t) => ({ type: "function", function: t }));
+
+// ---------- weather (Open-Meteo, no key) ----------
+const WX_TZ = "Europe/Paris";
+const WX_SPOTS = [
+  { id: "village", name: "Tignes village (2,100 m)", lat: 45.4687, lng: 6.9065, elev: 2100 },
+  { id: "summit", name: "Grande Motte glacier (3,000 m)", lat: 45.4275, lng: 6.9002, elev: 3000 },
+  { id: "val_disere", name: "Val d'Isère village (1,850 m)", lat: 45.4486, lng: 6.9797, elev: 1850 },
+];
+const WMO: Record<number, string> = {
+  0: "clear", 1: "mostly clear", 2: "partly cloudy", 3: "overcast", 45: "fog", 48: "freezing fog", 51: "light drizzle", 53: "drizzle", 55: "heavy drizzle", 56: "freezing drizzle", 57: "freezing drizzle",
+  61: "light rain", 63: "rain", 65: "heavy rain", 66: "freezing rain", 67: "freezing rain", 71: "light snow", 73: "snow", 75: "heavy snow", 77: "snow grains",
+  80: "showers", 81: "showers", 82: "heavy showers", 85: "snow showers", 86: "heavy snow showers", 95: "thunderstorm", 96: "thunderstorm with hail", 99: "thunderstorm with hail",
+};
+const wr = (x: number | null | undefined, d = 0) => (x == null ? null : Math.round(x * 10 ** d) / 10 ** d);
+const wxToday = () => new Date().toLocaleDateString("en-CA", { timeZone: WX_TZ });
+const wxCoords = () => ({ latitude: WX_SPOTS.map((s) => s.lat).join(","), longitude: WX_SPOTS.map((s) => s.lng).join(","), elevation: WX_SPOTS.map((s) => s.elev).join(",") });
+async function loadWeather(ctx: Ctx) {
+  if (ctx.wx) return ctx.wx;
+  const p = new URLSearchParams({
+    ...wxCoords(), timezone: WX_TZ, forecast_days: "16", past_days: "1",
+    current: "temperature_2m,apparent_temperature,weather_code,wind_gusts_10m",
+    hourly: "temperature_2m,apparent_temperature,weather_code,snowfall,rain,wind_gusts_10m,visibility,freezing_level_height,snow_depth",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,snowfall_sum,rain_sum,wind_gusts_10m_max,sunshine_duration",
+  });
+  const res = await fetch("https://api.open-meteo.com/v1/forecast?" + p);
+  if (!res.ok) throw new Error(`The weather service returned ${res.status}`);
+  const d = await res.json(), arr = Array.isArray(d) ? d : [d];
+  ctx.wx = Object.fromEntries(WX_SPOTS.map((s, i) => [s.id, arr[i]]));
+  return ctx.wx;
+}
+async function typicalWeather(spots: string[]) {
+  const y = new Date().getUTCFullYear();
+  const p = new URLSearchParams({ ...wxCoords(), timezone: WX_TZ, start_date: `${y - 5}-01-01`, end_date: `${y}-01-15`, daily: "temperature_2m_max,temperature_2m_min,snowfall_sum" });
+  const res = await fetch("https://archive-api.open-meteo.com/v1/archive?" + p);
+  if (!res.ok) return null;
+  const d = await res.json(), arr = Array.isArray(d) ? d : [d], out: Row = {};
+  WX_SPOTS.forEach((s, i) => {
+    if (!spots.includes(s.id)) return;
+    const D = arr[i].daily, idx: number[] = [];
+    D.time.forEach((t: string, j: number) => { const md = t.slice(5); if (md >= "01-02" && md <= "01-09" && D.temperature_2m_min[j] != null) idx.push(j); });
+    const avg = (k: string) => idx.reduce((x, j) => x + (D[k][j] ?? 0), 0) / Math.max(1, idx.length);
+    out[s.id] = { dates: "2–9 Jan", winters: new Set(idx.map((j) => D.time[j].slice(0, 4))).size, low_c: wr(avg("temperature_2m_min")), high_c: wr(avg("temperature_2m_max")), snow_cm_per_day: wr(avg("snowfall_sum"), 1), days_with_snow_pct: Math.round(100 * idx.filter((j) => (D.snowfall_sum[j] ?? 0) >= 1).length / Math.max(1, idx.length)) };
+  });
+  return out;
+}
+async function weatherTool(ctx: Ctx, a: Row) {
+  const wx = await loadWeather(ctx), today = wxToday();
+  const ids = !a.spot || a.spot === "all" ? WX_SPOTS.map((s) => s.id) : [a.spot];
+  if (!ids.every((id) => wx[id])) throw new Error(`Unknown spot ${a.spot}`);
+  const from = /^\d{4}-\d\d-\d\d$/.test(a.from_date ?? "") ? a.from_date : today;
+  const to = /^\d{4}-\d\d-\d\d$/.test(a.to_date ?? "") ? a.to_date : new Date(Date.parse(from) + 6 * 864e5).toISOString().slice(0, 10);
+  const hr = new Intl.DateTimeFormat("en-GB", { timeZone: WX_TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date()).slice(0, 2);
+  const out: Row = { now_local: new Date().toLocaleString("en-GB", { timeZone: WX_TZ }), source: "Open-Meteo model forecast (not an official bulletin)", spots: {} };
+  let lastDay = "";
+  for (const id of ids) {
+    const f = wx[id], H = f.hourly, D = f.daily, ni = Math.max(0, H.time.indexOf(`${today}T${hr}:00`));
+    let fresh = 0; for (let i = Math.max(0, ni - 24); i < ni; i++) fresh += H.snowfall[i] ?? 0;
+    lastDay = D.time[D.time.length - 1];
+    const days = D.time.map((t: string, i: number) => ({ t, i })).filter(({ t }: Row) => t >= from && t <= to && t >= today).map(({ t, i }: Row) => ({
+      date: t, sky: WMO[D.weather_code[i]] ?? String(D.weather_code[i]), low_c: wr(D.temperature_2m_min[i]), high_c: wr(D.temperature_2m_max[i]), feels_low_c: wr(D.apparent_temperature_min[i]),
+      snow_cm: wr(D.snowfall_sum[i], 1), rain_mm: wr(D.rain_sum[i], 1), gust_max_kmh: wr(D.wind_gusts_10m_max[i]), sun_hours: wr((D.sunshine_duration[i] ?? 0) / 3600, 1),
+    }));
+    const spot: Row = {
+      where: WX_SPOTS.find((s) => s.id === id)!.name,
+      now: { temp_c: wr(f.current.temperature_2m), feels_c: wr(f.current.apparent_temperature), sky: WMO[f.current.weather_code] ?? "", gusts_kmh: wr(f.current.wind_gusts_10m), fresh_snow_last_24h_cm: wr(fresh), snow_depth_cm: wr((H.snow_depth[ni] ?? 0) * 100), freezing_level_m: wr(H.freezing_level_height[ni]) },
+      days,
+    };
+    if (a.hours) {
+      spot.blocks = [];
+      for (let i = 0; i < H.time.length; i += 3) {
+        const t: string = H.time[i], day = t.slice(0, 10), h = +t.slice(11, 13);
+        if (day < from || day > to || day < today || h < 6 || h > 21 || spot.blocks.length >= 12) continue;
+        const sl = (k: string) => H[k].slice(i, i + 3).filter((x: any) => x != null);
+        spot.blocks.push({ at: t.replace("T", " "), sky: WMO[H.weather_code[i]] ?? "", temp_c: wr(H.temperature_2m[i]), feels_c: wr(Math.min(...sl("apparent_temperature"))), snow_cm: wr(sl("snowfall").reduce((x: number, y: number) => x + y, 0), 1), gust_kmh: wr(Math.max(...sl("wind_gusts_10m"))), visibility_m: wr(Math.min(...sl("visibility"))) });
+      }
+    }
+    out.spots[id] = spot;
+  }
+  out.forecast_reaches = lastDay;
+  if (to > lastDay) {
+    out.beyond_forecast = `Dates after ${lastDay} are not forecast yet; the forecast reaches 16 days ahead.`;
+    const typ = await typicalWeather(ids).catch(() => null);
+    if (typ) out.typical_for_trip_dates = typ;
+  }
+  return out;
+}
 
 async function loadPacking(ctx: Ctx) {
   const { data, error } = await ctx.sb.from("packing_items").select("id,category,name,position,checked").eq("trip_id", ctx.trip.id).order("position");
@@ -248,6 +345,7 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
       : ctx.sb.from("favourites").delete().eq("trip_id", ctx.trip.id).eq("restaurant_id", r.id);
     const { error } = await q; if (error) throw error; ctx.changed = true; return { ok: true, name: r.name, favourite: a.favourite };
   }
+  if (name === "get_weather") return weatherTool(ctx, a);
   throw new Error(`Unknown tool ${name}`);
 }
 
@@ -263,6 +361,7 @@ You can read the plan and the restaurant data and change the shared plan with yo
 - The plan is shared live with every member, so changes you make are visible to everyone.
 - The packing list is personal: it belongs only to the person you are talking to ("my list", "I", "me" mean ${ctx.email}). You cannot see other members' lists; say so if asked. Use get_packing_list for any packing question (status "unpacked" for "what haven't I packed"), and tick, add or remove items only when the person asks. Group the answer by category.
 - Village walking times are estimates (straight line x1.3 at 4.2 km/h). Slope venues are reached on skis; mention the access route when useful.
+- For weather, snow or "which day is best" questions, use get_weather (village 2,100 m, glacier 3,000 m, Val d'Isère 1,850 m). Combine it with the plan when useful, e.g. suggest slope lunches on calm sunny days and village fallbacks on stormy or windy ones. It is a model forecast: say so for days far ahead, and for dates beyond the forecast give the typical weather and say when the real forecast arrives. You have no lift-status or avalanche data; point to the Tignes app and Météo-France for those.
 - Be concise and practical. Use short paragraphs or bullet lists, **bold** for restaurant names, and dates like "Mon 4 Jan". Reply in the user's language.`;
 }
 
