@@ -1364,8 +1364,8 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
 </section>
 <div class="install-hint" id="installHint" role="dialog" aria-labelledby="installHintT" hidden>
   <b id="installHintT">Add Gazezet to your home screen</b>
-  <ol><li>Tap the <b>Share</b> button <span aria-hidden="true">⬆︎</span> in Safari’s toolbar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The crest appears with your apps.</li></ol>
-  <p>In the installed app, sign in with the code from the email.</p>
+  <ol id="installSteps"></ol>
+  <p id="installNote"></p>
   <button class="btn small" id="installHintClose" type="button">Got it</button>
 </div>
 <section class="ai-panel wx-panel" id="wxPanel" role="dialog" aria-modal="false" aria-labelledby="wxTitle" hidden>
@@ -1975,11 +1975,16 @@ startCountdown();
 /* ---------- Installable app (PWA) ---------- */
 const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 (function(){let deferred=null;const btn=$("#installBtn"),hint=$("#installHint");if(!btn||STANDALONE)return;
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(ios)btn.hidden=false;
+  const ua=navigator.userAgent,android=/android/i.test(ua),ios=!android&&(/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)),samsung=/SamsungBrowser/i.test(ua);
+  const STEPS=ios?{t:"Add Gazezet to your home screen",s:["Tap the <b>Share</b> button <span aria-hidden=\"true\">⬆︎</span> in Safari’s toolbar.","Scroll down and tap <b>Add to Home Screen</b>.","Tap <b>Add</b>. The crest appears with your apps."],n:"In the installed app, sign in with the code from the email."}
+    :samsung?{t:"Install Gazezet",s:["Tap the <b>install icon</b> <span aria-hidden=\"true\">⤓</span> in the address bar, if you see one.","Otherwise tap <b>☰</b> at the bottom right, then <b>Add page to</b> → <b>Home screen</b>.","Confirm with <b>Add</b>. The crest appears with your apps."],n:"You stay signed in inside the app."}
+    :android?{t:"Install Gazezet",s:["Tap the <b>⋮</b> menu at the top right of Chrome.","Tap <b>Add to home screen</b> (or <b>Install app</b>).","Choose <b>Install</b>. The crest appears with your apps."],n:"You stay signed in inside the app."}
+    :{t:"Install Gazezet",s:["In Chrome or Edge, click the <b>install icon</b> at the right end of the address bar.","Or open the browser menu and choose <b>Install Tignes Table Planner</b>."],n:"Safari on Mac: File → Add to Dock."};
+  $("#installHintT").textContent=STEPS.t;$("#installSteps").innerHTML=STEPS.s.map(x=>`<li>${x}</li>`).join("");$("#installNote").textContent=STEPS.n;
+  if(ios||android)btn.hidden=false;
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;btn.hidden=false});
-  addEventListener("appinstalled",()=>{btn.hidden=true;deferred=null});
-  btn.onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);if(r&&r.outcome==="accepted")btn.hidden=true;deferred=null;return}hint.hidden=false;$("#installHintClose").focus()};
+  addEventListener("appinstalled",()=>{btn.hidden=true;hint.hidden=true;deferred=null});
+  btn.onclick=async()=>{if(deferred){const d=deferred;deferred=null;d.prompt();const r=await d.userChoice.catch(()=>null);if(r&&r.outcome==="accepted")btn.hidden=true;return}hint.hidden=false;$("#installHintClose").focus()};
   $("#installHintClose").onclick=()=>{hint.hidden=true;btn.focus()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!hint.hidden)hint.hidden=true})})();
 if("serviceWorker" in navigator&&!location.pathname.includes("_test"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
