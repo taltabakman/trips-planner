@@ -2,6 +2,13 @@
 <title>Tignes Table Planner · La Gazezet</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2258%22%20fill%3D%22%23e4572e%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22%2313284a%22/%3E%3Cpath%20d%3D%22M24%2084l22-31%2013%2015%2013-21%2026%2037z%22%20fill%3D%22%23e8f0f8%22/%3E%3Cpath%20d%3D%22M46%2053l-7%2010h13zM72%2047l-6%209h12z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#13284a">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gazezet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -880,6 +887,29 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .lg-foot{text-align:center;font-size:12px;color:var(--muted);padding:20px 16px 32px}.lg-foot b{color:var(--fg)}
 @media (max-width:520px){.lg-crest{width:44px;height:44px}.lg-row{gap:9px}.dates .sep{display:none}.dates .lg-d{display:block;margin-top:3px}}
 @media (prefers-reduced-motion:reduce){.gate-logo.lg svg{animation:none}}
+/* ---------- Countdown and app install ---------- */
+.hero-row{display:flex;gap:10px;margin-top:10px;align-items:stretch}
+.hero-row:not(:has(> :not([hidden]))){display:none}
+.cd{display:inline-flex;align-items:center;gap:12px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 85%,transparent);color:var(--fg)}
+.cd-l{order:5;font:700 12px/1.2 var(--display);font-stretch:85%;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cd-n{display:flex;align-items:baseline;gap:3px}
+.cd-n b{font:800 20px/1 var(--display);font-stretch:80%;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
+.cd-n small{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.cd.on-trip .cd-n{display:none}.cd.on-trip .cd-l{order:0;color:var(--fg);font-size:14px}
+.wx-lbl{display:none}
+@media (max-width:520px){
+  .hero-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px}
+  .hero-row .wx-strip{margin-top:0}
+  .cd,.hero-row .wx-strip:not([hidden]){display:flex;flex-wrap:wrap;align-content:center;gap:4px 8px;padding:8px 10px;border-radius:12px}
+  .cd{gap:2px 7px}.cd-l,.wx-lbl{display:block;order:-1;flex-basis:100%;font:700 10px/1.2 var(--display);font-stretch:85%;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .cd-n b{font-size:19px;min-width:0}.cd-n small{font-size:0;letter-spacing:0}.cd-n small::after{content:attr(data-s);font-size:12px;text-transform:none}
+  .hero-row .wx-strip .wx-go{display:none}
+  .cd.on-trip{grid-column:1/-1}
+  .cd[hidden]+.wx-strip{grid-column:1/-1}
+}
+.install-hint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4500;width:min(360px,calc(100vw - 32px));background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-size:14px;line-height:1.45}
+.install-hint ol{margin:8px 0;padding-left:20px}.install-hint p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.gate-code{display:grid;gap:6px}.gate-code-row{display:flex;gap:8px}.gate-code-row .field{flex:1;min-width:0;letter-spacing:.3em;font-variant-numeric:tabular-nums}
 /* ---------- Weather ---------- */
 .wx-chip{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 14px/1 var(--body);cursor:pointer;transition:transform .15s}
 .wx-chip:hover{transform:translateY(-1px)}.wx-i{font-size:19px;line-height:1}.wx-s{color:var(--b);font-weight:600;font-size:13px}.wx-s:empty{display:none}
@@ -1088,6 +1118,10 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
       <input class="field" id="gateEmail" type="email" autocomplete="email" required placeholder="you@example.com">
       <button class="btn primary" id="gateSend" type="submit">Email me a sign-in link</button>
       <p class="gate-msg" id="gateMsg" role="status"></p>
+      <div class="gate-code" id="gateCodeBox" hidden>
+        <label for="gateCode">Or type the code from the email</label>
+        <div class="gate-code-row"><input class="field" id="gateCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="123456"><button class="btn" id="gateVerify" type="button">Sign in</button></div>
+      </div>
     </form>
     <div class="gate-busy" id="gateBusyBox">
       <div class="gate-bar" aria-hidden="true"><i></i></div>
@@ -1112,7 +1146,10 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     </div></div>
     <div class="top-actions"><button class="wx-chip" id="wxChip" type="button" aria-controls="wxPanel" aria-expanded="false" hidden><span class="wx-i">⛅</span><b class="wx-t">–</b><span class="wx-s"></span></button><button class="al-fab" id="alFab" type="button" aria-label="La Gazezet mountain desk" aria-expanded="false" aria-controls="alPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="al-dot" id="alDot" hidden></span></button><button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button></div>
     </div>
-    <button class="wx-strip" id="wxStrip" type="button" aria-controls="wxPanel" hidden><span class="wx-i">⛅</span><b class="wx-t">–</b><span class="wx-s"></span><span class="wx-go">Weather ›</span></button>
+    <div class="hero-row">
+      <div class="cd" id="cd" role="timer" aria-label="Countdown to the trip" hidden><span class="cd-l" id="cdLabel">Until Tignes</span><span class="cd-n"><b id="cdD">–</b><small data-s="d">days</small></span><span class="cd-n"><b id="cdH">–</b><small data-s="h">hrs</small></span><span class="cd-n"><b id="cdM">–</b><small data-s="m">min</small></span><span class="cd-n"><b id="cdS">–</b><small data-s="s">sec</small></span></div>
+      <button class="wx-strip" id="wxStrip" type="button" aria-controls="wxPanel" hidden><span class="wx-lbl">Weather now</span><span class="wx-i">⛅</span><b class="wx-t">–</b><span class="wx-s"></span><span class="wx-go">Weather ›</span></button>
+    </div>
     <div class="resortbar">
       <div class="resort-now">
         <div class="pin" aria-hidden="true"></div>
@@ -1125,7 +1162,7 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
         <button class="btn primary" id="editResort" aria-expanded="false" aria-controls="setter">Set my resort</button>
       </div>
     </div>
-    <div class="acct" id="acct" hidden><span>Signed in as <b id="who"></b></span><span class="sync" id="syncState" role="status"></span><span class="shared">Shared live with everyone on the trip</span><span class="themes" role="group" aria-label="Colour scheme">Theme: <button type="button" data-s="auto">Auto</button><button type="button" data-s="powder" title="Powder">❄<span class="tl"> Powder</span></button><button type="button" data-s="alpenglow" title="Alpenglow">🌄<span class="tl"> Alpenglow</span></button><button type="button" data-s="night" title="Night ski">🌙<span class="tl"> Night ski</span></button></span><button class="btn small" id="signOut">Sign out</button></div>
+    <div class="acct" id="acct" hidden><span>Signed in as <b id="who"></b></span><span class="sync" id="syncState" role="status"></span><span class="shared">Shared live with everyone on the trip</span><span class="themes" role="group" aria-label="Colour scheme">Theme: <button type="button" data-s="auto">Auto</button><button type="button" data-s="powder" title="Powder">❄<span class="tl"> Powder</span></button><button type="button" data-s="alpenglow" title="Alpenglow">🌄<span class="tl"> Alpenglow</span></button><button type="button" data-s="night" title="Night ski">🌙<span class="tl"> Night ski</span></button></span><button class="btn small" id="installBtn" type="button" hidden>📲 Install app</button><button class="btn small" id="signOut">Sign out</button></div>
     <div class="setter" id="setter" hidden>
       <div class="setter-grid">
         <div>
@@ -1325,6 +1362,12 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
   </form>
   <p class="ai-foot">AI can make mistakes. Check bookings with the restaurant.</p>
 </section>
+<div class="install-hint" id="installHint" role="dialog" aria-labelledby="installHintT" hidden>
+  <b id="installHintT">Add Gazezet to your home screen</b>
+  <ol><li>Tap the <b>Share</b> button <span aria-hidden="true">⬆︎</span> in Safari’s toolbar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The crest appears with your apps.</li></ol>
+  <p>In the installed app, sign in with the code from the email.</p>
+  <button class="btn small" id="installHintClose" type="button">Got it</button>
+</div>
 <section class="ai-panel wx-panel" id="wxPanel" role="dialog" aria-modal="false" aria-labelledby="wxTitle" hidden>
   <header class="ai-head wx-head">
     <div class="ai-badge" style="font-size:22px" aria-hidden="true">🌨️</div>
@@ -1917,6 +1960,30 @@ function wireAssistant(){$("#aiFab").hidden=false;
   $("#aiText").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend($("#aiText").value)}};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#aiPanel").hidden)aiOpen(false)})}
 
+/* ---------- Countdown to the trip ---------- */
+const TRIP_START=Date.parse("2027-01-02T00:00:00+01:00"),TRIP_END=Date.parse("2027-01-10T00:00:00+01:00");
+let cdTimer=null;
+function cdTick(){const el=$("#cd");if(!el)return;const now=Date.now();el.hidden=now>=TRIP_END;if(now>=TRIP_END){clearInterval(cdTimer);return}
+  if(now>=TRIP_START){const day=Math.floor((now-TRIP_START)/864e5)+1;el.classList.add("on-trip");$("#cdLabel").textContent=day===1?"⛷ Day 1 of 8 · welcome to Tignes!":day===8?"⛷ Day 8 of 8 · last runs, safe trip home":`⛷ Day ${day} of 8 · enjoy the mountain`;return}
+  let t=Math.floor((TRIP_START-now)/1000);const d=Math.floor(t/86400);t-=d*86400;const h=Math.floor(t/3600);t-=h*3600;const m=Math.floor(t/60),sec=t-m*60;
+  const pad=n=>String(n).padStart(2,"0");$("#cdD").textContent=d;$("#cdH").textContent=pad(h);$("#cdM").textContent=pad(m);$("#cdS").textContent=pad(sec);
+  $("#cdLabel").textContent=d===0?"Tomorrow! Until Tignes":"Until Tignes";
+  el.setAttribute("aria-label",`${d} days, ${h} hours and ${m} minutes until the trip starts on Saturday 2 January`)}
+function startCountdown(){cdTick();clearInterval(cdTimer);cdTimer=setInterval(cdTick,1000)}
+startCountdown();
+
+/* ---------- Installable app (PWA) ---------- */
+const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+(function(){let deferred=null;const btn=$("#installBtn"),hint=$("#installHint");if(!btn||STANDALONE)return;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios)btn.hidden=false;
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;btn.hidden=false});
+  addEventListener("appinstalled",()=>{btn.hidden=true;deferred=null});
+  btn.onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);if(r&&r.outcome==="accepted")btn.hidden=true;deferred=null;return}hint.hidden=false;$("#installHintClose").focus()};
+  $("#installHintClose").onclick=()=>{hint.hidden=true;btn.focus()};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!hint.hidden)hint.hidden=true})})();
+if("serviceWorker" in navigator&&!location.pathname.includes("_test"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
 /* ---------- Weather (Open-Meteo, fetched straight from the browser; no key) ---------- */
 const WX_SPOTS=[{id:"village",label:"Village",alt:"2,100 m",lat:45.4687,lng:6.9065,elev:2100},{id:"summit",label:"Glacier",alt:"3,000 m",lat:45.4275,lng:6.9002,elev:3000},{id:"val",label:"Val d’Isère",alt:"1,850 m",lat:45.4486,lng:6.9797,elev:1850}];
 const WX_TZ="Europe/Paris",WX_TTL=30*6e4;
@@ -2173,7 +2240,14 @@ function init(){
   $("#gateForm").onsubmit=async e=>{e.preventDefault();const email=$("#gateEmail").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("#gateMsg").textContent="Enter a valid email address.";return}
     const btn=$("#gateSend");btn.disabled=true;$("#gateMsg").textContent="Sending…";
     const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-    btn.disabled=false;$("#gateMsg").textContent=error?"Couldn’t send the link: "+error.message:`Check ${email} for a sign-in link and open it in this browser.`};
+    btn.disabled=false;$("#gateMsg").textContent=error?"Couldn’t send the link: "+error.message:(STANDALONE?`Check ${email} and type the code from the email below.`:`Check ${email} for a sign-in link and open it in this browser, or type the code from the email.`);
+    if(!error){$("#gateCodeBox").hidden=false;if(STANDALONE)$("#gateCode").focus()}};
+  $("#gateVerify").onclick=async()=>{const email=$("#gateEmail").value.trim(),token=$("#gateCode").value.replace(/\D/g,"");
+    if(token.length<6){$("#gateMsg").textContent="Enter the code from the email.";return}
+    const b=$("#gateVerify");b.disabled=true;$("#gateMsg").textContent="Checking the code…";
+    const{error}=await sb.auth.verifyOtp({email,token,type:"email"});b.disabled=false;
+    $("#gateMsg").textContent=error?"That code didn’t work: "+error.message+". Ask for a new email and try again.":"Signed in."};
+  $("#gateCode").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#gateVerify").click()}};
   const out=async()=>{await sb.auth.signOut();location.reload()};$("#signOut").onclick=out;$("#gateSignOut").onclick=out;
   sb.auth.onAuthStateChange((ev,session)=>{if(session&&!booted)setTimeout(()=>start(session),0)});
   sb.auth.getSession().then(({data})=>{if(data.session)start(data.session);else gate("signin","")});
