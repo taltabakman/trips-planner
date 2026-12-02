@@ -880,6 +880,63 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .lg-foot{text-align:center;font-size:12px;color:var(--muted);padding:20px 16px 32px}.lg-foot b{color:var(--fg)}
 @media (max-width:520px){.lg-crest{width:44px;height:44px}.lg-row{gap:9px}.dates .sep{display:none}.dates .lg-d{display:block;margin-top:3px}}
 @media (prefers-reduced-motion:reduce){.gate-logo.lg svg{animation:none}}
+/* ---------- Push notifications ---------- */
+.push-box{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface);font-size:13px;line-height:1.45}
+.push-call{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.push-call p{flex:1 1 180px;margin:0;color:var(--muted)}
+.push-call b{color:var(--fg)}
+.push-box details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+.push-box details summary::-webkit-details-marker{display:none}
+.push-box details summary::after{content:"Settings ▾";margin-left:auto;font-weight:500;color:var(--muted);font-size:12px}
+.push-box details[open] summary::after{content:"Hide ▴"}
+.push-opts{display:grid;gap:2px;margin-top:8px}
+.push-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
+.push-opt small{display:block;color:var(--muted);font-size:11px}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:36px;height:20px;border-radius:10px;background:color-mix(in srgb,var(--muted) 55%,transparent);position:relative;cursor:pointer;transition:background .15s;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.sw:checked{background:var(--g)}.sw:checked::after{left:18px}.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.push-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.push-msg{margin:6px 0 0;color:var(--muted);font-size:12px}.push-msg:empty{display:none}
+/* ---------- Meet up ---------- */
+.meet-head{background:linear-gradient(135deg,#13284a,#1f63d1)}
+.meet-body{flex:1;overflow-y:auto;padding:12px 14px 18px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.meet-body>*{flex-shrink:0}
+.meet-map{height:230px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:var(--map-land,var(--sunk))}
+.meet-map.picking{outline:3px solid var(--accent);outline-offset:-3px;cursor:crosshair}
+.meet-hint{margin:-6px 0 0;font-size:12px;font-weight:600;color:var(--accent);text-align:center}
+.meet-list{display:flex;flex-direction:column;gap:10px}
+.meet-card{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.meet-card h3{margin:0;font:700 15px/1.25 var(--display);font-stretch:90%}
+.meet-card .when{font-weight:700;color:var(--accent)}
+.meet-meta{font-size:12px;color:var(--muted)}
+.meet-who{display:flex;flex-wrap:wrap;gap:5px}
+.meet-pill{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--sunk);color:var(--fg)}
+.meet-pill.coming{background:color-mix(in srgb,var(--g) 18%,transparent)}.meet-pill.late{background:color-mix(in srgb,#d4a017 25%,transparent)}.meet-pill.skip{text-decoration:line-through;opacity:.7}
+.meet-replies{display:flex;gap:6px;flex-wrap:wrap}.meet-replies .btn{flex:1 1 auto;justify-content:center}
+.meet-replies .btn[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+.meet-x{justify-self:start;background:none;border:0;padding:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer}
+.meet-empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--muted);font-size:13px}
+.meet-form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.meet-form h3{margin:0;font:700 15px/1.2 var(--display)}
+.meet-form label{font-size:12px;font-weight:600;color:var(--muted)}.meet-form label small{font-weight:400}
+.meet-where{display:flex;gap:6px}.meet-where .chip[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+.meet-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}.meet-row>div{display:grid;gap:4px}
+.meet-err{margin:0;color:var(--r);font-size:12px;font-weight:600}.meet-err:empty{display:none}
+.meet-actions{display:flex;justify-content:flex-end;gap:8px}
+.meet-new{justify-content:center;padding:10px}
+.meet-share{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;font-size:13px}
+.meet-share h3{margin:0;font:700 14px/1.2 var(--display)}
+.meet-share .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meet-share p{margin:0;color:var(--muted);font-size:12px}
+.meet-share .live{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.meet-share .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 30%,transparent)}
+.meet-people{display:flex;flex-direction:column;gap:2px}
+.meet-person{display:flex;align-items:center;gap:8px;background:none;border:0;padding:5px 0;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.meet-person i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 11px/1 var(--display);font-style:normal;flex:none}
+.meet-person span{color:var(--muted);font-size:12px;margin-left:auto}
+.mp-pin{display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--accent);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.mp-pin b{transform:rotate(45deg);color:#fff;font:700 10px/1 var(--display)}
+.mp-pin.draft{background:var(--fg);opacity:.85}
+.mp-me{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 11px/1 var(--display);border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.mp-me.stale{opacity:.55}
 /* ---------- Countdown and app install ---------- */
 .hero-row{display:flex;gap:10px;margin-top:10px;align-items:stretch}
 .hero-row:not(:has(> :not([hidden]))){display:none}
@@ -987,7 +1044,10 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .al-status{font-size:12px;color:var(--muted);padding:2px 2px 0}
 .al-list details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:6px 2px}
 .al-list details[open] summary{margin-bottom:8px}.al-list details>.al-card+.al-card{margin-top:10px}
-@media (max-width:520px){.al-fab{width:40px;height:40px;border-radius:12px}.top-actions{gap:8px}}
+@media (max-width:520px){.al-fab{width:38px;height:38px;border-radius:12px}.al-fab svg{width:20px;height:20px}.top-actions{gap:6px}}
+@media (max-width:420px){.topline{gap:8px}.lg-row{gap:7px}.lg-row>svg{width:38px;height:38px}.al-fab{width:36px;height:36px}.top-actions{gap:5px}#aiFab{padding:9px 10px 9px 8px;gap:6px}}
+@media (max-width:400px){.brand h1{font-size:21px;font-stretch:64%}}
+@media (max-width:370px){.brand h1{font-size:19.5px}.lg-row>svg{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){.al-fab.ring svg,.ai-iconbtn.spin svg{animation:none}}
 .ai-foot{margin:0;padding:0 12px 10px;font-size:11px;color:var(--muted);background:var(--surface);text-align:center}
 @media (max-width:600px){.ai-panel{left:0;right:0;width:auto;height:100dvh;bottom:auto;border-left:0}}
@@ -1137,7 +1197,7 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
       <h1>Tignes <span>Table</span> Planner</h1>
       <div class="dates"><span class="nw">La Gazezet ski club</span><span class="sep"> · </span><span class="nw lg-d">2 – 9 Jan 2027</span><span class="wide"> · Tignes le Lac · Le Lavachet · Val Claret</span></div>
     </div></div>
-    <div class="top-actions"><button class="wx-chip" id="wxChip" type="button" aria-controls="wxPanel" aria-expanded="false" hidden><span class="wx-i">⛅</span><b class="wx-t">–</b><span class="wx-s"></span></button><button class="al-fab" id="alFab" type="button" aria-label="La Gazezet mountain desk" aria-expanded="false" aria-controls="alPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="al-dot" id="alDot" hidden></span></button><button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button></div>
+    <div class="top-actions"><button class="wx-chip" id="wxChip" type="button" aria-controls="wxPanel" aria-expanded="false" hidden><span class="wx-i">⛅</span><b class="wx-t">–</b><span class="wx-s"></span></button><button class="al-fab" id="meetFab" type="button" aria-label="Meet up" aria-expanded="false" aria-controls="meetPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg><span class="al-dot" id="meetDot" hidden></span></button><button class="al-fab" id="alFab" type="button" aria-label="La Gazezet mountain desk" aria-expanded="false" aria-controls="alPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="al-dot" id="alDot" hidden></span></button><button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button></div>
     </div>
     <div class="hero-row">
       <div class="cd" id="cd" role="timer" aria-label="Countdown to the trip" hidden><span class="cd-l" id="cdLabel">Until Tignes</span><span class="cd-n"><b id="cdD">–</b><small data-s="d">days</small></span><span class="cd-n"><b id="cdH">–</b><small data-s="h">hrs</small></span><span class="cd-n"><b id="cdM">–</b><small data-s="m">min</small></span><span class="cd-n"><b id="cdS">–</b><small data-s="s">sec</small></span></div>
@@ -1378,8 +1438,39 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     <button class="ai-iconbtn" id="alCheck" type="button" title="Check now" aria-label="Check now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="ai-iconbtn" id="alClose" type="button" aria-label="Close alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </header>
+  <div class="push-box" id="pushBox" hidden></div>
   <div class="al-list" id="alList" aria-live="polite"></div>
   <p class="ai-foot">Forecast from Open-Meteo, read by AI. For lifts and avalanche risk, check the official Tignes app and Météo-France.</p>
+</section>
+<section class="ai-panel meet-panel" id="meetPanel" role="dialog" aria-modal="false" aria-labelledby="meetTitle" hidden>
+  <header class="ai-head meet-head">
+    <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div>
+    <div class="ai-titles"><h2 id="meetTitle">Meet up</h2><p id="meetSub">Meeting points and who’s where</p></div>
+    <button class="ai-iconbtn" id="meetClose" type="button" aria-label="Close meet up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="meet-body">
+    <div class="meet-map" id="meetMap" role="region" aria-label="Map of meeting points and friends sharing their location"></div>
+    <p class="meet-hint" id="meetPickHint" hidden>Tap the map to place the meeting point</p>
+    <div class="meet-list" id="meetList" aria-live="polite"></div>
+    <form class="meet-form" id="meetForm" hidden novalidate>
+      <h3>New meeting point</h3>
+      <div class="meet-where" role="group" aria-label="Where to meet">
+        <button type="button" class="chip" data-where="map" aria-pressed="true">Tap the map</button>
+        <button type="button" class="chip" data-where="here" aria-pressed="false">Where I am</button>
+      </div>
+      <select class="field" id="meetPlace" aria-label="Or pick a restaurant"><option value="">Or pick a restaurant…</option></select>
+      <label for="meetName">Name</label>
+      <input class="field" id="meetName" maxlength="80" placeholder="Bottom of the Palafour lift" autocomplete="off">
+      <div class="meet-row">
+        <div><label for="meetTime">Time (resort time)</label><input class="field" id="meetTime" type="time" step="300"></div>
+        <div><label for="meetNote">Note <small>(optional)</small></label><input class="field" id="meetNote" maxlength="200" placeholder="By the ski racks" autocomplete="off"></div>
+      </div>
+      <p class="meet-err" id="meetErr" role="alert"></p>
+      <div class="meet-actions"><button type="button" class="btn" id="meetCancel">Cancel</button><button type="submit" class="btn primary" id="meetSave">Set and notify</button></div>
+    </form>
+    <button class="btn primary meet-new" id="meetNew" type="button">＋ Set a meeting point</button>
+    <section class="meet-share" id="meetShare" aria-labelledby="meetShareT"></section>
+  </div>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1933,7 +2024,7 @@ async function aiRenderHistory(){const box=$("#aiHist");aiShowHistory(true);box.
 function aiResize(){const t=$("#aiText");t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px"}
 async function aiOpen(open){$("#aiPanel").hidden=!open;$("#aiFab").setAttribute("aria-expanded",String(open));
   if(!open){$("#aiFab").focus();return}
-  if(!$("#alPanel").hidden)alOpen(false);if(!$("#wxPanel").hidden)wxOpen(false);
+  if(!$("#alPanel").hidden)alOpen(false);if(!$("#wxPanel").hidden)wxOpen(false);if(!$("#meetPanel").hidden)meetOpen(false);
   setTimeout(()=>$("#aiText").focus(),50);
   if(!aiLoaded){aiLoaded=true;aiHello();try{const list=await aiListSessions();if(list.length&&!aiHist.length)await aiOpenSession(list[0].id)}catch(e){}}}
 // Colour scheme: per-device preference, kept in this browser only.
@@ -2077,7 +2168,7 @@ function wxRender(){const box=$("#wxBody");
     el.insertAdjacentHTML("afterend",`<div class="wx-key">2–9 Jan in the last ${t.years} winters at ${esc(sp.label)} ${esc(sp.alt)} (Open-Meteo archive).</div>`)}).catch(()=>{const el=$("#wxTyp");if(el)el.innerHTML=""})}
 function wxOpen(open){$("#wxPanel").hidden=!open;document.querySelectorAll("#wxChip,#wxStrip").forEach(b=>b.setAttribute("aria-expanded",String(open)));
   if(!open){($("#wxChip").offsetParent?$("#wxChip"):$("#wxStrip")).focus();return}
-  if(!$("#aiPanel").hidden)aiOpen(false);if(!$("#alPanel").hidden)alOpen(false);
+  if(!$("#aiPanel").hidden)aiOpen(false);if(!$("#alPanel").hidden)alOpen(false);if(!$("#meetPanel").hidden)meetOpen(false);
   wxRender();wxLoad().then(wxRender).catch(()=>{if(!WX)$("#wxBody").innerHTML='<div class="wx-err">Couldn’t load the forecast. Check your connection and try again.</div>'});setTimeout(()=>$("#wxClose").focus(),50)}
 // Small forecast line and lunch hints for each day in My week.
 function wxWeekLine(iso,lunchId){if(!WX)return"";const v=wxDaily("village",iso),top=wxDaily("summit",iso);
@@ -2124,7 +2215,8 @@ async function alLoad(){if(!TRIP)return;
 function alMarkSeen(){const m=alRows.reduce((x,a)=>a.updated_at>x?a.updated_at:x,alSeen);alSeen=m;try{localStorage.setItem(alSeenKey,m)}catch(e){}}
 function alOpen(open){$("#alPanel").hidden=!open;$("#alFab").setAttribute("aria-expanded",String(open));
   if(!open){alMarkSeen();alRender();$("#alFab").focus();return}
-  if(!$("#aiPanel").hidden)aiOpen(false);if(!$("#wxPanel").hidden)wxOpen(false);
+  if(!$("#aiPanel").hidden)aiOpen(false);if(!$("#wxPanel").hidden)wxOpen(false);if(!$("#meetPanel").hidden)meetOpen(false);
+  pushRefresh();
   alRender();alLoad().then(()=>setTimeout(alMarkSeen,0));setTimeout(()=>$("#alClose").focus(),50)}
 async function alCheck(){if(alBusy)return;alBusy=true;const b=$("#alCheck");b.classList.add("spin");b.disabled=true;$("#alSub").textContent="Checking the mountain…";
   try{const{data}=await sb.auth.getSession();const tok=data.session&&data.session.access_token;
@@ -2138,6 +2230,193 @@ function wireAlerts(email){alSeenKey="tignes-alerts-seen-"+email;try{alSeen=loca
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)alLoad()});
   clearInterval(alTimer);alTimer=setInterval(()=>{if(!document.hidden)alLoad()},10*6e4);
   alLoad()}
+
+/* ---------- Push notifications (lock-screen alerts and meeting points) ---------- */
+let ME={id:"",email:""};
+const IOS_DEV=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1&&!/android/i.test(navigator.userAgent));
+const push={mode:"none",row:null,busy:false,msg:""};
+const PUSH_OPTS=[["warn","Warnings","Storms, strong wind, extreme cold"],["heads","Heads-ups","Powder days, poor visibility, plan clashes"],["meet","Meeting points","When someone sets one"],["quiet","Quiet 22:00–07:00","Warnings still come through"]];
+function u8b64(s){const p=s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4);return Uint8Array.from(atob(p),c=>c.charCodeAt(0))}
+async function fnCall(name,body){const{data}=await sb.auth.getSession();const tok=data.session&&data.session.access_token;
+  const r=await fetch(SB_URL+"/functions/v1/"+name,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Request failed");return j}
+async function pushRefresh(){
+  if(!TRIP)return;
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){push.mode=IOS_DEV&&!STANDALONE?"ios":"none";return pushRender()}
+  const reg=await navigator.serviceWorker.getRegistration().catch(()=>null);if(!reg){push.mode="none";return pushRender()}
+  if(Notification.permission==="denied"){push.mode="blocked";return pushRender()}
+  const sub=await reg.pushManager.getSubscription().catch(()=>null);push.row=null;
+  if(sub){const r=await sb.from("push_subscriptions").select("id,prefs").eq("endpoint",sub.endpoint).maybeSingle();push.row=r.data||null}
+  push.mode=sub&&push.row?"on":"off";pushRender()}
+function pushRender(){const box=$("#pushBox");if(!box)return;const m=push.mode;box.hidden=m==="none";if(m==="none")return;const msg=`<p class="push-msg" role="status">${esc(push.msg)}</p>`;
+  if(m==="ios"){box.innerHTML=`<div class="push-call"><p><b>Get these on your lock screen.</b> On iPhone, notifications work in the installed app: tap <b>Install app</b> next to Sign out, then turn them on here.</p></div>`;return}
+  if(m==="blocked"){box.innerHTML=`<div class="push-call"><p><b>Notifications are blocked</b> for this site. Allow them in your phone’s settings for ${STANDALONE?"the Gazezet app":"this browser"}, then come back here.</p></div>`;return}
+  if(m==="off"){box.innerHTML=`<div class="push-call"><p><b>Get alerts on your lock screen</b>, even when the app is closed: storm warnings and meeting points.</p><button class="btn primary small" id="pushOn" type="button"${push.busy?" disabled":""}>${push.busy?"Turning on…":"🔔 Notify me on this phone"}</button></div>${msg}`;
+    $("#pushOn").onclick=pushEnable;return}
+  const pr=Object.assign({warn:true,heads:true,meet:true,quiet:true},(push.row&&push.row.prefs)||{});
+  const wasOpen=box.querySelector("details")&&box.querySelector("details").open;
+  box.innerHTML=`<details${wasOpen?" open":""}><summary>🔔 Notifications are on for this phone</summary><div class="push-opts">${PUSH_OPTS.map(([k,t,d])=>`<label class="push-opt"><span>${t}<small>${d}</small></span><input class="sw" type="checkbox" data-pref="${k}"${pr[k]!==false?" checked":""}></label>`).join("")}</div>
+    <div class="push-btns"><button class="btn small" id="pushTest" type="button">Send a test</button><button class="btn small" id="pushOff" type="button">Turn off on this phone</button></div>${msg}</details>`;
+  box.querySelectorAll("[data-pref]").forEach(cb=>cb.onchange=()=>pushPref(cb.dataset.pref,cb.checked));
+  $("#pushTest").onclick=pushTest;$("#pushOff").onclick=pushDisable}
+async function pushEnable(){if(push.busy)return;push.busy=true;push.msg="";pushRender();
+  try{const perm=await Notification.requestPermission();
+    if(perm!=="granted"){push.mode=perm==="denied"?"blocked":"off";push.msg="Notifications weren’t allowed.";return}
+    const reg=await navigator.serviceWorker.ready;const{publicKey}=await fnCall("push",{action:"key"});
+    const subscribe=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8b64(publicKey)});
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await subscribe();
+    const save=async s=>{const j=s.toJSON();const ex=await sb.from("push_subscriptions").select("id,prefs").eq("endpoint",j.endpoint).maybeSingle();
+      if(ex.data){const u=await sb.from("push_subscriptions").update({p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:navigator.userAgent.slice(0,300),updated_at:new Date().toISOString()}).eq("id",ex.data.id);if(u.error)throw u.error;return ex.data}
+      const ins=await sb.from("push_subscriptions").insert({trip_id:TRIP.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:navigator.userAgent.slice(0,300)}).select("id,prefs").single();
+      if(ins.error)throw ins.error;return ins.data};
+    try{push.row=await save(sub)}catch(e){if(e&&e.code==="23505"){await sub.unsubscribe();sub=await subscribe();push.row=await save(sub)}else throw e}
+    push.mode="on";push.msg="Done. A welcome notification is on its way.";fnCall("push",{action:"test"}).catch(()=>{})}
+  catch(e){push.msg="Couldn’t turn on notifications: "+((e&&e.message)||"try again")}
+  finally{push.busy=false;pushRender()}}
+async function pushDisable(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();
+    if(push.row)await sb.from("push_subscriptions").delete().eq("id",push.row.id);if(sub)await sub.unsubscribe();push.row=null;push.mode="off";push.msg="Notifications are off for this phone."}
+  catch(e){push.msg="Couldn’t turn them off. Try again."}pushRender()}
+async function pushPref(k,v){if(!push.row)return;const prefs=Object.assign({warn:true,heads:true,meet:true,quiet:true},push.row.prefs||{},{[k]:v});
+  const r=await sb.from("push_subscriptions").update({prefs,updated_at:new Date().toISOString()}).eq("id",push.row.id);
+  if(r.error){push.msg="Couldn’t save that setting.";pushRender();return}push.row.prefs=prefs}
+async function pushTest(){push.msg="Sending…";pushRender();
+  try{const r=await fnCall("push",{action:"test"});push.msg=r.sent?"Test sent. It should arrive in a few seconds.":"The test didn’t go through. Turn notifications off and on again."}
+  catch(e){push.msg=(e&&e.message)||"The test didn’t go through."}pushRender()}
+
+/* ---------- Meet up: meeting points and opt-in live location ---------- */
+const MP_TZ="Europe/Paris",MP_COLORS=["#e4572e","#1f63d1","#1f9152","#8e44ad","#c98a00","#0e8f9a","#c2185b"];
+const MP_SHARE_KEY="gz-share-until";
+let mp={meets:[],replies:[],locs:[],map:null,layer:null,draft:null,draftLL:null,where:"map",fitted:false,timer:null,loadT:null,watch:null,lastSent:null,shareUntil:0,geoErr:""};
+const mpName=e=>{const w=((e||"").split("@")[0]||"").split(/[._\-+0-9]+/).filter(Boolean)[0]||"Someone";return w[0].toUpperCase()+w.slice(1)};
+const mpColor=e=>{let h=0;for(const c of e||"")h=(h*31+c.charCodeAt(0))>>>0;return MP_COLORS[h%MP_COLORS.length]};
+const mpTime=iso=>new Date(iso).toLocaleTimeString("en-GB",{timeZone:MP_TZ,hour:"2-digit",minute:"2-digit"});
+function mpRel(iso){const m=Math.round((Date.parse(iso)-Date.now())/6e4);if(Math.abs(m)<1)return"now";if(m>0)return m<60?`in ${m} min`:`in ${Math.floor(m/60)} h ${m%60?m%60+" min":""}`.trim();const a=-m;return a<60?`${a} min ago`:`${Math.floor(a/60)} h ago`}
+function mpAgo(iso){const s=Math.round((Date.now()-Date.parse(iso))/1000);return s<60?"just now":s<3600?`${Math.round(s/60)} min ago`:`${Math.round(s/3600)} h ago`}
+function parisOffsetMin(t){const d=new Date(t);return(Date.parse(d.toLocaleString("en-US",{timeZone:MP_TZ}))-Date.parse(d.toLocaleString("en-US",{timeZone:"UTC"})))/6e4}
+function parisToIso(hhmm){const[h,mi]=hhmm.split(":").map(Number);const today=new Date().toLocaleDateString("en-CA",{timeZone:MP_TZ});const[y,m,d]=today.split("-").map(Number);
+  let guess=Date.UTC(y,m-1,d,h,mi);let t=guess-parisOffsetMin(guess)*6e4;if(t<Date.now()-60*6e4)t+=864e5;return new Date(t).toISOString()}
+function parisDefaultTime(){const t=new Date(Math.ceil((Date.now()+30*6e4)/(5*6e4))*5*6e4);return t.toLocaleTimeString("en-GB",{timeZone:MP_TZ,hour:"2-digit",minute:"2-digit"})}
+const mpInArea=(la,lo)=>la>=45.2&&la<=45.7&&lo>=6.6&&lo<=7.3;
+const mpActiveLocs=()=>mp.locs.filter(l=>Date.parse(l.share_until)>Date.now());
+
+function meetInitMap(){if(mp.map||!window.L)return;
+  mp.map=L.map("meetMap",{preferCanvas:true,zoomSnap:.5,minZoom:11,maxZoom:18,attributionControl:true}).setView([45.455,6.935],12.5);
+  mp.map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
+  fetch("basemap_slopes.json").then(r=>r.json()).then(gj=>{const C={pg:"--g",pb:"--b",pr:"--r",pk:"--k"};
+    const st=f=>{const k=f.properties.k;if(k==="water")return{color:css("--map-water"),weight:1,fillColor:css("--map-water"),fillOpacity:1};
+      if(k==="lift")return{color:css("--map-lift"),weight:1.6,dashArray:"4 3",opacity:.9};if(k==="road")return{color:css("--map-road"),weight:2.5,opacity:1};
+      if(k==="pf")return{color:css("--muted"),weight:1.5,dashArray:"2 4",opacity:.6};return{color:css(C[k]||"--muted"),weight:2.5,opacity:.7}};
+    L.geoJSON(gj,{style:st,interactive:false,pointToLayer:(f,ll)=>L.marker(ll,{interactive:false,icon:L.divIcon({className:"",html:`<div class="lbl-peak">▲ ${esc(f.properties.name||"")}</div>`,iconSize:[0,0]})})}).addTo(mp.map).bringToBack()}).catch(()=>{});
+  mp.layer=L.layerGroup().addTo(mp.map);
+  mp.map.on("click",e=>{if($("#meetForm").hidden||mp.where!=="map")return;mpSetDraft(e.latlng.lat,e.latlng.lng)})}
+function mpSetDraft(la,lo){if(!mpInArea(la,lo)){$("#meetErr").textContent="Pick a spot in the Tignes / Val d’Isère area.";return}
+  $("#meetErr").textContent="";mp.draftLL=[la,lo];
+  const icon=L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,30],html:'<div class="mp-pin draft"><b>＋</b></div>'});
+  if(mp.draft)mp.draft.setLatLng(mp.draftLL);else mp.draft=L.marker(mp.draftLL,{icon,zIndexOffset:2000}).addTo(mp.map);
+  $("#meetPickHint").hidden=true;$("#meetMap").classList.remove("picking")}
+function mpDrawMap(){if(!mp.map)return;mp.layer.clearLayers();const pts=[];
+  mp.meets.forEach(m=>{const icon=L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,30],html:`<div class="mp-pin"><b>${esc(mpTime(m.meet_at))}</b></div>`});
+    L.marker([m.lat,m.lng],{icon,title:m.title}).bindPopup(`<b>${esc(m.title)}</b><br>${esc(mpTime(m.meet_at))} · ${esc(mpRel(m.meet_at))}`,{closeButton:false,offset:[0,-24]}).addTo(mp.layer);pts.push([m.lat,m.lng])});
+  mpActiveLocs().forEach(l=>{const stale=Date.now()-Date.parse(l.updated_at)>10*6e4,me=l.user_id===ME.id;
+    const icon=L.divIcon({className:"",iconSize:[26,26],iconAnchor:[13,13],html:`<div class="mp-me${stale?" stale":""}" style="background:${mpColor(l.email)}">${esc(me?"You":mpName(l.email)[0])}</div>`});
+    L.marker([l.lat,l.lng],{icon,title:me?"You":mpName(l.email),zIndexOffset:me?500:0}).bindPopup(`<b>${esc(me?"You":mpName(l.email))}</b><br>${esc(mpAgo(l.updated_at))}`,{closeButton:false}).addTo(mp.layer);
+    if(mpInArea(l.lat,l.lng))pts.push([l.lat,l.lng])});
+  if(!mp.fitted&&pts.length){mp.fitted=true;pts.length===1?mp.map.setView(pts[0],15):mp.map.fitBounds(pts,{padding:[30,30],maxZoom:15})}}
+function mpRenderList(){const el=$("#meetList");if(!el)return;
+  const mine=new Map(mp.replies.filter(r=>r.user_id===ME.id).map(r=>[r.meet_id,r.status]));
+  el.innerHTML=mp.meets.length?mp.meets.map(m=>{const rs=mp.replies.filter(r=>r.meet_id===m.id),my=mine.get(m.id),own=m.created_by===ME.id;
+    const pills=[`<span class="meet-pill coming">${esc(mpName(m.created_email))} · set it</span>`].concat(rs.filter(r=>r.user_id!==m.created_by).map(r=>`<span class="meet-pill ${r.status}">${esc(mpName(r.email))} · ${r.status==="coming"?"on the way":r.status==="late"?"late":"can’t make it"}</span>`)).join("");
+    return `<article class="meet-card" data-id="${esc(m.id)}"><h3><span class="when">${esc(mpTime(m.meet_at))}</span> · ${esc(m.title)}</h3>
+      <div class="meet-meta">${esc(mpRel(m.meet_at))}${m.note?" · "+esc(m.note):""} · <button class="meet-x" type="button" data-act="show">Show on map</button></div>
+      <div class="meet-who">${pills}</div>
+      ${own?`<button class="meet-x" type="button" data-act="cancel">Cancel this meeting point</button>`:`<div class="meet-replies" role="group" aria-label="Your answer">${[["coming","On my way"],["late","Running late"],["skip","Can’t make it"]].map(([v,l])=>`<button class="btn small" type="button" data-act="reply" data-v="${v}" aria-pressed="${my===v}">${l}</button>`).join("")}</div>`}</article>`}).join("")
+    :`<div class="meet-empty">No meeting points right now. Set one and everyone gets a notification.</div>`;
+  const todo=mp.meets.filter(m=>m.created_by!==ME.id&&!mine.has(m.id)&&Date.parse(m.meet_at)>Date.now()).length;
+  const dot=$("#meetDot");dot.hidden=!todo;dot.textContent=todo;$("#meetFab").setAttribute("aria-label","Meet up"+(todo?` (${todo} new)`:""))}
+function mpRenderShare(){const el=$("#meetShare");if(!el)return;const on=mp.shareUntil>Date.now();
+  const others=mpActiveLocs().filter(l=>l.user_id!==ME.id);
+  const parisNow=+new Date().toLocaleString("en-GB",{timeZone:MP_TZ,hour:"2-digit",hour12:false});
+  const left=on?Math.round((mp.shareUntil-Date.now())/6e4):0;
+  el.innerHTML=`<h3 id="meetShareT">Where’s everyone</h3>`+(on
+    ?`<div class="row"><span class="live">Sharing your location · ${left>=60?Math.floor(left/60)+" h "+(left%60)+" min":left+" min"} left</span><button class="btn small" type="button" id="shareStop">Stop</button></div>
+      <p>${mp.geoErr?esc(mp.geoErr):mp.lastSent?`Last sent ${esc(mpAgo(mp.lastSent))}. It updates while the app is open.`:"Finding you…"}</p>`
+    :`<div class="row"><span>Share my location for</span>${[[30,"30 min"],[120,"2 h"]].map(([v,l])=>`<button class="chip" type="button" data-share="${v}">${l}</button>`).join("")}${parisNow<17?`<button class="chip" type="button" data-share="1700">Until 17:00</button>`:""}</div>
+      <p>Only the trip group sees it. Just your latest spot is kept, never a trail, and it switches off by itself.</p>`)
+    +(others.length?`<div class="meet-people">${others.map(l=>`<button class="meet-person" type="button" data-user="${esc(l.user_id)}"><i style="background:${mpColor(l.email)}">${esc(mpName(l.email)[0])}</i>${esc(mpName(l.email))}<span>${esc(mpAgo(l.updated_at))}</span></button>`).join("")}</div>`:`<p>Nobody else is sharing right now.</p>`);
+  el.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>{const v=+b.dataset.share;let until;
+    if(v===1700){const iso=parisToIso("17:00");until=Date.parse(iso)}else until=Date.now()+v*6e4;shareStart(until)});
+  const stop=$("#shareStop");if(stop)stop.onclick=shareStop;
+  el.querySelectorAll("[data-user]").forEach(b=>b.onclick=()=>{const l=mp.locs.find(x=>x.user_id===b.dataset.user);if(l&&mp.map){mp.map.setView([l.lat,l.lng],15);$("#meetMap").scrollIntoView({behavior:"smooth",block:"nearest"})}})}
+function meetRender(){mpRenderList();mpRenderShare();mpDrawMap()}
+async function meetLoad(){if(!TRIP)return;
+  const since=new Date(Date.now()-90*6e4).toISOString();
+  const[m,l]=await Promise.all([sb.from("meet_points").select("id,created_by,created_email,title,note,lat,lng,meet_at,cancelled,created_at").eq("trip_id",TRIP.id).eq("cancelled",false).gte("meet_at",since).order("meet_at"),
+    sb.from("member_locations").select("user_id,email,lat,lng,accuracy_m,updated_at,share_until").eq("trip_id",TRIP.id)]);
+  if(!m.error)mp.meets=m.data||[];if(!l.error)mp.locs=l.data||[];
+  const ids=mp.meets.map(x=>x.id);mp.replies=ids.length?((await sb.from("meet_replies").select("meet_id,user_id,email,status").in("meet_id",ids)).data||[]):[];
+  meetRender()}
+function meetLoadSoon(){clearTimeout(mp.loadT);mp.loadT=setTimeout(meetLoad,300)}
+function meetOpen(open){$("#meetPanel").hidden=!open;$("#meetFab").setAttribute("aria-expanded",String(open));
+  if(!open){meetFormShow(false);$("#meetFab").focus();return}
+  if(!$("#aiPanel").hidden)aiOpen(false);if(!$("#wxPanel").hidden)wxOpen(false);if(!$("#alPanel").hidden)alOpen(false);
+  meetInitMap();setTimeout(()=>{mp.map&&mp.map.invalidateSize();mpDrawMap()},60);meetLoad();setTimeout(()=>$("#meetClose").focus(),50)}
+function meetFormShow(on){$("#meetForm").hidden=!on;$("#meetNew").hidden=on;$("#meetErr").textContent="";
+  if(!on){if(mp.draft){mp.draft.remove();mp.draft=null}mp.draftLL=null;$("#meetPickHint").hidden=true;$("#meetMap").classList.remove("picking");return}
+  $("#meetName").value="";$("#meetNote").value="";$("#meetPlace").value="";$("#meetTime").value=parisDefaultTime();mpWhere("map");
+  $("#meetMap").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function mpWhere(w){mp.where=w;$("#meetForm").querySelectorAll("[data-where]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.where===w)));
+  const pick=w==="map"&&!mp.draftLL;$("#meetPickHint").hidden=!pick;$("#meetMap").classList.toggle("picking",pick);
+  if(w==="here"){$("#meetErr").textContent="Finding you…";navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{mpSetDraft(p.coords.latitude,p.coords.longitude);if(mp.draftLL)mp.map.setView(mp.draftLL,15)},
+    e=>{$("#meetErr").textContent=e.code===1?"Location is blocked. Allow it for this site, or tap the map instead.":"Couldn’t find you. Tap the map instead."},{enableHighAccuracy:true,timeout:15000,maximumAge:60000}):($("#meetErr").textContent="This browser can’t share location.")}}
+async function meetSave(e){e.preventDefault();const err=$("#meetErr");
+  const name=$("#meetName").value.trim().replace(/\s+/g," "),time=$("#meetTime").value,note=$("#meetNote").value.trim();
+  if(!mp.draftLL){err.textContent="Choose where to meet: tap the map, use where you are, or pick a restaurant.";return}
+  if(!name){err.textContent="Give the meeting point a name, like the lift or restaurant.";$("#meetName").focus();return}
+  if(!/^\d{2}:\d{2}$/.test(time)){err.textContent="Choose a time.";$("#meetTime").focus();return}
+  const b=$("#meetSave");b.disabled=true;err.textContent="";
+  const r=await sb.from("meet_points").insert({trip_id:TRIP.id,title:name,note:note||null,lat:mp.draftLL[0],lng:mp.draftLL[1],meet_at:parisToIso(time)}).select("id").single();
+  b.disabled=false;if(r.error){err.textContent="Couldn’t save: "+r.error.message;return}
+  fnCall("push",{action:"meet",meet_id:r.data.id}).catch(()=>{});
+  meetFormShow(false);mp.fitted=false;await meetLoad()}
+async function meetAct(e){const a=e.target.closest("[data-act]");if(!a)return;const card=a.closest(".meet-card"),id=card&&card.dataset.id,m=mp.meets.find(x=>x.id===id);if(!m)return;
+  if(a.dataset.act==="show"){mp.map&&mp.map.setView([m.lat,m.lng],15);$("#meetMap").scrollIntoView({behavior:"smooth",block:"nearest"})}
+  else if(a.dataset.act==="cancel"){if(a.dataset.armed!=="1"){a.dataset.armed="1";a.textContent="Tap again to cancel it for everyone";setTimeout(()=>{a.dataset.armed="";a.textContent="Cancel this meeting point"},4000);return}
+    const r=await sb.from("meet_points").update({cancelled:true}).eq("id",m.id);if(!r.error){mp.meets=mp.meets.filter(x=>x.id!==m.id);meetRender()}}
+  else if(a.dataset.act==="reply"){const v=a.dataset.v;const ex=mp.replies.find(r=>r.meet_id===m.id&&r.user_id===ME.id);
+    if(ex&&ex.status===v){await sb.from("meet_replies").delete().eq("meet_id",m.id).eq("user_id",ME.id);mp.replies=mp.replies.filter(r=>r!==ex)}
+    else if(ex){const r=await sb.from("meet_replies").update({status:v,updated_at:new Date().toISOString()}).eq("meet_id",m.id).eq("user_id",ME.id);if(!r.error)ex.status=v}
+    else{const r=await sb.from("meet_replies").insert({meet_id:m.id,status:v});if(!r.error)mp.replies.push({meet_id:m.id,user_id:ME.id,email:ME.email,status:v})}
+    mpRenderList()}}
+// Location sharing: only while the app is open (browsers don't allow background location for web apps).
+async function shareSend(pos){const c=pos.coords;mp.geoErr="";
+  if(mp.lastSent&&Date.now()-Date.parse(mp.lastSent)<30e3&&mp.lastLL&&Math.hypot((c.latitude-mp.lastLL[0])*111e3,(c.longitude-mp.lastLL[1])*78e3)<30)return;
+  const row={lat:c.latitude,lng:c.longitude,accuracy_m:Math.round(c.accuracy||0),updated_at:new Date().toISOString(),share_until:new Date(mp.shareUntil).toISOString()};
+  const u=await sb.from("member_locations").update(row).eq("trip_id",TRIP.id).eq("user_id",ME.id).select("user_id");
+  if(!u.error&&!(u.data&&u.data.length)){const i=await sb.from("member_locations").insert({trip_id:TRIP.id,...row});if(i.error){mp.geoErr="Couldn’t send your location: "+i.error.message;mpRenderShare();return}}
+  mp.lastSent=row.updated_at;mp.lastLL=[c.latitude,c.longitude];meetLoadSoon()}
+function shareWatch(){if(mp.watch!=null||mp.shareUntil<=Date.now()||document.hidden||!navigator.geolocation)return;
+  mp.watch=navigator.geolocation.watchPosition(shareSend,e=>{mp.geoErr=e.code===1?"Location is blocked. Allow it for this site in your phone’s settings.":"Can’t get a location fix right now.";mpRenderShare()},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}
+function shareUnwatch(){if(mp.watch!=null){navigator.geolocation.clearWatch(mp.watch);mp.watch=null}}
+function shareStart(until){mp.shareUntil=until;mp.lastSent=null;mp.geoErr="";try{localStorage.setItem(MP_SHARE_KEY,String(until))}catch(e){}shareWatch();mpRenderShare()}
+async function shareStop(){mp.shareUntil=0;shareUnwatch();try{localStorage.removeItem(MP_SHARE_KEY)}catch(e){}
+  await sb.from("member_locations").delete().eq("trip_id",TRIP.id).eq("user_id",ME.id);mp.locs=mp.locs.filter(l=>l.user_id!==ME.id);meetRender()}
+function wireMeet(session){ME={id:session.user.id,email:(session.user.email||"").toLowerCase()};
+  $("#meetFab").hidden=false;$("#meetFab").onclick=()=>meetOpen($("#meetPanel").hidden);$("#meetClose").onclick=()=>meetOpen(false);
+  $("#meetNew").onclick=()=>meetFormShow(true);$("#meetCancel").onclick=()=>meetFormShow(false);$("#meetForm").onsubmit=meetSave;
+  $("#meetForm").querySelectorAll("[data-where]").forEach(b=>b.onclick=()=>mpWhere(b.dataset.where));
+  const places=[...S.map(r=>({...r,grp:"On the slopes"})),...R.map(r=>({...r,grp:"In the villages"}))].filter(r=>isFinite(r.lat)&&isFinite(r.lng)&&r.lat!=null&&mpInArea(r.lat,r.lng));
+  $("#meetPlace").innerHTML='<option value="">Or pick a restaurant…</option>'+["On the slopes","In the villages"].map(g=>`<optgroup label="${g}">${places.filter(r=>r.grp===g).sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("")}</optgroup>`).join("");
+  $("#meetPlace").onchange=e=>{const r=places.find(x=>x.id===e.target.value);if(!r)return;mpWhere("map");mpSetDraft(r.lat,r.lng);mp.map&&mp.map.setView([r.lat,r.lng],15);if(!$("#meetName").value.trim())$("#meetName").value=r.name};
+  $("#meetList").onclick=meetAct;
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#meetPanel").hidden)meetOpen(false)});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)shareUnwatch();else{shareWatch();meetLoad()}});
+  try{const u=+localStorage.getItem(MP_SHARE_KEY)||0;if(u>Date.now())mp.shareUntil=u;else localStorage.removeItem(MP_SHARE_KEY)}catch(e){}
+  shareWatch();
+  clearInterval(mp.timer);mp.timer=setInterval(()=>{if(mp.shareUntil&&mp.shareUntil<=Date.now()){shareStop();return}if(!$("#meetPanel").hidden){mpRenderList();mpRenderShare()}},30e3);
+  meetLoad()}
+// Opening the app from a notification lands on the right panel.
+function openFromLink(what){if(what==="meet")meetOpen(true);else if(what==="alerts")alOpen(true)}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.open&&booted)openFromLink(e.data.open)});
 
 /* ---------- Sign-in and start-up ---------- */
 const GATE_FUN=["Waxing the skis…","Checking the snow report…","Warming up the fondue…","Riding the chairlift up…","Booking a table with a view…","Tightening the boots…"];
@@ -2225,10 +2504,15 @@ async function start(session){
     const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
     booted=true;wireAssistant();wireAlerts(email);wireWeather();wirePacking(email);wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
+    wireMeet(session);pushRefresh();
+    {const q=new URLSearchParams(location.search),o=q.get("open");if(o){q.delete("open");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);setTimeout(()=>openFromLink(o),300)}}
     sb.channel("trip-"+TRIP.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"plan_nights"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"trip_alerts"},()=>alLoad())
+      .on("postgres_changes",{event:"*",schema:"public",table:"meet_points",filter:"trip_id=eq."+TRIP.id},meetLoadSoon)
+      .on("postgres_changes",{event:"*",schema:"public",table:"meet_replies"},meetLoadSoon)
+      .on("postgres_changes",{event:"*",schema:"public",table:"member_locations",filter:"trip_id=eq."+TRIP.id},meetLoadSoon)
       .on("postgres_changes",{event:"*",schema:"public",table:"trips",filter:"id=eq."+TRIP.id},refresh)
       .subscribe();
   }catch(e){gate("denied","Couldn’t load the trip: "+((e&&e.message)||"connection problem")+". Reload to try again.")}}

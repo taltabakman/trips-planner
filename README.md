@@ -100,3 +100,27 @@ A weather chip in the header (a full-width strip on phones) shows the village's 
   - a 16-day list with the trip days tagged
 - **Before the trip:** trip days beyond the 16-day range show the typical weather for 2–9 Jan. It is averaged over recent winters from the Open-Meteo archive and cached for a week.
 - **My week:** each day shows its forecast. A slope lunch on a windy or very snowy day gets a fallback hint, and a sunny, calm day with no lunch planned gets a "good day for a slope lunch" hint.
+
+## Push notifications
+
+Each phone opts in from the 🔔 panel ("Notify me on this phone"), with its own switches for warnings,
+heads-ups, meeting points and quiet hours (22:00–07:00 Paris; warnings still come through).
+On iPhone this works only in the installed app (iOS 16.4+).
+
+- `push_subscriptions` holds one row per phone; RLS and column grants let people manage only their own rows.
+- The `push` Edge Function sends standard Web Push (VAPID + aes128gcm, WebCrypto only, no libraries).
+  Its signing key pair is generated on first use and stored in the database vault
+  (`push_vapid_get` / `push_vapid_init`, service role only), so nobody has to create or paste a key.
+- `site-alerts` forwards an alert to `push` only when it is a new heads-up/warning or its severity went up.
+- `site/sw.js` shows the notification and, when tapped, opens the app on the alerts or Meet panel.
+
+## Meet up
+
+The 📍 button opens a panel with a map of meeting points and of friends who are sharing their location.
+
+- `meet_points` (+ `meet_replies` for "On my way / Running late / Can't make it"). Setting a point
+  notifies everyone else through the `push` function (once per point, within 15 minutes of creating it).
+- `member_locations` keeps only each person's latest position, readable by the group only while
+  `share_until` is in the future. Sharing is opt-in for 30 min, 2 h or until 17:00 and updates only while
+  the app is open (browsers don't allow background location for web apps). A pg_cron job
+  (`member-locations-cleanup`, every 10 min) deletes expired rows.

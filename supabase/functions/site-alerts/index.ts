@@ -41,6 +41,18 @@ const WMO: Record<number, string> = {
   80: "rain showers", 81: "rain showers", 82: "violent rain showers", 85: "snow showers", 86: "heavy snow showers", 95: "thunderstorm", 96: "thunderstorm with hail", 99: "thunderstorm with hail",
 };
 
+// Lock-screen notifications go out through the push function; a failure there never fails the run.
+async function notifyPhones(url: string, tripId: string, alerts: Row[]) {
+  try {
+    const res = await fetch(`${url}/functions/v1/push`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
+      body: JSON.stringify({ action: "alert", trip_id: tripId, alerts }),
+    });
+    if (!res.ok) console.error("push", res.status, (await res.text()).slice(0, 200));
+  } catch (e) { console.error("push", e); }
+}
+
 // ---------- data ----------
 async function fetchForecast() {
   const p = new URLSearchParams({
@@ -109,7 +121,8 @@ async function fingerprint(fc: Record<string, Row>, plan: Row[], alerts: Row[]) 
 }
 
 // ---------- agent ----------
-interface Ctx { db: SupabaseClient; trip: Row; fc: Record<string, Row>; plan: Row[]; rest: Map<string, Row>; active: Row[]; posted: number; cleared: number; notes: string[] }
+interface Ctx { db: SupabaseClient; trip: Row; fc: Record<string, Row>; plan: Row[]; rest: Map<string, Row>; active: Row[]; posted: number; cleared: number; notes: string[]; push: Row[] }
+const SEV_RANK: Record<string, number> = { info: 0, heads_up: 1, warning: 2 };
 
 const TOOLS = [
   { name: "get_snow_summary", description: "Fresh snow over the last 7 days, forecast snow for the next 3 days, and modelled snow depth at each spot.", parameters: { type: "object", properties: {} } },
@@ -160,6 +173,11 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
     const { error } = await ctx.db.from("trip_alerts").upsert(row, { onConflict: "trip_id,key" });
     if (error) throw new Error(error.message);
     ctx.posted++; ctx.notes.push(`posted ${key}`);
+    // Notify phones only for a new heads-up/warning or a raised severity, never for a re-post of the same alert.
+    const prev = ctx.active.find((x) => x.key === key);
+    if ((SEV_RANK[row.severity] ?? 0) >= 1 && (!prev || (SEV_RANK[row.severity] ?? 0) > (SEV_RANK[prev.severity] ?? 0))) {
+      ctx.push = ctx.push.filter((x) => x.key !== key).concat({ key, severity: row.severity, title: row.title, body: row.body });
+    }
     return { ok: true, key };
   }
   if (name === "clear_alert") {
@@ -280,10 +298,11 @@ Deno.serve(async (req) => {
       } else {
         const key = Deno.env.get("OPENROUTER_API_KEY");
         if (!key) throw new Error("OPENROUTER_API_KEY secret is missing");
-        const ctx: Ctx = { db, trip, fc, plan, rest, active, posted: 0, cleared: 0, notes: [] };
+        const ctx: Ctx = { db, trip, fc, plan, rest, active, posted: 0, cleared: 0, notes: [], push: [] };
         log.used_model = true;
         log.summary = (await runAgent(ctx, key)) || ctx.notes.join(", ") || "No changes.";
         log.posted = ctx.posted; log.cleared += ctx.cleared;
+        if (ctx.push.length) await notifyPhones(url, trip.id, ctx.push);
       }
     } catch (e) {
       console.error("site-alerts", trip.id, e);
