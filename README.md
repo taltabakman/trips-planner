@@ -75,3 +75,13 @@ How it works:
 - **Edit list** lets you add items or a new category, remove items, and reset your list to the group list.
 - The trip assistant can read and edit the packing list of the person it is talking to (`get_packing_list`, `set_packed`, `add_packing_item`, `remove_packing_item`). It runs with that person's token, so it cannot see anyone else's list.
 - `packing_checks` is the earlier ticks-only table. It is unused and empty, and can be dropped.
+
+## Mountain alerts
+
+The bell next to **Ask AI** opens a board of mountain alerts (snow storms, wind, cold, whiteout, travel days, slope lunches at risk).
+
+- An Edge Function, `site-alerts`, is an agent. It reads the Open-Meteo forecast for the village (2,100 m), the Grande Motte glacier (3,000 m) and Val d'Isère, plus the trip plan. Then the model posts, updates or clears alerts in `trip_alerts` through tools.
+- `pg_cron` runs it every hour at :05 (job `site-alerts-hourly`). The job signs its call with a random secret kept in the database vault. The function checks that secret through `check_alerts_cron_secret`, which only the service role can call.
+- When the rounded forecast, the plan and the active alerts haven't changed since the last model run, the hour is logged without calling the model. Even with no change, the model is asked again at least every 6 hours. Every run is logged in `alert_runs`.
+- Members can read alerts but not write them. **Check now** on the board runs the agent for the signed-in member, at most once every 10 minutes.
+- Optional secret `ALERTS_MODEL` overrides the model (default `anthropic/claude-sonnet-5.5`). It uses the same `OPENROUTER_API_KEY` as the assistant.

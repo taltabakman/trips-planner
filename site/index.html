@@ -868,6 +868,37 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .ai-sess button.del:hover,.ai-sess button.del.armed{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}
 .ai-hist .empty{color:var(--muted);font-size:13px;padding:8px 4px}
 .ai-newbtn{flex-shrink:0;align-self:flex-start;margin:0 0 6px;padding:8px 12px;border:0;border-radius:10px;background:var(--ai-grad);color:#fff;font:600 13px/1 var(--body);cursor:pointer}
+/* ---------- Mountain alerts ---------- */
+.top-actions{display:flex;align-items:center;gap:10px;flex:none}
+.al-fab{position:relative;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.al-fab:hover{transform:translateY(-1px)}.al-fab svg{width:22px;height:22px}
+.al-fab[aria-expanded="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.al-fab.ring svg{animation:alRing 1.2s ease-in-out 2;transform-origin:50% 10%}
+@keyframes alRing{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+.al-dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:var(--accent-fg);font:700 11px/20px var(--body);text-align:center;border:2px solid var(--surface)}
+.al-dot.warn{background:var(--r);color:#fff}
+.al-head{background:linear-gradient(135deg,#2b5f9e,#5d8fc9)}
+:root[data-theme="dark"] .al-head{background:linear-gradient(135deg,#1d3a63,#30598c)}
+:root[data-scheme="alpenglow"] .al-head{background:linear-gradient(135deg,#8a3b5c,#d9734b)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .al-head{background:linear-gradient(135deg,#1d3a63,#30598c)}}
+.ai-iconbtn.spin svg{animation:alSpin .9s linear infinite}@keyframes alSpin{to{transform:rotate(360deg)}}
+.al-list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.al-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 14px 12px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--sev);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.al-card[data-sev="warning"]{--sev:var(--r)}.al-card[data-sev="heads_up"]{--sev:#e39a12}.al-card[data-sev="info"]{--sev:var(--b)}
+.al-ico{grid-row:span 3;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--sev) 14%,transparent)}
+.al-card h3{margin:0;font:700 15px/1.3 var(--body);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.al-card p{margin:0;font-size:14px;line-height:1.45;color:var(--fg)}
+.al-meta{font-size:12px;color:var(--muted)}
+.al-sev{font:700 10px/1 var(--body);text-transform:uppercase;letter-spacing:.06em;padding:3px 6px;border-radius:6px;color:#fff;background:var(--sev);flex:none;position:relative;top:-1px}
+.al-new{font:700 10px/1 var(--body);text-transform:uppercase;letter-spacing:.06em;padding:3px 6px;border-radius:6px;background:var(--accent);color:var(--accent-fg)}
+.al-card.old{opacity:.7;border-left-color:var(--line)}.al-card.old .al-ico{filter:grayscale(1)}
+.al-empty{padding:28px 16px;text-align:center;color:var(--muted);display:grid;gap:6px;justify-items:center}
+.al-empty b{font-size:16px;color:var(--fg)}.al-empty .big{font-size:40px}
+.al-status{font-size:12px;color:var(--muted);padding:2px 2px 0}
+.al-list details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:6px 2px}
+.al-list details[open] summary{margin-bottom:8px}.al-list details>.al-card+.al-card{margin-top:10px}
+@media (max-width:520px){.al-fab{width:40px;height:40px;border-radius:12px}.top-actions{gap:8px}}
+@media (prefers-reduced-motion:reduce){.al-fab.ring svg,.ai-iconbtn.spin svg{animation:none}}
 .ai-foot{margin:0;padding:0 12px 10px;font-size:11px;color:var(--muted);background:var(--surface);text-align:center}
 @media (max-width:600px){.ai-panel{left:0;right:0;width:auto;height:100dvh;bottom:auto;border-left:0}}
 
@@ -1011,7 +1042,7 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
       <h1>Tignes <span>Table</span> Planner</h1>
       <div class="dates">Sat 2 Jan – Sat 9 Jan 2027<span class="wide"> · Tignes le Lac · Le Lavachet · Val Claret</span></div>
     </div>
-    <button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button>
+    <div class="top-actions"><button class="al-fab" id="alFab" type="button" aria-label="Mountain alerts" aria-expanded="false" aria-controls="alPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="al-dot" id="alDot" hidden></span></button><button class="ai-cta" id="aiFab" type="button" aria-label="Open the trip assistant" aria-expanded="false" aria-controls="aiPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.4 7.2 10.6 11.6l3.2 2.1-1.9 3.9M10.6 11.6l1 3.1-2.6 2.2M13.4 7.2l2.6 2.4 2-.4M13.4 7.2 9.8 9" stroke-width="2.1"/><path d="M18 9.2 20.2 15M9.8 9 5.6 13.6" stroke-width="1.3"/><path d="M2.6 15.6 20 21.2c1.3.4 2-.2 2-1.1" stroke-width="1.8"/></svg><span>Ask AI<small>trip assistant</small></span></button></div>
     </div>
     <div class="resortbar">
       <div class="resort-now">
@@ -1223,6 +1254,16 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     <button class="ai-send" id="aiSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button>
   </form>
   <p class="ai-foot">AI can make mistakes. Check bookings with the restaurant.</p>
+</section>
+<section class="ai-panel al-panel" id="alPanel" role="dialog" aria-modal="false" aria-labelledby="alTitle" hidden>
+  <header class="ai-head al-head">
+    <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+    <div class="ai-titles"><h2 id="alTitle">Mountain alerts</h2><p id="alSub">An agent checks the forecast every hour</p></div>
+    <button class="ai-iconbtn" id="alCheck" type="button" title="Check now" aria-label="Check now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="ai-iconbtn" id="alClose" type="button" aria-label="Close alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="al-list" id="alList" aria-live="polite"></div>
+  <p class="ai-foot">Forecast from Open-Meteo, read by AI. For lifts and avalanche risk, check the official Tignes app and Météo-France.</p>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1776,6 +1817,7 @@ async function aiRenderHistory(){const box=$("#aiHist");aiShowHistory(true);box.
 function aiResize(){const t=$("#aiText");t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px"}
 async function aiOpen(open){$("#aiPanel").hidden=!open;$("#aiFab").setAttribute("aria-expanded",String(open));
   if(!open){$("#aiFab").focus();return}
+  if(!$("#alPanel").hidden)alOpen(false);
   setTimeout(()=>$("#aiText").focus(),50);
   if(!aiLoaded){aiLoaded=true;aiHello();try{const list=await aiListSessions();if(list.length&&!aiHist.length)await aiOpenSession(list[0].id)}catch(e){}}}
 // Colour scheme: per-device preference, kept in this browser only.
@@ -1794,6 +1836,51 @@ function wireAssistant(){$("#aiFab").hidden=false;
   $("#aiText").oninput=aiResize;
   $("#aiText").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend($("#aiText").value)}};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#aiPanel").hidden)aiOpen(false)})}
+
+/* ---------- Mountain alerts (written hourly by the site-alerts agent) ---------- */
+const AL_ICON={snow:"❄️",wind:"💨",cold:"🥶",sun:"☀️",visibility:"🌫️",avalanche:"⚠️",travel:"🚗",plan:"🍽️",other:"🏔️"};
+const AL_SEV={warning:["Warning",0],heads_up:["Heads-up",1],info:["Info",2]};
+let alRows=[],alRun=null,alSeenKey="",alSeen="",alBusy=false,alTimer=null;
+function alUntil(iso){if(!iso)return"";const d=new Date(iso);const z={timeZone:"Europe/Paris"};return" · until "+d.toLocaleDateString("en-GB",{...z,weekday:"short",day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-GB",{...z,hour:"2-digit",minute:"2-digit"})+" resort time"}
+function alCard(a,isNew){const[sl]=AL_SEV[a.severity]||["Info"];
+  return `<article class="al-card${a.active?"":" old"}" data-sev="${esc(a.severity)}"><div class="al-ico" aria-hidden="true">${AL_ICON[a.category]||"🏔️"}</div>
+    <h3>${a.active?`<span class="al-sev">${sl}</span>`:""}${esc(a.title)}${isNew?'<span class="al-new">New</span>':""}</h3>
+    <p>${esc(a.body)}</p><div class="al-meta">${a.active?"Updated ":"Ended · posted "}${esc(aiWhen(a.updated_at))}${a.active?esc(alUntil(a.valid_until)):""}</div></article>`}
+function alRender(){const act=alRows.filter(a=>a.active).sort((x,y)=>(AL_SEV[x.severity]||[0,3])[1]-(AL_SEV[y.severity]||[0,3])[1]||y.updated_at.localeCompare(x.updated_at));
+  const old=alRows.filter(a=>!a.active).slice(0,10);
+  const unseen=act.filter(a=>a.updated_at>alSeen);
+  const dot=$("#alDot");dot.hidden=!unseen.length;dot.textContent=unseen.length;dot.classList.toggle("warn",unseen.some(a=>a.severity==="warning"));
+  $("#alFab").setAttribute("aria-label","Mountain alerts"+(unseen.length?` (${unseen.length} new)`:""));
+  const runTxt=alRun?`Last checked ${aiWhen(alRun.ran_at)}${alRun.error?" (the check failed, will retry next hour)":""}`:"Not checked yet";
+  $("#alSub").textContent=runTxt+" · every hour";
+  if($("#alPanel").hidden)return;
+  $("#alList").innerHTML=(act.length?act.map(a=>alCard(a,a.updated_at>alSeen)).join(""):`<div class="al-empty"><div class="big" aria-hidden="true">🏔️</div><b>All clear</b><span>Nothing to flag on the mountain right now.</span></div>`)
+    +(alRun&&alRun.summary?`<div class="al-status">Agent’s last note: ${esc(alRun.summary)}</div>`:"")
+    +(old.length?`<details><summary>Earlier alerts (${old.length})</summary>${old.map(a=>alCard(a,false)).join("")}</details>`:"")}
+async function alLoad(){if(!TRIP)return;
+  const[a,r]=await Promise.all([sb.from("trip_alerts").select("id,key,severity,category,title,body,valid_until,active,created_at,updated_at").eq("trip_id",TRIP.id).order("updated_at",{ascending:false}).limit(40),
+    sb.from("alert_runs").select("ran_at,used_model,summary,error").eq("trip_id",TRIP.id).order("ran_at",{ascending:false}).limit(1)]);
+  if(a.error)return;const before=alRows.filter(x=>x.active&&x.updated_at>alSeen).length;
+  alRows=a.data||[];alRun=(r.data&&r.data[0])||alRun;alRender();
+  const after=alRows.filter(x=>x.active&&x.updated_at>alSeen).length;
+  if(after>before&&$("#alPanel").hidden){const f=$("#alFab");f.classList.remove("ring");void f.offsetWidth;f.classList.add("ring")}}
+function alMarkSeen(){const m=alRows.reduce((x,a)=>a.updated_at>x?a.updated_at:x,alSeen);alSeen=m;try{localStorage.setItem(alSeenKey,m)}catch(e){}}
+function alOpen(open){$("#alPanel").hidden=!open;$("#alFab").setAttribute("aria-expanded",String(open));
+  if(!open){alMarkSeen();alRender();$("#alFab").focus();return}
+  if(!$("#aiPanel").hidden)aiOpen(false);
+  alRender();alLoad().then(()=>setTimeout(alMarkSeen,0));setTimeout(()=>$("#alClose").focus(),50)}
+async function alCheck(){if(alBusy)return;alBusy=true;const b=$("#alCheck");b.classList.add("spin");b.disabled=true;$("#alSub").textContent="Checking the mountain…";
+  try{const{data}=await sb.auth.getSession();const tok=data.session&&data.session.access_token;
+    const res=await fetch(SB_URL+"/functions/v1/site-alerts",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:"{}"});
+    if(!res.ok)throw new Error();await alLoad()}
+  catch(e){$("#alSub").textContent="Couldn’t check right now. Try again in a minute."}
+  finally{alBusy=false;b.classList.remove("spin");b.disabled=false}}
+function wireAlerts(email){alSeenKey="tignes-alerts-seen-"+email;try{alSeen=localStorage.getItem(alSeenKey)||""}catch(e){}
+  $("#alFab").hidden=false;$("#alFab").onclick=()=>alOpen($("#alPanel").hidden);$("#alClose").onclick=()=>alOpen(false);$("#alCheck").onclick=alCheck;
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#alPanel").hidden)alOpen(false)});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)alLoad()});
+  clearInterval(alTimer);alTimer=setInterval(()=>{if(!document.hidden)alLoad()},10*6e4);
+  alLoad()}
 
 /* ---------- Sign-in and start-up ---------- */
 const GATE_FUN=["Waxing the skis…","Checking the snow report…","Warming up the fondue…","Riding the chairlift up…","Booking a table with a view…","Tightening the boots…"];
@@ -1880,10 +1967,11 @@ async function start(session){
     TRIP=t.data[0];
     const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
-    booted=true;wireAssistant();wirePacking(email);wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
+    booted=true;wireAssistant();wireAlerts(email);wirePacking(email);wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
     sb.channel("trip-"+TRIP.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"plan_nights"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)
+      .on("postgres_changes",{event:"*",schema:"public",table:"trip_alerts"},()=>alLoad())
       .on("postgres_changes",{event:"*",schema:"public",table:"trips",filter:"id=eq."+TRIP.id},refresh)
       .subscribe();
   }catch(e){gate("denied","Couldn’t load the trip: "+((e&&e.message)||"connection problem")+". Reload to try again.")}}
