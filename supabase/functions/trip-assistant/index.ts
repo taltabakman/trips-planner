@@ -351,7 +351,7 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
 
 function systemPrompt(ctx: Ctx) {
   const t = ctx.trip;
-  return `You are the trip assistant inside "Tignes Table Planner", a shared restaurant planner for a ski trip to Tignes, France (${t.start_date} to ${t.end_date}; staying at ${t.resort?.name ?? "an unset resort"}; walking limit ${t.max_walk} min). You talk to ${ctx.email}, one of the trip members. Today is ${new Date().toISOString().slice(0, 10)}.
+  return `You are the trip assistant inside "Gazezet Basecamp", the La Gazezet ski club's shared trip app (restaurants, weather, alerts, meeting points, packing) for a ski trip to Tignes, France (${t.start_date} to ${t.end_date}; staying at ${t.resort?.name ?? "an unset resort"}; walking limit ${t.max_walk} min). You talk to ${ctx.email}, one of the trip members. Today is ${new Date().toISOString().slice(0, 10)}.
 
 You can read the plan and the restaurant data and change the shared plan with your tools. You can also read and edit ${ctx.email}'s own packing list. Rules:
 - Use tools for every fact about restaurants or the plan; never invent ratings, prices, hours, phone numbers or links. Ratings are a snapshot from November 2026.
@@ -431,7 +431,7 @@ Deno.serve(async (req) => {
     const callModel = async (onText: (s: string) => void) => {
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": ALLOWED_ORIGINS[0], "X-Title": "Tignes Table Planner" },
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": ALLOWED_ORIGINS[0], "X-Title": "Gazezet Basecamp" },
         body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, max_tokens: 1200, temperature: 0.3, stream: true }),
       });
       if (!res.ok || !res.body) {

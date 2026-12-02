@@ -1,4 +1,4 @@
-# Trips planner: Tignes Table Planner
+# Trips planner: Gazezet Basecamp
 
 Restaurant planner for a ski week in Tignes, 2–9 Jan 2027. It has two parts:
 
