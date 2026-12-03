@@ -1,0 +1,182 @@
+<title>Gazezet Basecamp summary</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday: a ski-club trip app, written up for the group
+   IDEA a resort piste map: features graded and laid out like runs, the build as a descent day by day
+   PICTURE the five-day build drawn as a run with gates, every shipped piece hanging off its day
+   COLOUR night-navy ground band, snow white, orange accent, piste green/blue/red/black as working colours
+   TYPE Archivo condensed 800 display (the app's own) + Inter text
+   LAYOUT laptop: title and figures across the top of the navy band, the run full width beneath; phone: title, figures, run as a vertical list */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0b1220);--surf:light-dark(#ffffff,#121b2e);--ink:light-dark(#0d1a2e,#e8eef7);--mut:light-dark(#4a5a70,#9fb0c6);--line:light-dark(#d9e1ec,#24324a);--band:#0f1d36;--bandInk:#eef3fb;--acc:light-dark(#d4570b,#ff8a3d);--g:#1f9d55;--b:#1e6fd9;--r:#d93a32;--k:light-dark(#111,#e8eef7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:var(--bandInk);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);padding-bottom:0}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:72%;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,6vw,64px);font-weight:800}
+h1 span{color:#ff8a3d}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800;margin-bottom:14px}
+h3{font-size:21px;font-weight:700}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:end}
+.lede{font-size:17px;max-width:60ch;color:#c9d6ea;margin:14px 0 0}
+.lede a{color:#ffb27f}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}
+.fig1{border:1px solid #2a3c5e;border-radius:10px;padding:12px 14px;background:#13254a}
+.fig1 b{display:block;font:800 clamp(30px,3.6vw,42px)/1 Archivo,sans-serif;font-stretch:72%;color:#fff}
+.fig1 span{font-size:13px;color:#a9bcd8}
+.run{margin-top:34px;position:relative}
+.run h3{color:#a9bcd8;font-size:15px;font-family:Inter;font-weight:600;letter-spacing:0;margin-bottom:12px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative}
+.days::before{content:"";position:absolute;left:0;right:0;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--g),var(--b) 35%,var(--r) 70%,#ff8a3d)}
+.day{padding:0 12px 26px 0;position:relative}
+.gate{width:36px;height:36px;border-radius:50%;background:var(--band);border:4px solid #fff;display:grid;place-items:center;font:800 14px Archivo,sans-serif;position:relative;z-index:1}
+.day .d{font:700 18px Archivo,sans-serif;font-stretch:80%;margin:10px 0 6px;color:#fff;white-space:nowrap}
+.day ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.day li{font-size:13.5px;line-height:1.35;color:#d3def0;padding-left:12px;position:relative}
+.day li::before{content:"";position:absolute;left:0;top:.5em;width:5px;height:5px;border-radius:50%;background:#ff8a3d}
+.ridge{display:block;width:100%;height:46px;margin-top:6px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}
+.feat{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.feat p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.feat .new{display:inline-block;font:600 12px Inter;background:var(--acc);color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:3px}
+.sym{width:26px;height:26px;margin-top:2px}
+.sub{color:var(--mut);margin:-6px 0 18px;max-width:70ch}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+.node{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative}
+.node h3{font-size:19px;margin-bottom:8px}
+.node ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--mut)}
+.node:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:50%;transform:translate(50%,-50%);font:800 20px Archivo;color:var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:11px 0;border-top:1px solid var(--line)}
+.list b{display:block}
+.list span{color:var(--mut);font-size:15px}
+code{font:13.5px/1.4 ui-monospace,Menlo,monospace;background:color-mix(in srgb,var(--line) 55%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px 9px 0;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px;border-top:0}
+foot,.foot{color:var(--mut);font-size:13px}
+@media(max-width:900px){.top{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.node:nth-child(2)::after{display:none}}
+@media(max-width:720px){.days{grid-template-columns:1fr}.days::before{left:15px;right:auto;top:0;bottom:0;width:6px;height:auto;background:linear-gradient(180deg,var(--g),var(--b) 35%,var(--r) 70%,#ff8a3d)}
+  .day{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:14px;padding:0 0 18px}.day .d{margin:6px 0 6px}.day ul{grid-column:2}
+  .cols,.two{grid-template-columns:1fr}.two{gap:12px}}
+@media(max-width:520px){.flow{grid-template-columns:1fr}.node::after{display:none}}
+</style>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Gazezet <span>Basecamp</span></h1>
+        <p class="lede">The La Gazezet ski club's shared app for Tignes, 2–9 January 2027: where to eat, the week plan, weather and alerts, meeting points, packing, and an AI assistant that can change the plan for you. It is live at <a href="https://trips-planner-weld.vercel.app">trips-planner-weld.vercel.app</a> and installs on phones like a normal app.</p>
+      </div>
+      <div class="figs" id="figs"></div>
+    </div>
+    <div class="run">
+      <h3>The build, 29 Nov – 3 Dec 2026</h3>
+      <div class="days" id="days"></div>
+    </div>
+  </div>
+  <svg class="ridge" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46V30l90-18 70 12 110-24 90 20 80-10 120 22 90-16 100 12 120-26 90 18 110-8 130 20V46Z" style="fill:var(--bg)"/></svg>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What is in the app</h2>
+    <p class="sub">Each feature is marked with the piste colour of its tab or panel in the app. Everything is shared live with every trip member except the packing list and the AI chats, which stay private to each person.</p>
+    <div class="cols" id="feats"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>How it fits together</h2>
+    <p class="sub">The page is plain static files on Vercel. Data, sign-in and access rules live in Supabase, and three Edge Functions do the server work. No secret key ever reaches the page.</p>
+    <div class="flow">
+      <div class="node"><h3>Your phone</h3><ul><li><code>site/index.html</code>, one page</li><li>Installable app with offline shell (<code>sw.js</code>)</li><li>Leaflet maps from OpenStreetMap data</li><li>Weather straight from Open-Meteo</li></ul></div>
+      <div class="node"><h3>Supabase</h3><ul><li>Sign-in by email link or 6-digit code</li><li>Only emails on <code>trip_members</code> get in</li><li>Row-level security on every table</li><li>Live updates, pg_cron, vault</li></ul></div>
+      <div class="node"><h3>Edge Functions</h3><ul><li><code>trip-assistant</code>: the AI chat, runs with your own token</li><li><code>site-alerts</code>: hourly forecast agent</li><li><code>push</code>: Web Push to phones</li></ul></div>
+      <div class="node"><h3>Outside services</h3><ul><li>OpenRouter (Claude Sonnet) for the assistant and alerts</li><li>Open-Meteo forecast and archive</li><li>Phone push services (FCM, Apple)</li><li>Google Maps, opened by links only</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Privacy and safety</h2>
+      <ul class="list" id="safe"></ul>
+    </div>
+    <div>
+      <h2>Still open</h2>
+      <ul class="list" id="open"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Where things live</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Path</th><th>What it is</th></tr></thead>
+      <tbody id="paths"></tbody>
+    </table></div>
+    <p class="foot">Repository: github.com/taltabakman/trips-planner. A push to <code>main</code> deploys to Vercel. Supabase project <code>chdtjqdqvbyxvnbxcisz</code>. Summary written 3 Dec 2026.</p>
+  </div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FIGS=[["85","restaurants, 49 in the villages and 36 on the slopes"],["8","days planned, lunch and dinner"],["3","server functions"],["29","commits in five days"]];
+document.getElementById("figs").innerHTML=FIGS.map(([n,t])=>`<div class="fig1"><b>${n}</b><span>${esc(t)}</span></div>`).join("");
+
+const DAYS=[
+ ["Sun 29 Nov",["Restaurant planner on Supabase, with ratings, walking times and a shared dinner plan","Email-link sign-in for trip members only"]],
+ ["Mon 30 Nov",["On the slopes tab with a piste map and lunch planning","AI trip assistant, with saved chats","Ski colour themes and phone layout","Personal packing lists"]],
+ ["Tue 1 Dec",["Assistant edits your packing list","Replies stream in as they are written","Vercel hosting","Filters folded away on phones"]],
+ ["Wed 2 Dec",["Alpine sign-in screen and club branding","Mountain alerts agent, hourly","Weather panel and week forecast","Countdown, sign-in by code, installable app","Push notifications and Meet up","Renamed to Gazezet Basecamp"]],
+ ["Thu 3 Dec",["Navigate links on every planned meal","This summary"]],
+];
+document.getElementById("days").innerHTML=DAYS.map(([d,items],i)=>`<div class="day"><div class="gate">${i+1}</div><div class="d">${esc(d)}</div><ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+
+const SYM={g:'<svg class="sym" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="var(--g)"/></svg>',b:'<svg class="sym" viewBox="0 0 26 26"><rect x="3" y="3" width="20" height="20" rx="2" fill="var(--b)"/></svg>',r:'<svg class="sym" viewBox="0 0 26 26"><rect x="3" y="3" width="20" height="20" rx="2" fill="var(--r)"/></svg>',k:'<svg class="sym" viewBox="0 0 26 26"><path d="M13 1.5 24.5 13 13 24.5 1.5 13Z" fill="var(--k)"/></svg>',o:'<svg class="sym" viewBox="0 0 26 26"><path d="M2 22 10 8l4 6 3-4 7 12Z" fill="var(--acc)"/></svg>'};
+const FEATS=[
+ ["g","Village restaurants","49 restaurants on a map around your accommodation, graded by walking time (green up to 5 min, then blue, red, black), with ratings, rank, price, booking link and phone."],
+ ["b","On the slopes","36 mountain restaurants and bars across Tignes and Val d'Isère on a piste map, with sector, altitude and access on skis."],
+ ["r","My week","A lunch for each day and a dinner for each night, with booked, pending and card-given ticks and each day's forecast.",true,"Each planned meal now has a Google Maps link: walking directions for village restaurants, a pin for slope ones."],
+ ["k","Packing","Each person's own list, built from the group list, with add, remove and reset. Private to you."],
+ ["o","Ask AI","A chat assistant that reads the plan and restaurants, sets meals and ticks, checks the weather and edits your packing list. It acts only with your own access."],
+ ["r","Mountain alerts","An agent reads the forecast for the village, glacier and Val d'Isère every hour and posts storm, wind, cold, whiteout and travel-day alerts."],
+ ["b","Weather","Current conditions, fresh snow, a 16-day outlook and a ski-day rating; trip days beyond the forecast show typical weather for early January."],
+ ["g","Push notifications","Opt in per phone for warnings, heads-ups and meeting points, with quiet hours 22:00–07:00 Paris time."],
+ ["o","Meet up","Drop a meeting point on the map, from your location or a restaurant; others reply On my way, Late or Can't make it. Location sharing is opt-in and expires."],
+ ["k","Install and countdown","Installs on Android and iPhone home screens, opens offline, and counts down to the trip."],
+];
+document.getElementById("feats").innerHTML=FEATS.map(([g,t,d,isNew,extra])=>`<div class="feat">${SYM[g]}<div><h3>${esc(t)}${isNew?'<span class="new">New</span>':""}</h3><p>${esc(d)}${extra?" "+esc(extra):""}</p></div></div>`).join("");
+
+const SAFE=[
+ ["Members only","Every table has row-level security; only emails listed for the trip can read or write."],
+ ["Keys stay on the server","The OpenRouter key is a function secret, and the push signing keys are generated into the database vault. The page holds only Supabase's public key."],
+ ["Location is opt-in and short-lived","Only your latest position is kept, visible only until the time you chose, and expired rows are deleted every 10 minutes."],
+ ["The assistant cannot book or pay","It gives booking links and phone numbers; \"card given\" is only a yes/no tick."],
+];
+const OPEN=[
+ ["Code sign-in on iPhone","Add {{ .Token }} to the Supabase Magic Link email template so the 6-digit code shows in the email."],
+ ["Meet up with real people","Tested on a local copy with simulated GPS; not yet tried by the group on the mountain."],
+ ["Leaked-password check","The only Supabase security advisor warning; turn it on under Authentication settings."],
+ ["Old packing table","packing_checks is unused and empty and can be dropped when you decide to."],
+];
+const li=([b,s])=>`<li><b>${esc(b)}</b><span>${esc(s)}</span></li>`;
+document.getElementById("safe").innerHTML=SAFE.map(li).join("");
+document.getElementById("open").innerHTML=OPEN.map(li).join("");
+
+const PATHS=[["site/index.html","The whole app page"],["site/sw.js, site/manifest.webmanifest","Installable app and offline shell"],["site/basemap*.json","Village and piste map data from OpenStreetMap"],["supabase/migrations/","Tables, access rules, cron jobs and vault functions"],["supabase/functions/","trip-assistant, site-alerts and push"],["build/","Restaurant research, merge scripts and the local test harness"],["docs/project-summary.html","This page"]];
+document.getElementById("paths").innerHTML=PATHS.map(([p,w])=>`<tr><td><code>${esc(p)}</code></td><td>${esc(w)}</td></tr>`).join("");
+}
+</script>

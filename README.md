@@ -6,6 +6,10 @@ Restaurant planner for a ski week in Tignes, 2–9 Jan 2027. It has two parts:
 - **On the slopes:** mountain restaurants and bars across Tignes and Val d'Isère, on a piste map.
 
 Both show ratings, rankings and booking links. A shared week plan holds a lunch for each day and a dinner for each night.
+Each planned meal has a Google Maps link: walking directions from where you are for village restaurants, and a pin for slope
+venues (Google Maps can't route on pistes).
+
+`docs/project-summary.html` is a one-page summary of the app, how it was built and what is still open.
 
 A **Packing** tab gives each person their own packing list. They can add or remove items and tick them off; the list is private and saved to their account.
 

@@ -767,6 +767,7 @@ a.rating:hover{text-decoration:underline}
 .slot select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
 .slot .sx{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;min-height:0}
 .slot .sx:empty{display:none}
+.slot .sx a.nav{font-weight:600;padding:3px 9px;border:1px solid var(--line);border-radius:999px;text-decoration:none;white-space:nowrap}
 .booked{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .need{color:var(--r);font-weight:600}
 .okb{color:var(--g);font-weight:600}
@@ -1549,6 +1550,10 @@ function gradeSvg(g,size){const s=size||26;const c=`var(--${g})`;
 function fmtKm(km){return km<.03?"next door":km<1?Math.round(km*1000/10)*10+" m":km.toFixed(1)+" km"}
 function gmaps(r){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r.name+", "+(r.address||r.village)+", Tignes")}
 function gdir(r){return "https://www.google.com/maps/dir/?api=1&origin="+state.resort.lat+","+state.resort.lng+"&destination="+r.lat+","+r.lng+"&travelmode=walking"}
+// Plan link: walking directions from where you are to a village restaurant; slope venues can't be routed on pistes, so show the spot.
+function navLink(r){const ok=isFinite(r.lat)&&r.lat!=null&&isFinite(r.lng)&&r.lng!=null;
+  if(r.zone==="slope")return{href:ok?"https://www.google.com/maps/search/?api=1&query="+r.lat+","+r.lng:sgmaps(r),label:"📍 Map ↗",title:"Show "+r.name+" in Google Maps"};
+  return{href:ok?"https://www.google.com/maps/dir/?api=1&destination="+r.lat+","+r.lng+"&travelmode=walking":gmaps(r),label:"🧭 Navigate ↗",title:"Walking directions to "+r.name+" in Google Maps"}}
 function bookLink(r){return safeUrl(r.booking_url)||null}
 function walkable(r){const d=dist(r);return !d||d.min<=state.maxWalk}
 function byId(id){return R.find(r=>r.id===id)||S.find(r=>r.id===id)}
@@ -1807,8 +1812,8 @@ function renderWeek(){
     return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${note}</small></h3>${wxWeekLine(k,p.lunch)}${slotsFor(i).map(([s,l])=>{
       const id=p[s];const r=id&&byId(id);const b=k+":"+s;
       const bk=state.booked[b];const d2=r&&r.zone!=="slope"&&dist(r);
-      let sx="";if(r){const bl=bookLink(r);
-        sx=`${d2?`<span>${d2.min} min walk</span>`:""}${r.zone==="slope"&&r.access?`<span title="${esc(r.access)}">⛷ ${esc(r.sector||r.side)}${r.altitude_m?" · "+r.altitude_m+" m":""}</span>`:""}${r.book_ahead?(bk?'<span class="okb">Booked ✓</span>':'<span class="need">Book ahead</span>'):""}${bl?`<a href="${esc(bl)}" target="_blank" rel="noopener">Book ↗</a>`:""}${r.phone?`<span class="phone">☎ ${esc(r.phone)}</span>`:""}<label class="booked" title="Tick while you wait for the restaurant to confirm the booking"><input type="checkbox" data-bk="pend:${b}" ${state.booked["pend:"+b]?"checked":""}> ⏳ Pending confirmation</label><label class="booked"><input type="checkbox" data-bk="${b}" ${bk?"checked":""}> Booked</label>${state.booked["pend:"+b]?'<span class="need">Waiting for the restaurant to confirm</span>':""}<label class="booked" title="Tick if the restaurant holds your credit card as a guarantee (no-show / late-cancel fee)"><input type="checkbox" data-bk="card:${b}" ${state.booked["card:"+b]?"checked":""}> 💳 Card given</label>${state.booked["card:"+b]?'<span class="need">Cancel in time if plans change</span>':""}`}
+      let sx="";if(r){const bl=bookLink(r),nv=navLink(r);
+        sx=`${d2?`<span>${d2.min} min walk</span>`:""}<a class="nav" href="${esc(nv.href)}" target="_blank" rel="noopener" title="${esc(nv.title)}">${nv.label}</a>${r.zone==="slope"&&r.access?`<span title="${esc(r.access)}">⛷ ${esc(r.sector||r.side)}${r.altitude_m?" · "+r.altitude_m+" m":""}</span>`:""}${r.book_ahead?(bk?'<span class="okb">Booked ✓</span>':'<span class="need">Book ahead</span>'):""}${bl?`<a href="${esc(bl)}" target="_blank" rel="noopener">Book ↗</a>`:""}${r.phone?`<span class="phone">☎ ${esc(r.phone)}</span>`:""}<label class="booked" title="Tick while you wait for the restaurant to confirm the booking"><input type="checkbox" data-bk="pend:${b}" ${state.booked["pend:"+b]?"checked":""}> ⏳ Pending confirmation</label><label class="booked"><input type="checkbox" data-bk="${b}" ${bk?"checked":""}> Booked</label>${state.booked["pend:"+b]?'<span class="need">Waiting for the restaurant to confirm</span>':""}<label class="booked" title="Tick if the restaurant holds your credit card as a guarantee (no-show / late-cancel fee)"><input type="checkbox" data-bk="card:${b}" ${state.booked["card:"+b]?"checked":""}> 💳 Card given</label>${state.booked["card:"+b]?'<span class="need">Cancel in time if plans change</span>':""}`}
       return `<div class="slot"><span class="sl">${l}</span><select data-slot="${b}" aria-label="${dlabel(d)} ${l}"><option value="">—</option>${optionsFor(s,id)}</select><div class="sx">${sx}</div></div>`}).join("")}</div>`}).join("");
   updateCount();
 }
