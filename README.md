@@ -90,6 +90,38 @@ The bell next to **Ask AI** opens a board of mountain alerts (snow storms, wind,
 - Members can read alerts but not write them. **Check now** on the board runs the agent for the signed-in member, at most once every 10 minutes.
 - Optional secret `ALERTS_MODEL` overrides the model (default `anthropic/claude-sonnet-5.5`). It uses the same `OPENROUTER_API_KEY` as the assistant.
 
+### Notification judge
+
+Anything the agent posts goes on the board, but a phone notification has to pass a check first. Held alerts stay on
+the board; they just don't buzz anyone's phone.
+
+1. **Plain rules:** hold it if it is already over, ends before the day before arrival, comes after the trip, or the
+   same key was sent at the same or higher severity in the last 48 hours.
+2. **Model review:** a second model call (`ALERTS_JUDGE_MODEL`, default the same as `ALERTS_MODEL`, temperature 0)
+   gets the forecast, the plan, the candidates and what went to phones in the last 48 hours. It holds a candidate for
+   `wrong_facts`, `wrong_severity`, `bad_timing` (more than 4 days ahead, 6 for travel days), `duplicate` (even when
+   reworded) or `not_actionable`.
+3. **If the judge fails,** warnings still go out and heads-ups are held.
+
+Each run records what was sent and what was held, with the reason, in `alert_runs.push_sent` / `push_held`.
+
+### Test suite
+
+`supabase/functions/site-alerts/evals.ts` holds 13 scenarios. Each one fixes the clock and builds a made-up forecast
+(for example a 35 cm storm tomorrow, 100 km/h wind on a slope-lunch day, a storm a month before the trip, or the same
+storm an hour after its notification). Eight scenarios run the whole agent and judge. Five give the judge ready-made
+candidates, some of them deliberately wrong (wrong day, inflated severity, reworded duplicate). Nothing is written to the
+board or sent to phones.
+
+Run it from the Supabase SQL editor after any change to the prompts or models:
+
+```sql
+select public.run_alert_evals();                                   -- all scenarios
+select public.run_alert_evals(array['storm-tomorrow','judge-duplicate']);  -- some of them
+-- a minute or two later:
+select ran_at, passed, total, seconds, results from public.alert_evals order by id desc limit 1;
+```
+
 ## Weather
 
 A weather chip in the header (a full-width strip on phones) shows the village's current temperature and fresh snow. It opens the weather panel.

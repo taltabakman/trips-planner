@@ -3,8 +3,11 @@
 // which alerts to post, update or clear on the board (table trip_alerts). Members can only read alerts;
 // this function writes them with the service role. The OpenRouter key stays in the function's secrets.
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
+import { buildForecast, grade, SCENARIOS } from "./evals.ts";
 
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 const MODEL = Deno.env.get("ALERTS_MODEL") ?? "anthropic/claude-sonnet-5.5";
+const JUDGE_MODEL = Deno.env.get("ALERTS_JUDGE_MODEL") ?? MODEL;
 const ALLOWED_ORIGINS = ["https://trips-planner-wxvz.netlify.app", "http://localhost:8130", "http://127.0.0.1:8130"];
 const VERCEL_ORIGIN = /^https:\/\/trips-planner[a-z0-9-]*\.vercel\.app$/;
 const MAX_ROUNDS = 8;
@@ -33,7 +36,7 @@ const json = (req: Request, body: unknown, status = 200) =>
 type Row = Record<string, any>;
 const r1 = (x: number | null | undefined) => (x == null ? null : Math.round(x * 10) / 10);
 const r0 = (x: number | null | undefined) => (x == null ? null : Math.round(x));
-const localNow = () => new Date().toLocaleString("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const localNow = (d = new Date()) => d.toLocaleString("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const localDate = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: TZ });
 const WMO: Record<number, string> = {
   0: "clear", 1: "mostly clear", 2: "partly cloudy", 3: "overcast", 45: "fog", 48: "rime fog", 51: "light drizzle", 53: "drizzle", 55: "heavy drizzle",
@@ -98,13 +101,13 @@ function blockRows(f: Row, from: string, to: string) {
   }
   return out;
 }
-function snowSummary(fc: Record<string, Row>) {
-  const today = localDate();
+function snowSummary(fc: Record<string, Row>, now: Date) {
+  const today = localDate(now);
   return Object.fromEntries(SPOTS.map((s) => {
     const d = fc[s.id].daily, h = fc[s.id].hourly;
     const past = d.time.map((t: string, i: number) => (t < today ? d.snowfall_sum[i] ?? 0 : 0)).reduce((a: number, b: number) => a + b, 0);
     const next3 = d.time.map((t: string, i: number) => (t >= today && i < d.time.indexOf(today) + 3 ? d.snowfall_sum[i] ?? 0 : 0)).reduce((a: number, b: number) => a + b, 0);
-    const hr = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date()).slice(0, 2);
+    const hr = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(now).slice(0, 2);
     const nowIdx = h.time.indexOf(`${today}T${hr}:00`);
     return [s.id, { where: s.name, fresh_snow_last_7_days_cm: r0(past), forecast_snow_next_3_days_cm: r0(next3), modelled_snow_depth_cm: r0((h.snow_depth[nowIdx >= 0 ? nowIdx : 0] ?? 0) * 100) }];
   }));
@@ -121,7 +124,11 @@ async function fingerprint(fc: Record<string, Row>, plan: Row[], alerts: Row[]) 
 }
 
 // ---------- agent ----------
-interface Ctx { db: SupabaseClient; trip: Row; fc: Record<string, Row>; plan: Row[]; rest: Map<string, Row>; active: Row[]; posted: number; cleared: number; notes: string[]; push: Row[] }
+// now: the clock the agent sees (fixed in tests); dry: tests keep the board in memory and write nothing.
+interface Ctx {
+  db: SupabaseClient; trip: Row; fc: Record<string, Row>; plan: Row[]; rest: Map<string, Row>; active: Row[];
+  posted: number; cleared: number; notes: string[]; push: Row[]; now: Date; dry: boolean; board: Map<string, Row>;
+}
 const SEV_RANK: Record<string, number> = { info: 0, heads_up: 1, warning: 2 };
 
 const TOOLS = [
@@ -148,7 +155,7 @@ const TOOLS = [
 ];
 
 async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
-  if (name === "get_snow_summary") return snowSummary(ctx.fc);
+  if (name === "get_snow_summary") return snowSummary(ctx.fc, ctx.now);
   if (name === "get_forecast") {
     const f = ctx.fc[a.spot]; if (!f) throw new Error(`Unknown spot ${a.spot}`);
     const rows = a.resolution === "blocks" ? blockRows(f, a.from_date, a.to_date).slice(0, 24) : dailyRows(f, a.from_date, a.to_date);
@@ -170,15 +177,24 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
       title: String(a.title ?? "").trim().slice(0, 100), body: String(a.body ?? "").trim().slice(0, 700),
       valid_until: until?.toISOString() ?? null, active: true, updated_at: new Date().toISOString(),
     };
-    const { error } = await ctx.db.from("trip_alerts").upsert(row, { onConflict: "trip_id,key" });
-    if (error) throw new Error(error.message);
+    if (ctx.dry) ctx.board.set(key, row);
+    else {
+      const { error } = await ctx.db.from("trip_alerts").upsert(row, { onConflict: "trip_id,key" });
+      if (error) throw new Error(error.message);
+    }
     ctx.posted++; ctx.notes.push(`posted ${key}`);
     // Notify phones only for a new heads-up/warning or a raised severity, never for a re-post of the same alert.
     const prev = ctx.active.find((x) => x.key === key);
     if ((SEV_RANK[row.severity] ?? 0) >= 1 && (!prev || (SEV_RANK[row.severity] ?? 0) > (SEV_RANK[prev.severity] ?? 0))) {
-      ctx.push = ctx.push.filter((x) => x.key !== key).concat({ key, severity: row.severity, title: row.title, body: row.body });
+      ctx.push = ctx.push.filter((x) => x.key !== key).concat({ key, severity: row.severity, category: row.category, title: row.title, body: row.body, valid_until: row.valid_until });
     }
     return { ok: true, key };
+  }
+  if (name === "clear_alert" && ctx.dry) {
+    const had = ctx.board.delete(a.key);
+    if (had) { ctx.cleared++; ctx.notes.push(`cleared ${a.key}`); }
+    ctx.push = ctx.push.filter((x) => x.key !== a.key);
+    return { ok: true, cleared: had ? a.key : null };
   }
   if (name === "clear_alert") {
     const { data, error } = await ctx.db.from("trip_alerts").update({ active: false, updated_at: new Date().toISOString() })
@@ -191,11 +207,8 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
 }
 
 function systemPrompt(ctx: Ctx) {
-  const t = ctx.trip, today = localDate();
-  const daysTo = Math.round((Date.parse(t.start_date) - Date.parse(today)) / 864e5);
-  const phase = daysTo > 0 ? `The trip starts in ${daysTo} days.` : today <= t.end_date ? "The group is in the resort now." : "The trip is over.";
-  const horizon = localDate(new Date(Date.now() + 15 * 864e5));
-  return `You run the mountain alerts board for a group ski trip to Tignes (Tignes / Val d'Isère ski area, France), ${t.start_date} to ${t.end_date}, staying at ${t.resort?.name ?? "Val Claret"}. It is now ${localNow()} (Paris). ${phase} Forecast data reaches ${horizon}.
+  const t = ctx.trip, horizon = localDate(new Date(+ctx.now + 15 * 864e5));
+  return `You run the mountain alerts board for a group ski trip to Tignes (Tignes / Val d'Isère ski area, France), ${t.start_date} to ${t.end_date}, staying at ${t.resort?.name ?? "Val Claret"}. It is now ${localNow(ctx.now)} (Paris). ${tripPhase(ctx)} Forecast data reaches ${horizon}.
 
 You are woken every hour. Look at the data with your tools, then keep the board accurate: post new alerts, update existing ones (same key), and clear ones that no longer apply. Then reply with one short line saying what you did. Doing nothing is a fine outcome when nothing changed.
 
@@ -217,11 +230,17 @@ What deserves an alert (use judgement; these are guides, not hard rules):
 Style: English, concrete numbers with units, days as "Mon 4 Jan", times in local time. Titles ≤ 90 chars. Bodies 1–3 sentences with what to do. Say "may" or "likely" for lift closures; you do not have lift or bulletin data. Keep the board short: at most about 6 active alerts, merge related ones. Set valid_until to when the event ends. Use stable keys based on date and topic.`;
 }
 
-async function callModel(key: string, messages: Row[]) {
+function tripPhase(ctx: Ctx) {
+  const t = ctx.trip, today = localDate(ctx.now);
+  const daysTo = Math.round((Date.parse(t.start_date) - Date.parse(today)) / 864e5);
+  return daysTo > 0 ? `The trip starts in ${daysTo} days.` : today <= t.end_date ? "The group is in the resort now." : "The trip is over.";
+}
+
+async function callModel(key: string, body: Row) {
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": ALLOWED_ORIGINS[0], "X-Title": "Tignes Table Planner alerts" },
-    body: JSON.stringify({ model: MODEL, messages, tools: TOOLS.map((t) => ({ type: "function", function: t })), max_tokens: 1500, temperature: 0.2 }),
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": ALLOWED_ORIGINS[0], "X-Title": "Gazezet Basecamp alerts" },
+    body: JSON.stringify({ model: MODEL, max_tokens: 1500, temperature: 0.2, ...body }),
   });
   if (!res.ok) { console.error("openrouter", res.status, (await res.text().catch(() => "")).slice(0, 400)); throw new Error(`model ${res.status}`); }
   const out = await res.json();
@@ -230,8 +249,9 @@ async function callModel(key: string, messages: Row[]) {
 
 async function runAgent(ctx: Ctx, key: string) {
   const messages: Row[] = [{ role: "system", content: systemPrompt(ctx) }, { role: "user", content: "Hourly check. Review the conditions and update the board." }];
+  const tools = TOOLS.map((t) => ({ type: "function", function: t }));
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    const msg = await callModel(key, messages);
+    const msg = await callModel(key, { messages, tools });
     const calls = msg.tool_calls ?? [];
     messages.push({ role: "assistant", content: msg.content ?? "", ...(calls.length ? { tool_calls: calls } : {}) });
     if (!calls.length) return String(msg.content ?? "").trim().slice(0, 500);
@@ -243,6 +263,128 @@ async function runAgent(ctx: Ctx, key: string) {
     }
   }
   return "Stopped after the maximum number of steps.";
+}
+
+// ---------- notification judge ----------
+// The board may show anything the agent posts; a phone notification must also be correct, timely, new and useful.
+// Plain rules run first; the rest goes to a strict model review. Held alerts stay on the board, they just don't buzz.
+const ISSUES = ["wrong_facts", "wrong_severity", "bad_timing", "duplicate", "not_actionable"];
+const JUDGE_TOOL = {
+  name: "verdicts", description: "Your decision for every candidate notification.",
+  parameters: {
+    type: "object", required: ["verdicts"], properties: {
+      verdicts: {
+        type: "array", items: {
+          type: "object", required: ["key", "send", "issues", "reason"], properties: {
+            key: { type: "string" }, send: { type: "boolean" },
+            issues: { type: "array", items: { type: "string", enum: ISSUES } },
+            reason: { type: "string", description: "One short sentence for the log" },
+          },
+        },
+      },
+    },
+  },
+};
+
+function judgePrompt(ctx: Ctx) {
+  return `You review lock-screen notifications that a weather-alerts agent wants to send to a group of friends on a ski trip to Tignes (${ctx.trip.start_date} to ${ctx.trip.end_date}). It is now ${localNow(ctx.now)} (Paris). ${tripPhase(ctx)}
+A notification wakes everyone's phone, so it must earn it. Every alert also stays on the in-app board whether or not you send it, so holding costs little.
+
+For each candidate set send=false and list the issues when any of these fail:
+- wrong_facts: the day, place or amounts don't match the forecast evidence (allow ±25% and rounding; weekday and date must match).
+- wrong_severity: severity doesn't fit these thresholds. Village snow ≥ 20 cm in 24 h = warning, 10–20 cm = heads_up. Summit gusts ≥ 90 km/h = warning, ≥ 70 = heads_up. Feels-like ≤ −28 °C in ski hours = warning, ≤ −20 = heads_up. Visibility < 500 m in ski hours, rain in the village, or a planned slope lunch on a stormy/windy day = heads_up. A severity one step higher than the numbers support fails; one step lower is acceptable.
+- bad_timing: the event is outside the trip and its travel days, already over, or starts more than 4 days from now (travel-day alerts: 6 days); the board covers early warnings.
+- duplicate: substantially the same event and advice as a notification sent in the last 48 hours, even under a different key or wording. A real escalation (higher severity, a different day, or at least 50% more snow/wind) is not a duplicate.
+- not_actionable: nothing the group would do differently, or too vague to act on.
+Be strict with heads-ups; hold a warning only for a clear failure. Return a verdict for every key with the verdicts tool.`;
+}
+
+async function judge(ctx: Ctx, apiKey: string, cands: Row[], recent: Row[]) {
+  const today = localDate(ctx.now), horizon = localDate(new Date(+ctx.now + 15 * 864e5));
+  let to = today;
+  for (const c of cands) { const d = c.valid_until ? localDate(new Date(c.valid_until)) : today; if (d > to) to = d; }
+  if (to > horizon) to = horizon;
+  const blocksTo = localDate(new Date(+ctx.now + 864e5));
+  const evidence = {
+    forecast_daily: Object.fromEntries(SPOTS.map((s) => [s.id, dailyRows(ctx.fc[s.id], today, to)])),
+    forecast_3h_blocks_today_and_tomorrow: Object.fromEntries(["village", "summit"].map((id) => [id, blockRows(ctx.fc[id], today, blocksTo)])),
+    plan: await runTool(ctx, "get_trip_plan", { from_date: today, to_date: to }),
+    sent_to_phones_last_48h: recent.map((r) => ({ key: r.key, severity: r.severity, title: r.title, body: r.body, sent: localNow(new Date(r.sent_at)) })),
+    candidates: cands.map(({ key, severity, category, title, body, valid_until }) => ({ key, severity, category, title, body, valid_until })),
+  };
+  const msg = await callModel(apiKey, {
+    model: JUDGE_MODEL, temperature: 0, max_tokens: 1200,
+    messages: [{ role: "system", content: judgePrompt(ctx) }, { role: "user", content: JSON.stringify(evidence) }],
+    // A forced tool_choice is rejected by this model family, so the prompt asks for the tool and plain JSON is accepted too.
+    tools: [{ type: "function", function: JUDGE_TOOL }],
+  });
+  const args = msg.tool_calls?.find((c: Row) => c.function?.name === "verdicts")?.function?.arguments
+    ?? String(msg.content ?? "").match(/\{[\s\S]*\}/)?.[0];
+  if (!args) throw new Error("judge gave no verdicts");
+  const v = JSON.parse(args).verdicts;
+  if (!Array.isArray(v)) throw new Error("judge verdicts are not a list");
+  return v as Row[];
+}
+
+async function gatePushes(ctx: Ctx, apiKey: string, cands: Row[], recent: Row[]) {
+  const sent: Row[] = [], held: Row[] = [], review: Row[] = [];
+  const firstDay = Date.parse(ctx.trip.start_date + "T00:00:00Z") - 1.5 * 864e5; // the day before arrival still matters for travel
+  const lastDay = Date.parse(ctx.trip.end_date + "T00:00:00Z") + 2 * 864e5;
+  for (const c of cands) {
+    const until = c.valid_until ? Date.parse(c.valid_until) : NaN;
+    const again = recent.find((r) => r.key === c.key && (SEV_RANK[r.severity] ?? 0) >= (SEV_RANK[c.severity] ?? 0));
+    if (isFinite(until) && until <= +ctx.now) held.push({ ...c, reason: "Already over." });
+    else if (isFinite(until) && until < firstDay) held.push({ ...c, reason: "Before the trip: nobody is in the mountains yet." });
+    else if (+ctx.now > lastDay) held.push({ ...c, reason: "The trip is over." });
+    else if (again) held.push({ ...c, reason: "The same alert went to phones in the last 48 hours." });
+    else review.push(c);
+  }
+  if (!review.length) return { sent, held };
+  let verdicts: Row[] | null = null;
+  try { verdicts = await judge(ctx, apiKey, review, recent); } catch (e) { console.error("judge", e); }
+  for (const c of review) {
+    const v = verdicts?.find((x) => x.key === c.key);
+    // Without a verdict, warnings still go out and heads-ups wait for the board.
+    if (!v) (c.severity === "warning" ? sent : held).push({ ...c, reason: "No verdict from the judge.", issues: [] });
+    else (v.send ? sent : held).push({ ...c, reason: String(v.reason ?? "").slice(0, 200), issues: (v.issues ?? []).filter((i: string) => ISSUES.includes(i)) });
+  }
+  return { sent, held };
+}
+const brief = (x: Row) => ({ key: x.key, severity: x.severity, category: x.category, title: x.title, ...(x.reason ? { reason: x.reason } : {}), ...(x.issues?.length ? { issues: x.issues } : {}) });
+
+// ---------- test suite (mode "eval") ----------
+async function runEvals(db: SupabaseClient, apiKey: string, only: string[] | null) {
+  const t0 = Date.now();
+  const trip = (await db.from("trips").select("id,name,start_date,end_date,resort").order("start_date").limit(1)).data?.[0];
+  const rest = new Map(((await db.from("restaurants").select("id,data,zone")).data ?? []).map((x: Row) => [x.id, { ...x.data, zone: x.zone }]));
+  const all = [...rest.entries()];
+  const slope = all.find(([, r]) => r.zone === "slope" && r.side === "Tignes" && (r.meals ?? []).includes("lunch")) ?? all.find(([, r]) => r.zone === "slope");
+  const village = all.find(([, r]) => r.zone === "village");
+  const list = SCENARIOS.filter((s) => !only?.length || only.includes(s.id));
+  const results = await Promise.all(list.map(async (s) => {
+    const st = Date.now();
+    try {
+      const now = new Date(s.now), active = s.active ?? [];
+      const ctx: Ctx = {
+        db, trip, fc: buildForecast(localDate(now), s.events), plan: s.plan?.({ slope: slope![0], village: village![0] }) ?? [], rest, active,
+        posted: 0, cleared: 0, notes: [], push: [], now, dry: true, board: new Map(active.map((a) => [a.key, { ...a }])),
+      };
+      const recent = (s.recent ?? []).map(({ hours_ago, ...r }) => ({ ...r, sent_at: new Date(+now - hours_ago * 36e5).toISOString() }));
+      let summary = "";
+      if (!s.candidates) summary = await runAgent(ctx, apiKey);
+      const cands = s.candidates ?? ctx.push;
+      const g = await gatePushes(ctx, apiKey, cands, recent);
+      return {
+        id: s.id, about: s.about, ...grade(s, g.sent, g.held), candidates: cands.map(brief), sent: g.sent.map(brief), held: g.held.map(brief),
+        board: s.candidates ? undefined : [...ctx.board.values()].map((b) => `${b.severity}: ${b.title}`), agent: summary || undefined, seconds: Math.round((Date.now() - st) / 1000),
+      };
+    } catch (e) {
+      return { id: s.id, about: s.about, pass: false, fails: [`error: ${String((e as Error).message ?? e).slice(0, 200)}`], seconds: Math.round((Date.now() - st) / 1000) };
+    }
+  }));
+  const passed = results.filter((r) => r.pass).length;
+  const { error } = await db.from("alert_evals").insert({ model: MODEL, judge_model: JUDGE_MODEL, passed, total: results.length, seconds: Math.round((Date.now() - t0) / 1000), results });
+  if (error) console.error("alert_evals", error.message);
 }
 
 // ---------- entry ----------
@@ -260,6 +402,14 @@ Deno.serve(async (req) => {
     const { data: ok, error } = await db.rpc("check_alerts_cron_secret", { s: cronSecret });
     if (error || ok !== true) return json(req, { error: "Not allowed" }, 401);
     trigger = "cron";
+    // The test suite runs in the background (it takes a minute or two) and writes its report to alert_evals.
+    const body = await req.json().catch(() => ({}));
+    if (body.mode === "eval") {
+      const apiKey = Deno.env.get("OPENROUTER_API_KEY");
+      if (!apiKey) return json(req, { error: "OPENROUTER_API_KEY secret is missing" }, 503);
+      EdgeRuntime.waitUntil(runEvals(db, apiKey, Array.isArray(body.only) ? body.only : null).catch((e) => console.error("evals", e)));
+      return json(req, { ok: true, started: "eval", scenarios: SCENARIOS.length });
+    }
   } else {
     const auth = req.headers.get("Authorization") ?? "";
     const user = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
@@ -298,11 +448,19 @@ Deno.serve(async (req) => {
       } else {
         const key = Deno.env.get("OPENROUTER_API_KEY");
         if (!key) throw new Error("OPENROUTER_API_KEY secret is missing");
-        const ctx: Ctx = { db, trip, fc, plan, rest, active, posted: 0, cleared: 0, notes: [], push: [] };
+        const ctx: Ctx = { db, trip, fc, plan, rest, active, posted: 0, cleared: 0, notes: [], push: [], now: new Date(), dry: false, board: new Map() };
         log.used_model = true;
         log.summary = (await runAgent(ctx, key)) || ctx.notes.join(", ") || "No changes.";
         log.posted = ctx.posted; log.cleared += ctx.cleared;
-        if (ctx.push.length) await notifyPhones(url, trip.id, ctx.push);
+        if (ctx.push.length) {
+          const runs = await db.from("alert_runs").select("ran_at,push_sent").eq("trip_id", trip.id).not("push_sent", "is", null)
+            .gte("ran_at", new Date(Date.now() - 48 * 36e5).toISOString());
+          const recent = (runs.data ?? []).flatMap((r: Row) => (r.push_sent ?? []).map((p: Row) => ({ ...p, sent_at: r.ran_at })));
+          const g = await gatePushes(ctx, key, ctx.push, recent);
+          log.push_sent = g.sent.map(({ key, severity, category, title, body }) => ({ key, severity, category, title, body }));
+          log.push_held = g.held.map(brief);
+          if (g.sent.length) await notifyPhones(url, trip.id, g.sent.map(({ key, severity, title, body }) => ({ key, severity, title, body })));
+        }
       }
     } catch (e) {
       console.error("site-alerts", trip.id, e);

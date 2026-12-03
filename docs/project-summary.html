@@ -141,7 +141,7 @@ const DAYS=[
  ["Mon 30 Nov",["On the slopes tab with a piste map and lunch planning","AI trip assistant, with saved chats","Ski colour themes and phone layout","Personal packing lists"]],
  ["Tue 1 Dec",["Assistant edits your packing list","Replies stream in as they are written","Vercel hosting","Filters folded away on phones"]],
  ["Wed 2 Dec",["Alpine sign-in screen and club branding","Mountain alerts agent, hourly","Weather panel and week forecast","Countdown, sign-in by code, installable app","Push notifications and Meet up","Renamed to Gazezet Basecamp"]],
- ["Thu 3 Dec",["Navigate links on every planned meal","This summary"]],
+ ["Thu 3 Dec",["Navigate links on every planned meal","This summary","Favicon","Notification judge and alerts test suite"]],
 ];
 document.getElementById("days").innerHTML=DAYS.map(([d,items],i)=>`<div class="day"><div class="gate">${i+1}</div><div class="d">${esc(d)}</div><ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
 
@@ -152,7 +152,7 @@ const FEATS=[
  ["r","My week","A lunch for each day and a dinner for each night, with booked, pending and card-given ticks and each day's forecast.",true,"Each planned meal now has a Google Maps link: walking directions for village restaurants, a pin for slope ones."],
  ["k","Packing","Each person's own list, built from the group list, with add, remove and reset. Private to you."],
  ["o","Ask AI","A chat assistant that reads the plan and restaurants, sets meals and ticks, checks the weather and edits your packing list. It acts only with your own access."],
- ["r","Mountain alerts","An agent reads the forecast for the village, glacier and Val d'Isère every hour and posts storm, wind, cold, whiteout and travel-day alerts."],
+ ["r","Mountain alerts","An agent reads the forecast for the village, glacier and Val d'Isère every hour and posts storm, wind, cold, whiteout and travel-day alerts. A second model checks each one before it reaches phones (right facts, right severity, timely, not a repeat), and a 13-scenario test suite checks both.",true],
  ["b","Weather","Current conditions, fresh snow, a 16-day outlook and a ski-day rating; trip days beyond the forecast show typical weather for early January."],
  ["g","Push notifications","Opt in per phone for warnings, heads-ups and meeting points, with quiet hours 22:00–07:00 Paris time."],
  ["o","Meet up","Drop a meeting point on the map, from your location or a restaurant; others reply On my way, Late or Can't make it. Location sharing is opt-in and expires."],
