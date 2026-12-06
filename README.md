@@ -8,6 +8,8 @@ Restaurant planner for a ski week in Tignes, 2–9 Jan 2027. It has two parts:
 Both show ratings, rankings and booking links. A shared week plan holds a lunch for each day and a dinner for each night.
 Each planned meal has a Google Maps link: walking directions from where you are for village restaurants, and a pin for slope
 venues (Google Maps can't route on pistes).
+Each planned meal also has a reservation time and a comment box (table, who booked, deposit…), shared with the group and
+saved in `plan_nights.res_time` / `plan_nights.note`. Both are cleared when the meal's restaurant changes, like the booking ticks.
 
 `docs/project-summary.html` is a one-page summary of the app, how it was built and what is still open.
 
@@ -60,7 +62,7 @@ insert into public.trip_members (trip_id, email) select id, 'friend@example.com'
 The "Ask AI" button opens a chat with Claude Sonnet, called through OpenRouter. It can:
 - search the restaurants and read the plan,
 - set lunches and dinners,
-- tick booked, pending or card given,
+- tick booked, pending or card given, and set a meal's reservation time and comment,
 - manage favourites.
 
 How it works:

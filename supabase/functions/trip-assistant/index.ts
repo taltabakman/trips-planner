@@ -53,7 +53,7 @@ const serves = (r: Row, meal: string) => !r.meals?.length || r.meals.includes(me
 
 async function loadPlan(ctx: Ctx) {
   const [p, f] = await Promise.all([
-    ctx.sb.from("plan_nights").select("night,meal,restaurant_id,booked,pending,card_given,updated_at").eq("trip_id", ctx.trip.id),
+    ctx.sb.from("plan_nights").select("night,meal,restaurant_id,booked,pending,card_given,note,res_time,updated_at").eq("trip_id", ctx.trip.id),
     ctx.sb.from("favourites").select("restaurant_id").eq("trip_id", ctx.trip.id),
   ]);
   if (p.error) throw p.error; if (f.error) throw f.error;
@@ -98,8 +98,8 @@ const TOOLS = [
     parameters: { type: "object", properties: { date: { type: "string", description: "YYYY-MM-DD" }, meal: { type: "string", enum: ["lunch", "dinner"] }, restaurant_id: { type: ["string", "null"] } }, required: ["date", "meal", "restaurant_id"] },
   },
   {
-    name: "update_status", description: "Change the ticks on a planned meal. booked and pending are exclusive: setting one true clears the other. card_given marks that the restaurant holds a credit card as guarantee (only a yes/no, never card details).",
-    parameters: { type: "object", properties: { date: { type: "string" }, meal: { type: "string", enum: ["lunch", "dinner"] }, booked: { type: "boolean" }, pending: { type: "boolean" }, card_given: { type: "boolean" } }, required: ["date", "meal"] },
+    name: "update_status", description: "Change the ticks on a planned meal. booked and pending are exclusive: setting one true clears the other. card_given marks that the restaurant holds a credit card as guarantee (only a yes/no, never card details). note is the group's free-text comment on the meal (table, who booked, deposit; max 500 chars, empty string clears it); never put card or payment details in it. time is the reservation time as HH:MM (Paris time), empty string clears it.",
+    parameters: { type: "object", properties: { date: { type: "string" }, meal: { type: "string", enum: ["lunch", "dinner"] }, booked: { type: "boolean" }, pending: { type: "boolean" }, card_given: { type: "boolean" }, note: { type: "string" }, time: { type: "string" } }, required: ["date", "meal"] },
   },
   {
     name: "get_packing_list", description: "The signed-in person's OWN packing list (private to them; each member has a different list). Returns items grouped by category with packed yes/no and counts. Use for 'what haven't I packed', 'did I pack X', 'how much is left'.",
@@ -246,7 +246,7 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
     const slot = (d: string, meal: string) => {
       const p = plan.find((x) => x.night === d && x.meal === meal); if (!p) return null;
       const r = ctx.byId.get(p.restaurant_id);
-      return { restaurant_id: p.restaurant_id, name: r?.name, where: r ? (r.zone === "slope" ? `${r.side} slopes` : r.village) : null, booked: p.booked, pending: p.pending, card_given: p.card_given, book_ahead: !!r?.book_ahead };
+      return { restaurant_id: p.restaurant_id, name: r?.name, where: r ? (r.zone === "slope" ? `${r.side} slopes` : r.village) : null, booked: p.booked, pending: p.pending, card_given: p.card_given, note: p.note ?? null, time: p.res_time ? String(p.res_time).slice(0, 5) : null, book_ahead: !!r?.book_ahead };
     };
     return {
       trip: { name: ctx.trip.name, from: ctx.trip.start_date, to: ctx.trip.end_date, resort: ctx.trip.resort?.name, max_walk_min: ctx.trip.max_walk },
@@ -288,7 +288,7 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
     }
     const r = ctx.byId.get(a.restaurant_id); if (!r) throw new Error(`Unknown restaurant id ${a.restaurant_id}`);
     if (!serves(r, a.meal)) throw new Error(`${r.name} does not serve ${a.meal} (serves: ${(r.meals ?? []).join(", ")})`);
-    const { error } = await ctx.sb.from("plan_nights").upsert({ trip_id: ctx.trip.id, night: a.date, meal: a.meal, restaurant_id: r.id, booked: false, pending: false, card_given: false });
+    const { error } = await ctx.sb.from("plan_nights").upsert({ trip_id: ctx.trip.id, night: a.date, meal: a.meal, restaurant_id: r.id, booked: false, pending: false, card_given: false, note: null, res_time: null });
     if (error) throw error; ctx.changed = true; return { ok: true, set: `${dayLabel(a.date)} ${a.meal}: ${r.name}` };
   }
   if (name === "update_status") {
@@ -297,6 +297,8 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
     if (a.booked != null) { patch.booked = a.booked; if (a.booked) patch.pending = false; }
     if (a.pending != null) { patch.pending = a.pending; if (a.pending) patch.booked = false; }
     if (a.card_given != null) patch.card_given = a.card_given;
+    if (a.time != null) { const t = String(a.time).trim(); if (t && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) throw new Error("time must be HH:MM"); patch.res_time = t || null; }
+    if (a.note != null) patch.note = String(a.note).trim().slice(0, 500) || null;
     if (!Object.keys(patch).length) throw new Error("Nothing to change");
     const { data, error } = await ctx.sb.from("plan_nights").update(patch).eq("trip_id", ctx.trip.id).eq("night", a.date).eq("meal", a.meal).select("night");
     if (error) throw error; if (!data?.length) throw new Error(`Nothing is planned for ${a.date} ${a.meal}`);
