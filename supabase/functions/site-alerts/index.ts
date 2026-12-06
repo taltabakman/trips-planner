@@ -4,6 +4,7 @@
 // this function writes them with the service role. The OpenRouter key stays in the function's secrets.
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 import { buildForecast, grade, SCENARIOS } from "./evals.ts";
+import { estimate, fetchMarkets } from "./flight-risk.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 const MODEL = Deno.env.get("ALERTS_MODEL") ?? "anthropic/claude-sonnet-5.5";
@@ -128,6 +129,7 @@ async function fingerprint(fc: Record<string, Row>, plan: Row[], alerts: Row[]) 
 interface Ctx {
   db: SupabaseClient; trip: Row; fc: Record<string, Row>; plan: Row[]; rest: Map<string, Row>; active: Row[];
   posted: number; cleared: number; notes: string[]; push: Row[]; now: Date; dry: boolean; board: Map<string, Row>;
+  risk?: Row; // flight-risk evidence for the judge, when a flights notification is a candidate
 }
 const SEV_RANK: Record<string, number> = { info: 0, heads_up: 1, warning: 2 };
 
@@ -296,6 +298,7 @@ For each candidate set send=false and list the issues when any of these fail:
 - bad_timing: the event is outside the trip and its travel days, already over, or starts more than 4 days from now (travel-day alerts: 6 days); the board covers early warnings.
 - duplicate: substantially the same event and advice as a notification sent in the last 48 hours, even under a different key or wording. A real escalation (higher severity, a different day, or at least 50% more snow/wind) is not a duplicate.
 - not_actionable: nothing the group would do differently, or too vague to act on.
+Candidates with category "flights" are not about weather: they report the chance that Israel–Iran fighting cancels the group's flights, estimated from prediction-market prices (evidence.flight_risk). bad_timing and the weather thresholds don't apply to them. Send one when its numbers match evidence.flight_risk.now and the estimate rose at least 10 points since evidence.flight_risk.previous_pct; hold it (wrong_facts) if a number is off, or if it presents the estimate as certain.
 Be strict with heads-ups; hold a warning only for a clear failure. Return a verdict for every key with the verdicts tool.`;
 }
 
@@ -311,6 +314,7 @@ async function judge(ctx: Ctx, apiKey: string, cands: Row[], recent: Row[]) {
     plan: await runTool(ctx, "get_trip_plan", { from_date: today, to_date: to }),
     sent_to_phones_last_48h: recent.map((r) => ({ key: r.key, severity: r.severity, title: r.title, body: r.body, sent: localNow(new Date(r.sent_at)) })),
     candidates: cands.map(({ key, severity, category, title, body, valid_until }) => ({ key, severity, category, title, body, valid_until })),
+    ...(ctx.risk ? { flight_risk: ctx.risk } : {}),
   };
   const msg = await callModel(apiKey, {
     model: JUDGE_MODEL, temperature: 0, max_tokens: 1200,
@@ -352,6 +356,47 @@ async function gatePushes(ctx: Ctx, apiKey: string, cands: Row[], recent: Row[])
 }
 const brief = (x: Row) => ({ key: x.key, severity: x.severity, category: x.category, title: x.title, ...(x.reason ? { reason: x.reason } : {}), ...(x.issues?.length ? { issues: x.issues } : {}) });
 
+// ---------- flight risk (Israel–Iran fighting → cancelled flights) ----------
+const RISK_JUMP = 10; // points of rise since the last judged estimate that make a notification candidate
+const fmtDay = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+function riskText(trip: Row, e: Row, from: number | null) {
+  return {
+    title: `Flight risk up to ${e.total_pct}%: Israel–Iran fighting could hit our flights`,
+    body: `Prediction markets now put the chance that fighting cancels our flights at ${e.total_pct}%${from != null ? ` (was ${from}%)` : ""}: `
+      + `outbound ${fmtDay(trip.start_date)} ${e.outbound_pct}%, return ${fmtDay(trip.end_date)} ${e.return_pct}%. `
+      + `Chance fighting resumes before the return: ${e.war_pct}%. Check the airline's change and refund terms; details on the flights card.`,
+  };
+}
+
+// Records this hour's estimate and returns a notification candidate when it rose RISK_JUMP points or more
+// since the last estimate the judge saw (or since the first one).
+async function recordFlightRisk(db: SupabaseClient, trip: Row) {
+  const e = estimate(Date.now(), trip.start_date, trip.end_date, await fetchMarkets());
+  const q = () => db.from("trip_flight_risk").select("id,total_pct,taken_at").eq("trip_id", trip.id);
+  const base = (await q().not("notified", "is", null).order("taken_at", { ascending: false }).limit(1)).data?.[0]
+    ?? (await q().order("taken_at").limit(1)).data?.[0];
+  const ins = await db.from("trip_flight_risk").insert({ trip_id: trip.id, ...e }).select("id").single();
+  if (ins.error) throw new Error(ins.error.message);
+  const from = base ? Number(base.total_pct) : null;
+  const t = riskText(trip, e, from);
+  const severity = e.total_pct >= 35 ? "warning" : "heads_up";
+  const valid_until = new Date(trip.end_date + "T21:00:00+01:00").toISOString();
+  // An existing board alert follows the numbers every hour, without notifying anyone.
+  await db.from("trip_alerts").update({ ...t, severity, updated_at: new Date().toISOString() })
+    .eq("trip_id", trip.id).eq("key", "flight-risk").eq("active", true);
+  if (from == null || e.total_pct - from < RISK_JUMP) return null;
+  await db.from("trip_alerts").upsert({ trip_id: trip.id, key: "flight-risk", severity, category: "flights", ...t, valid_until, active: true, updated_at: new Date().toISOString() }, { onConflict: "trip_id,key" });
+  const m = e.inputs;
+  return {
+    cand: { key: "flight-risk", severity, category: "flights", ...t, valid_until },
+    riskId: ins.data.id,
+    evidence: {
+      now: { total_pct: e.total_pct, outbound_pct: e.outbound_pct, return_pct: e.return_pct, war_pct: e.war_pct }, previous_pct: from,
+      markets: [...m.ceasefire, ...m.airspace, ...m.airlines].map(({ question, end, yes }) => ({ question, end, yes })),
+    },
+  };
+}
+
 // ---------- test suite (mode "eval") ----------
 async function runEvals(db: SupabaseClient, apiKey: string, only: string[] | null) {
   const t0 = Date.now();
@@ -367,7 +412,7 @@ async function runEvals(db: SupabaseClient, apiKey: string, only: string[] | nul
       const now = new Date(s.now), active = s.active ?? [];
       const ctx: Ctx = {
         db, trip, fc: buildForecast(localDate(now), s.events), plan: s.plan?.({ slope: slope![0], village: village![0] }) ?? [], rest, active,
-        posted: 0, cleared: 0, notes: [], push: [], now, dry: true, board: new Map(active.map((a) => [a.key, { ...a }])),
+        posted: 0, cleared: 0, notes: [], push: [], now, dry: true, board: new Map(active.map((a) => [a.key, { ...a }])), risk: s.risk,
       };
       const recent = (s.recent ?? []).map(({ hours_ago, ...r }) => ({ ...r, sent_at: new Date(+now - hours_ago * 36e5).toISOString() }));
       let summary = "";
@@ -433,6 +478,13 @@ Deno.serve(async (req) => {
       log.cleared += exp.data?.length ?? 0;
       if (today > localDate(new Date(Date.parse(trip.end_date) + 2 * 864e5))) { log.summary = "Trip is over; nothing to watch."; results.push(log); await db.from("alert_runs").insert(log); continue; }
 
+      // Flight risk is recorded every run until the return flight; a failure here never stops the weather check.
+      let risk: Awaited<ReturnType<typeof recordFlightRisk>> = null;
+      if (today <= trip.end_date) {
+        try { risk = await recordFlightRisk(db, trip); }
+        catch (e) { console.error("flight-risk", e); } // the card shows how old the latest estimate is
+      }
+
       const [fc, plan, rest, active, last] = await Promise.all([
         fetchForecast(),
         db.from("plan_nights").select("night,meal,restaurant_id,booked").eq("trip_id", trip.id).then((r) => r.data ?? []),
@@ -443,24 +495,26 @@ Deno.serve(async (req) => {
       log.fingerprint = await fingerprint(fc, plan, active);
       const ageMin = last ? (Date.now() - Date.parse(last.ran_at)) / 6e4 : Infinity;
       const unchanged = last?.fingerprint === log.fingerprint && ageMin < REUSE_HOURS * 60;
+      const ctx: Ctx = { db, trip, fc, plan, rest, active, posted: 0, cleared: 0, notes: [], push: [], now: new Date(), dry: false, board: new Map(), risk: risk?.evidence };
+      const apiKey = Deno.env.get("OPENROUTER_API_KEY");
       if ((trigger === "cron" && unchanged) || (trigger === "manual" && ageMin < MANUAL_GAP_MIN)) {
         log.summary = unchanged ? "No change in the forecast or plan since the last check." : "Checked a few minutes ago.";
       } else {
-        const key = Deno.env.get("OPENROUTER_API_KEY");
-        if (!key) throw new Error("OPENROUTER_API_KEY secret is missing");
-        const ctx: Ctx = { db, trip, fc, plan, rest, active, posted: 0, cleared: 0, notes: [], push: [], now: new Date(), dry: false, board: new Map() };
+        if (!apiKey) throw new Error("OPENROUTER_API_KEY secret is missing");
         log.used_model = true;
-        log.summary = (await runAgent(ctx, key)) || ctx.notes.join(", ") || "No changes.";
+        log.summary = (await runAgent(ctx, apiKey)) || ctx.notes.join(", ") || "No changes.";
         log.posted = ctx.posted; log.cleared += ctx.cleared;
-        if (ctx.push.length) {
-          const runs = await db.from("alert_runs").select("ran_at,push_sent").eq("trip_id", trip.id).not("push_sent", "is", null)
-            .gte("ran_at", new Date(Date.now() - 48 * 36e5).toISOString());
-          const recent = (runs.data ?? []).flatMap((r: Row) => (r.push_sent ?? []).map((p: Row) => ({ ...p, sent_at: r.ran_at })));
-          const g = await gatePushes(ctx, key, ctx.push, recent);
-          log.push_sent = g.sent.map(({ key, severity, category, title, body }) => ({ key, severity, category, title, body }));
-          log.push_held = g.held.map(brief);
-          if (g.sent.length) await notifyPhones(url, trip.id, g.sent.map(({ key, severity, title, body }) => ({ key, severity, title, body })));
-        }
+      }
+      const cands = [...ctx.push, ...(risk ? [risk.cand] : [])];
+      if (cands.length && apiKey) {
+        const runs = await db.from("alert_runs").select("ran_at,push_sent").eq("trip_id", trip.id).not("push_sent", "is", null)
+          .gte("ran_at", new Date(Date.now() - 48 * 36e5).toISOString());
+        const recent = (runs.data ?? []).flatMap((r: Row) => (r.push_sent ?? []).map((p: Row) => ({ ...p, sent_at: r.ran_at })));
+        const g = await gatePushes(ctx, apiKey, cands, recent);
+        log.push_sent = g.sent.map(({ key, severity, category, title, body }) => ({ key, severity, category, title, body }));
+        log.push_held = g.held.map(brief);
+        if (risk) await db.from("trip_flight_risk").update({ notified: g.sent.some((x) => x.key === "flight-risk") }).eq("id", risk.riskId);
+        if (g.sent.length) await notifyPhones(url, trip.id, g.sent.map(({ key, severity, title, body }) => ({ key, severity, title, body })));
       }
     } catch (e) {
       console.error("site-alerts", trip.id, e);

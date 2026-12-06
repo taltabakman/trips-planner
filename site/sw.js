@@ -1,7 +1,7 @@
 // Service worker: makes the planner installable and lets it open offline with the last data it had.
 // Pages: network first, cached copy when offline. Own files: cached, refreshed in the background.
 // Libraries and fonts from CDNs: cached. Supabase, Open-Meteo and the AI are never cached.
-const VERSION = "gazezet-v6";
+const VERSION = "gazezet-v7";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "favicon.ico", "favicon.svg", "basemap.json", "basemap_slopes.json"];
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 

@@ -1044,6 +1044,16 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .al-status{font-size:12px;color:var(--muted);padding:2px 2px 0}
 .al-list details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:6px 2px}
 .al-list details[open] summary{margin-bottom:8px}.al-list details>.al-card+.al-card{margin-top:10px}
+.fr-card{--sev:var(--b);padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;gap:10px}
+.fr-card[data-level="mid"]{--sev:#e39a12}.fr-card[data-level="high"]{--sev:var(--r)}
+.fr-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.fr-top h3{margin:0;font:700 15px/1.3 var(--body)}
+.fr-big{text-align:right;line-height:1.1}.fr-big b{display:block;font:800 26px/1 var(--body);color:var(--sev)}.fr-big span{font-size:11px;color:var(--muted)}
+.fr-rows{display:grid;gap:4px;font-size:13.5px}.fr-rows div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:4px}
+.fr-rows b{font-variant-numeric:tabular-nums}
+.fr-spark{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}.fr-spark svg{flex:1;height:34px;min-width:0}
+.fr-spark path{fill:none;stroke:var(--sev);stroke-width:2;vector-effect:non-scaling-stroke}.fr-spark .area{fill:color-mix(in srgb,var(--sev) 14%,transparent);stroke:none}
+.fr-card details summary{padding:0}.fr-card details p,.fr-card details li{font-size:13px;line-height:1.45;color:var(--fg);margin:6px 0 0}.fr-card details ul{margin:4px 0 0;padding-left:18px}
 @media (max-width:520px){.al-fab{width:38px;height:38px;border-radius:12px}.al-fab svg{width:20px;height:20px}.top-actions{gap:6px}}
 @media (max-width:420px){.topline{gap:8px}.lg-row{gap:7px}.lg-row>svg{width:38px;height:38px}.al-fab{width:36px;height:36px}.top-actions{gap:5px}#aiFab{padding:9px 10px 9px 8px;gap:6px}}
 @media (prefers-reduced-motion:reduce){.al-fab.ring svg,.ai-iconbtn.spin svg{animation:none}}
@@ -2188,7 +2198,31 @@ function wireWeather(){["#wxChip","#wxStrip"].forEach(id=>$(id).onclick=()=>wxOp
   wxLoad().then(()=>{const last=WX.village.daily.time.slice(-1)[0];if(TRIP_DAYS.some(d=>dkey(d)>last))wxClimate().then(()=>renderWeek()).catch(()=>{})}).catch(()=>{})}
 
 /* ---------- Mountain alerts (written hourly by the site-alerts agent) ---------- */
-const AL_ICON={snow:"❄️",wind:"💨",cold:"🥶",sun:"☀️",visibility:"🌫️",avalanche:"⚠️",travel:"🚗",plan:"🍽️",other:"🏔️"};
+const AL_ICON={snow:"❄️",wind:"💨",cold:"🥶",sun:"☀️",visibility:"🌫️",avalanche:"⚠️",travel:"🚗",plan:"🍽️",flights:"✈️",other:"🏔️"};
+/* Flight risk: chance that Israel–Iran fighting cancels our flights, recorded hourly by site-alerts from Polymarket prices. */
+let frNow=null,frHist=[];
+const frDay=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"});
+const frPct=x=>(Math.round(Number(x)*10)/10)+"%";
+function frSpark(){const h=frHist;if(h.length<2)return"";const W=200,H=34,t0=Date.parse(h[0].taken_at),t1=Date.parse(h[h.length-1].taken_at)||t0+1,
+    mx=Math.max(10,...h.map(r=>+r.total_pct))*1.15,X=r=>((Date.parse(r.taken_at)-t0)/Math.max(1,t1-t0)*W).toFixed(1),Y=r=>(H-(+r.total_pct)/mx*H).toFixed(1);
+  const line=h.map((r,i)=>(i?"L":"M")+X(r)+" "+Y(r)).join(" ");
+  const day=h.filter(r=>Date.parse(r.taken_at)<=Date.parse(frNow.taken_at)-864e5).pop(),d=day?Math.round((frNow.total_pct-day.total_pct)*10)/10:null;
+  const days=Math.max(1,Math.round((t1-t0)/864e5));
+  return `<div class="fr-spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Trend over the last ${days} days"><path class="area" d="${line} L${W} ${H} L0 ${H} Z"/><path d="${line}"/></svg><span>${days} day${days>1?"s":""}${d!=null?` · ${d>0?"+":""}${d} pts in 24 h`:""}</span></div>`}
+function frCard(){if(!frNow||!TRIP||dkey(new Date())>TRIP.end_date)return"";const r=frNow,m=r.inputs||{},lv=r.total_pct>=35?"high":r.total_pct>=15?"mid":"low";
+  const fut=a=>(a||[]).filter(x=>Date.parse(x.end)>Date.now());
+  const mk=[...fut(m.ceasefire).slice(-3),...fut(m.airspace),...fut(m.airlines)].map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.question)}</a> Yes ${Math.round(x.yes*1000)/10}% <span class="al-meta">($${Math.round(x.volume/1000)}k traded)</span></li>`).join("");
+  return `<article class="fr-card" data-level="${lv}"><div class="fr-top"><div class="al-ico" aria-hidden="true">✈️</div>
+    <div><h3>Flights and the Iran–Israel risk</h3><div class="al-meta">From prediction markets · updated ${esc(aiWhen(r.taken_at))}</div></div>
+    <div class="fr-big"><b>${frPct(r.total_pct)}</b><span>chance fighting<br>cancels a flight</span></div></div>
+    ${frSpark()}
+    <div class="fr-rows"><div><span>Outbound ${esc(frDay(TRIP.start_date))} cancelled</span><b>${frPct(r.outbound_pct)}</b></div>
+      <div><span>Return ${esc(frDay(TRIP.end_date))} disrupted</span><b>${frPct(r.return_pct)}</b></div>
+      <div><span>Fighting resumes before ${esc(frDay(TRIP.end_date))}</span><b>${frPct(r.war_pct)}</b></div></div>
+    <details><summary>How this is worked out</summary>
+      <p>The “ceasefire continues through…” markets give the chance that Israel and Iran are still not fighting on each date. In June 2025 Israel’s airspace was shut for about ${m.closure_days||12} days and Israeli airlines flew only rescue flights. So the outbound flight is at risk if fighting starts in the ${m.closure_days||12} days before it, and the return if fighting starts during the trip, with about ${Math.round((m.cancel_if_closed||.9)*100)}% of flights cancelled while the airspace is shut.</p>
+      <p>These are betting prices, not airline forecasts, and some markets trade little. Foreign airlines stay away for weeks longer than Israeli ones. Updated every hour; a rise of 10 points or more is sent to phones.</p>
+      <ul>${mk}</ul></details></article>`}
 const AL_SEV={warning:["Warning",0],heads_up:["Heads-up",1],info:["Info",2]};
 let alRows=[],alRun=null,alSeenKey="",alSeen="",alBusy=false,alTimer=null;
 function alUntil(iso){if(!iso)return"";const d=new Date(iso);const z={timeZone:"Europe/Paris"};return" · until "+d.toLocaleDateString("en-GB",{...z,weekday:"short",day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-GB",{...z,hour:"2-digit",minute:"2-digit"})+" resort time"}
@@ -2204,13 +2238,15 @@ function alRender(){const act=alRows.filter(a=>a.active).sort((x,y)=>(AL_SEV[x.s
   const runTxt=alRun?`Last checked ${aiWhen(alRun.ran_at)}${alRun.error?" (the check failed, will retry next hour)":""}`:"Not checked yet";
   $("#alSub").textContent=runTxt+" · every hour";if(typeof wxChip==="function")wxChip();
   if($("#alPanel").hidden)return;
-  $("#alList").innerHTML=(act.length?act.map(a=>alCard(a,a.updated_at>alSeen)).join(""):`<div class="al-empty"><div class="big" aria-hidden="true">🏔️</div><b>All clear</b><span>Nothing to flag on the mountain right now.</span></div>`)
+  $("#alList").innerHTML=frCard()+(act.length?act.map(a=>alCard(a,a.updated_at>alSeen)).join(""):`<div class="al-empty"><div class="big" aria-hidden="true">🏔️</div><b>All clear</b><span>Nothing to flag on the mountain right now.</span></div>`)
     +(alRun&&alRun.summary?`<div class="al-status">Agent’s last note: ${esc(alRun.summary)}</div>`:"")
     +(old.length?`<details><summary>Earlier alerts (${old.length})</summary>${old.map(a=>alCard(a,false)).join("")}</details>`:"")}
 async function alLoad(){if(!TRIP)return;
-  const[a,r]=await Promise.all([sb.from("trip_alerts").select("id,key,severity,category,title,body,valid_until,active,created_at,updated_at").eq("trip_id",TRIP.id).order("updated_at",{ascending:false}).limit(40),
-    sb.from("alert_runs").select("ran_at,used_model,summary,error").eq("trip_id",TRIP.id).order("ran_at",{ascending:false}).limit(1)]);
-  if(a.error)return;const before=alRows.filter(x=>x.active&&x.updated_at>alSeen).length;
+  const[a,r,f]=await Promise.all([sb.from("trip_alerts").select("id,key,severity,category,title,body,valid_until,active,created_at,updated_at").eq("trip_id",TRIP.id).order("updated_at",{ascending:false}).limit(40),
+    sb.from("alert_runs").select("ran_at,used_model,summary,error").eq("trip_id",TRIP.id).order("ran_at",{ascending:false}).limit(1),
+    sb.from("trip_flight_risk").select("taken_at,total_pct,outbound_pct,return_pct,war_pct,inputs").eq("trip_id",TRIP.id).gte("taken_at",new Date(Date.now()-14*864e5).toISOString()).order("taken_at",{ascending:false}).limit(400)]);
+  if(a.error)return;
+  if(!f.error&&f.data&&f.data.length){frNow=f.data[0];frHist=f.data.map(({taken_at,total_pct})=>({taken_at,total_pct})).reverse()}const before=alRows.filter(x=>x.active&&x.updated_at>alSeen).length;
   alRows=a.data||[];alRun=(r.data&&r.data[0])||alRun;alRender();
   const after=alRows.filter(x=>x.active&&x.updated_at>alSeen).length;
   if(after>before&&$("#alPanel").hidden){const f=$("#alFab");f.classList.remove("ring");void f.offsetWidth;f.classList.add("ring")}}

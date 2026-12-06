@@ -107,10 +107,10 @@ Each run records what was sent and what was held, with the reason, in `alert_run
 
 ### Test suite
 
-`supabase/functions/site-alerts/evals.ts` holds 13 scenarios. Each one fixes the clock and builds a made-up forecast
+`supabase/functions/site-alerts/evals.ts` holds 15 scenarios. Each one fixes the clock and builds a made-up forecast
 (for example a 35 cm storm tomorrow, 100 km/h wind on a slope-lunch day, a storm a month before the trip, or the same
-storm an hour after its notification). Eight scenarios run the whole agent and judge. Five give the judge ready-made
-candidates, some of them deliberately wrong (wrong day, inflated severity, reworded duplicate). Nothing is written to the
+storm an hour after its notification). Eight scenarios run the whole agent and judge. Seven give the judge ready-made
+candidates, some of them deliberately wrong (wrong day, inflated severity, reworded duplicate, an overstated flight-risk alert). Nothing is written to the
 board or sent to phones.
 
 Run it from the Supabase SQL editor after any change to the prompts or models:
@@ -121,6 +121,24 @@ select public.run_alert_evals(array['storm-tomorrow','judge-duplicate']);  -- so
 -- a minute or two later:
 select ran_at, passed, total, seconds, results from public.alert_evals order by id desc limit 1;
 ```
+
+### Flight risk (Iran–Israel)
+
+The top of the alerts board shows the chance that Israel–Iran fighting cancels the group's flights (Israeli airline,
+out on the trip's first day, back on its last), with a 14-day trend line.
+
+- Every hourly `site-alerts` run, up to the return day, reads Polymarket's public prices (no key) in
+  `supabase/functions/site-alerts/flight-risk.ts` and stores one row in `trip_flight_risk`. Members can read it.
+- **Model:** the "Israel x Iran ceasefire continues through <date>?" markets give the chance there is still no
+  fighting on each date. In June 2025 Israel's airspace was shut for about 12 days (`CLOSURE_DAYS`) and Israeli airlines
+  cancelled nearly everything (`CANCEL_IF_CLOSED` = 0.9). So the outbound flight is at risk if fighting starts in the 12
+  days before it, and the return if fighting starts during the trip. "Israeli airspace closed by…" and "Major airlines
+  suspend Ben Gurion flights by…" are shown as cross-checks.
+- **Notifications:** when the estimate rises 10 points or more since the last one the judge reviewed, a `flight-risk`
+  alert (category `flights`) goes on the board and through the judge to phones. It becomes a warning at 35% or more.
+  `trip_flight_risk.notified` records the judge's decision.
+- These are betting prices, not airline forecasts. Foreign airlines stay away from Tel Aviv for weeks longer, so the
+  numbers understate the risk for them.
 
 ## Weather
 

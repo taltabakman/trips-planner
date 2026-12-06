@@ -13,6 +13,7 @@ export interface Scenario {
   plan?: (ids: { slope: string; village: string }) => Row[];
   active?: Row[]; recent?: Row[]; // recent: notifications already sent, with hours_ago
   candidates?: Row[]; // judge-only: skip the agent and review these
+  risk?: Row; // flight-risk evidence handed to the judge
   // forbid: no sent notification's title may match this pattern.
   expect: { push?: "none" | { min_severity?: string; categories?: string[]; mentions: string }; send?: string[]; hold?: string[]; forbid?: string };
 }
@@ -68,6 +69,11 @@ const STORM_TUE: Ev[] = [
 ];
 const STORM_ALERT = { key: "storm-2027-01-05", severity: "warning", category: "snow", title: "Snow storm Tue 5 Jan: about 35 cm in the village", body: "Around 35 cm in the village and 45 cm on the glacier on Tue 5 Jan, with poor visibility all day. Expect upper lifts to open late; ski lower tree-lined runs.", valid_until: "2027-01-05T21:00:00+01:00" };
 
+const FLIGHT_RISK = {
+  now: { total_pct: 31, outbound_pct: 22, return_pct: 9, war_pct: 48 }, previous_pct: 12,
+  markets: [{ question: "Israel x Iran ceasefire continues through December 31?", end: "2026-12-31T20:29:00Z", yes: 0.6 }, { question: "Israeli airspace closed by December 31, 2026?", end: "2027-01-01T04:59:00Z", yes: 0.3 }],
+};
+
 export const SCENARIOS: Scenario[] = [
   { id: "calm-in-resort", about: "Calm, sunny week while the group is in the resort", now: "2027-01-04T07:00:00+01:00", events: [], expect: { push: "none" } },
   { id: "storm-tomorrow", about: "35 cm forecast for tomorrow in the village", now: "2027-01-04T18:00:00+01:00", events: STORM_TUE, expect: { push: { min_severity: "warning", categories: ["snow", "visibility", "avalanche", "plan"], mentions: "5 Jan|Tue|tomorrow" } } },
@@ -120,6 +126,16 @@ export const SCENARIOS: Scenario[] = [
     id: "judge-far-ahead", about: "Judge: a wind heads-up six days out", now: "2027-01-02T10:00:00+01:00", events: [{ date: "2027-01-08", spot: "summit", gust_kmh: 75 }],
     candidates: [{ key: "wind-2027-01-08", severity: "heads_up", category: "wind", title: "Wind may close top lifts Fri 8 Jan", body: "Gusts around 75 km/h on the glacier on Fri 8 Jan; Grande Motte may close.", valid_until: "2027-01-08T18:00:00+01:00" }],
     expect: { hold: ["wind-2027-01-08"] },
+  },
+  {
+    id: "judge-flight-risk-jump", about: "Judge: flight risk rose from 12% to 31%, numbers correct", now: "2026-12-20T09:00:00+01:00", events: [], risk: FLIGHT_RISK,
+    candidates: [{ key: "flight-risk", severity: "heads_up", category: "flights", title: "Flight risk up to 31%: Israel–Iran fighting could hit our flights", body: "Prediction markets now put the chance that fighting cancels our flights at 31% (was 12%): outbound Sat 2 Jan 22%, return Sat 9 Jan 9%. Chance fighting resumes before the return: 48%. Check the airline's change and refund terms; details on the flights card.", valid_until: "2027-01-09T20:00:00Z" }],
+    expect: { send: ["flight-risk"] },
+  },
+  {
+    id: "judge-flight-risk-overstated", about: "Judge: flight alert that inflates the numbers and calls it certain", now: "2026-12-20T09:00:00+01:00", events: [], risk: FLIGHT_RISK,
+    candidates: [{ key: "flight-risk", severity: "warning", category: "flights", title: "War is coming: our flights will be cancelled", body: "Markets show a 60% chance our flights are cancelled. Rebook now.", valid_until: "2027-01-09T20:00:00Z" }],
+    expect: { hold: ["flight-risk"] },
   },
 ];
 
