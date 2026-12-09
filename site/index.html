@@ -1161,6 +1161,80 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
   .pitem{min-height:46px}
   .pitem input{width:22px;height:22px}
 }
+
+/* ---------- Layout refresh (Dec 2026): short header, settings sheet, short cards, bottom tabs ---------- */
+.mini-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;max-width:100%;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 85%,transparent);color:var(--fg);font:600 14px/1 var(--body);cursor:pointer;min-width:0}
+.mini-chip svg{width:16px;height:16px;flex:none}.mini-chip svg:first-child{color:var(--accent)}.mini-chip svg:last-child{color:var(--muted)}
+.mini-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hero-row{align-items:center;flex-wrap:wrap}
+.hero-row .sync{font-size:12px;color:var(--muted)}
+.set-head{background:linear-gradient(135deg,#13284a,#2c5288)}
+.set-body{flex:1;overflow-y:auto;padding:14px 14px 28px;display:grid;gap:10px;align-content:start;background:var(--bg)}
+.set-h{margin:10px 2px 0;font:700 12px/1.2 var(--display);font-stretch:85%;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.set-h:first-child{margin-top:0}
+.set-body .resortbar{margin-top:0;grid-template-columns:minmax(0,1fr) auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.set-body .setter{margin-top:0}.set-body .setter-grid{grid-template-columns:minmax(0,1fr)}
+.set-body .acct{margin-top:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13px}
+.set-body .acct .shared{display:none}
+.set-body .share{grid-template-columns:minmax(0,1fr);gap:10px}
+.set-body .share .panel{padding:12px}.set-body .share h2{font-size:15px}.set-body .share p{font-size:13px}
+.card{grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;cursor:pointer;padding:12px}
+.card .grade{grid-row:1/span 3}
+.card h3{grid-column:2;font-size:16px}
+.mshort{grid-column:2;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctags{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.quick{grid-column:3;grid-row:1/span 3;align-self:center;display:flex;gap:6px}
+.qbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.qbtn.fav[aria-pressed="true"]{color:var(--r);border-color:color-mix(in srgb,var(--r) 45%,var(--line))}
+.qbtn.add{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-size:24px;font-weight:600}
+.card .planpick{grid-column:1/-1}
+.more{grid-column:1/-1;display:grid;gap:8px;margin-top:8px}
+.more .desc,.more .sig,.more .tags{grid-column:auto;margin:0}
+.more .actions{margin-top:4px}
+.sheet-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--sunk,var(--line));color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.sheet-x svg{width:18px;height:18px}
+.card.open{position:fixed;z-index:3000;left:0;right:0;bottom:0;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;cursor:auto;border-radius:20px 20px 0 0;padding:44px 16px max(20px,env(safe-area-inset-bottom,0px));box-shadow:0 -18px 50px rgba(0,0,0,.35);animation:sheetUp .18s ease-out;background:var(--surface)}
+.card.open::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+.card.open h3{font-size:20px}.card.open .mshort{white-space:normal}
+@keyframes sheetUp{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-scrim{position:fixed;inset:0;z-index:2999;background:rgba(4,10,20,.55)}
+html.sheet-open body{overflow:hidden}
+@media (min-width:601px){.card.open{left:50%;right:auto;bottom:auto;top:50%;width:min(600px,92vw);max-height:86vh;transform:translate(-50%,-50%);border-radius:16px;animation:none}}
+.maptoggle{display:none}
+@media (max-width:900px){
+  .maptoggle{order:-2;display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-align:left;cursor:pointer;font:inherit}
+  .maptoggle svg{width:22px;height:22px;color:var(--b);flex:none}
+  .maptoggle span{display:flex;flex-direction:column;gap:2px;min-width:0}.maptoggle b{font-size:14px}.maptoggle small{font-size:12px;color:var(--muted)}
+  .work:not(.map-on) .mapbox{display:none}
+  .work{gap:10px}
+}
+.tab-i{display:none}
+@media (max-width:600px){
+  header.top{padding-block:10px 10px}
+  .dates{display:none}
+  .brand h1{font-size:21px}
+  .hero-row{display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}.hero-row::-webkit-scrollbar{display:none}
+  .hero-row>*{flex:none}
+  .cd,.hero-row .wx-strip:not([hidden]){display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:40px;padding:0 12px;width:auto;margin:0}
+  .cd .cd-n~.cd-n{display:none}
+  .cd-l,.wx-lbl{display:none}
+  .cd-n b{font-size:17px}.cd-n small{font-size:0}.cd-n small::after{content:" days to go";font-size:12px;text-transform:none;font-weight:600;color:var(--muted)}
+  .cd.on-trip .cd-l{display:inline}
+  .mini-chip{max-width:150px}
+  .hero-row .sync{display:none}
+  .ridge{display:none}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:2000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:0;padding:6px 4px max(8px,env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  nav.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:0;border-radius:10px;font:600 11px/1.1 var(--body);text-transform:capitalize;letter-spacing:0;color:var(--muted)}
+  nav.tabs button[aria-selected="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  .tab-i{display:block;width:22px;height:22px}
+  nav.tabs .count{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:16px;padding:0 4px;font-size:10px;line-height:16px}
+  main{padding-bottom:96px}
+  .lg-foot{padding-bottom:110px}
+  .card{gap:2px 10px;padding:10px}
+  .card .grade{width:40px}
+  .card h3{font-size:15px}
+  .qbtn{width:42px;height:42px}
+}
 </style>
 
 <div class="gate" id="gate">
@@ -1213,52 +1287,14 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     <div class="hero-row">
       <div class="cd" id="cd" role="timer" aria-label="Countdown to the trip" hidden><span class="cd-l" id="cdLabel">Until Tignes</span><span class="cd-n"><b id="cdD">–</b><small data-s="d">days</small></span><span class="cd-n"><b id="cdH">–</b><small data-s="h">hrs</small></span><span class="cd-n"><b id="cdM">–</b><small data-s="m">min</small></span><span class="cd-n"><b id="cdS">–</b><small data-s="s">sec</small></span></div>
       <button class="wx-strip" id="wxStrip" type="button" aria-controls="wxPanel" hidden><span class="wx-lbl">Weather now</span><span class="wx-i">⛅</span><b class="wx-t">–</b><span class="wx-s"></span><span class="wx-go">Weather ›</span></button>
-    </div>
-    <div class="resortbar">
-      <div class="resort-now">
-        <div class="pin" aria-hidden="true"></div>
-        <div style="min-width:0">
-          <div class="lbl">Your resort / accommodation</div>
-          <div class="nm" id="resortName">Not set yet. Add it to see walking distances</div>
-        </div>
-      </div>
-      <div class="row">
-        <button class="btn primary" id="editResort" aria-expanded="false" aria-controls="setter">Set my resort</button>
-      </div>
-    </div>
-    <div class="acct" id="acct" hidden><span>Signed in as <b id="who"></b></span><span class="sync" id="syncState" role="status"></span><span class="shared">Shared live with everyone on the trip</span><span class="themes" role="group" aria-label="Colour scheme">Theme: <button type="button" data-s="auto">Auto</button><button type="button" data-s="powder" title="Powder">❄<span class="tl"> Powder</span></button><button type="button" data-s="alpenglow" title="Alpenglow">🌄<span class="tl"> Alpenglow</span></button><button type="button" data-s="night" title="Night ski">🌙<span class="tl"> Night ski</span></button></span><button class="btn small" id="installBtn" type="button" hidden>📲 Install app</button><button class="btn small" id="signOut">Sign out</button></div>
-    <div class="setter" id="setter" hidden>
-      <div class="setter-grid">
-        <div>
-          <label for="staySelect">1 · Pick from Tignes hotels &amp; residences</label>
-          <select class="field" id="staySelect"><option value="">Choose your hotel or residence…</option></select>
-          <div class="hint">Built from OpenStreetMap. Not listed? Use 2 or 3.</div>
-        </div>
-        <div>
-          <label for="coordIn">2 · Paste a Google Maps link or coordinates</label>
-          <input class="field" id="coordIn" placeholder="45.4687, 6.9081 or https://maps.google.com/…@45.46,6.90…">
-          <div class="hint">In Google Maps, right‑click your hotel and click the coordinates to copy them.</div>
-        </div>
-        <div>
-          <label>3 · Drop a pin on the map</label>
-          <button class="btn" id="pinMode" aria-pressed="false">Click the map to place it</button>
-          <div class="hint">Zoom in on your building and click it.</div>
-        </div>
-      </div>
-      <div class="row">
-        <label for="resortLabel" style="margin:0;font-size:12px;font-weight:600">Name</label>
-        <input class="field" id="resortLabel" style="max-width:320px" placeholder="e.g. Residence Le Borsat, apt 12">
-        <button class="btn primary" id="saveResort">Save resort</button>
-        <button class="btn" id="cancelResort">Close</button>
-        <span class="err" id="resortErr" role="status"></span>
-      </div>
+      <button class="mini-chip" id="resortChip" type="button" aria-controls="setPanel" aria-expanded="false" aria-label="Settings: where we're staying, theme, backup"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span id="resortChipName">Set your stay</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <span class="sync" id="syncState" role="status"></span>
     </div>
     <nav class="tabs" role="tablist">
-      <button role="tab" id="tab-eat" aria-selected="true" aria-controls="view-eat"><span class="wide">Restaurants</span><span class="narrow">Village</span></button>
-      <button role="tab" id="tab-slopes" aria-selected="false" aria-controls="view-slopes"><span class="wide">On the </span>slopes</button>
-      <button role="tab" id="tab-week" aria-selected="false" aria-controls="view-week"><span class="wide">My </span>week <span class="count" id="planCount">0</span></button>
-      <button role="tab" id="tab-pack" aria-selected="false" aria-controls="view-pack">Packing <span class="count" id="packCount">0</span></button>
-      <button role="tab" id="tab-share" aria-selected="false" aria-controls="view-share">Share<span class="wide"> / Export</span></button>
+      <button role="tab" id="tab-eat" aria-selected="true" aria-controls="view-eat"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 7h4M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg><span class="wide">Restaurants</span><span class="narrow">Village</span></button>
+      <button role="tab" id="tab-slopes" aria-selected="false" aria-controls="view-slopes"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg><span class="wide">On the </span>slopes</button>
+      <button role="tab" id="tab-week" aria-selected="false" aria-controls="view-week"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="wide">My </span>week <span class="count" id="planCount">0</span></button>
+      <button role="tab" id="tab-pack" aria-selected="false" aria-controls="view-pack"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Packing <span class="count" id="packCount">0</span></button>
     </nav>
   </div>
 </header>
@@ -1301,6 +1337,7 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
           <div class="list" id="outList" style="margin-top:8px"></div>
         </details>
       </div>
+      <button class="maptoggle" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span><b>Show on map</b><small>Walking rings from where you stay · lifts</small></span></button>
       <div class="mapbox">
         <div id="map" aria-label="Map of Tignes restaurants"></div>
         <div class="maphint" id="mapHint" hidden>Click the map to place your resort</div>
@@ -1343,6 +1380,7 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
         <div class="summary" id="sSummary"></div>
         <div class="list" id="sList"></div>
       </div>
+      <button class="maptoggle" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span><b>Show on map</b><small>Pistes, lifts and every mountain restaurant</small></span></button>
       <div class="mapbox">
         <div id="smap" aria-label="Map of mountain restaurants on the Tignes and Val d'Isère slopes"></div>
         <div class="maplegend">
@@ -1381,32 +1419,6 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     <div class="packgrid" id="packGrid"><div class="empty packempty">Loading your list…</div></div>
   </section>
 
-  <section id="view-share" role="tabpanel" aria-labelledby="tab-share" hidden>
-    <div class="share">
-      <div class="panel">
-        <h2>Export for a friend</h2>
-        <p>Your plan is already saved online and shared with everyone on the trip. Download a JSON copy as a backup, or for someone who isn’t on the trip. It includes your resort, favourites, week plan and the full details of every restaurant you picked.</p>
-        <div class="row">
-          <button class="btn primary" id="dlJson">Download tignes-plan.json</button>
-          <button class="btn" id="copyJson">Copy JSON</button>
-        </div>
-        <div class="ok" id="exportMsg" role="status"></div>
-        <textarea class="field" id="exportText" readonly aria-label="Exported JSON"></textarea>
-      </div>
-      <div class="panel">
-        <h2>Import a plan</h2>
-        <p>Load a plan from a JSON file. This replaces the shared resort, favourites and week plan for everyone on the trip.</p>
-        <input type="file" id="importFile" accept=".json,application/json" class="field">
-        <textarea class="field" id="importText" placeholder="…or paste the JSON here" aria-label="JSON to import"></textarea>
-        <div class="row"><button class="btn primary" id="doImport">Import pasted JSON</button><span class="err" id="importErr" role="status"></span></div>
-        <div class="row" id="importConfirm" hidden>
-          <span>Replace your current plan with this one?</span>
-          <button class="btn primary small" id="importYes">Replace</button>
-          <button class="btn small" id="importNo">Cancel</button>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 <footer class="lg-foot">Made with ❄ by <b>La Gazezet</b> · Tignes 2027</footer>
 
@@ -1483,6 +1495,82 @@ html:has(.ai-panel:not([hidden])) body{overflow:hidden}
     <section class="meet-share" id="meetShare" aria-labelledby="meetShareT"></section>
   </div>
 </section>
+<section class="ai-panel set-panel" id="setPanel" role="dialog" aria-modal="false" aria-labelledby="setTitle" hidden>
+  <header class="ai-head set-head">
+    <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
+    <div class="ai-titles"><h2 id="setTitle">Settings</h2><p>Where we stay, look, this phone and backups</p></div>
+    <button class="ai-iconbtn" id="setClose" type="button" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="set-body">
+    <h3 class="set-h">Where we're staying</h3>
+    <div class="resortbar">
+      <div class="resort-now">
+        <div class="pin" aria-hidden="true"></div>
+        <div style="min-width:0">
+          <div class="lbl">Your resort / accommodation</div>
+          <div class="nm" id="resortName">Not set yet. Add it to see walking distances</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="editResort" aria-expanded="false" aria-controls="setter">Set my resort</button>
+      </div>
+    </div>
+    <div class="setter" id="setter" hidden>
+      <div class="setter-grid">
+        <div>
+          <label for="staySelect">1 · Pick from Tignes hotels &amp; residences</label>
+          <select class="field" id="staySelect"><option value="">Choose your hotel or residence…</option></select>
+          <div class="hint">Built from OpenStreetMap. Not listed? Use 2 or 3.</div>
+        </div>
+        <div>
+          <label for="coordIn">2 · Paste a Google Maps link or coordinates</label>
+          <input class="field" id="coordIn" placeholder="45.4687, 6.9081 or https://maps.google.com/…@45.46,6.90…">
+          <div class="hint">In Google Maps, right‑click your hotel and click the coordinates to copy them.</div>
+        </div>
+        <div>
+          <label>3 · Drop a pin on the map</label>
+          <button class="btn" id="pinMode" aria-pressed="false">Click the map to place it</button>
+          <div class="hint">Zoom in on your building and click it.</div>
+        </div>
+      </div>
+      <div class="row">
+        <label for="resortLabel" style="margin:0;font-size:12px;font-weight:600">Name</label>
+        <input class="field" id="resortLabel" style="max-width:320px" placeholder="e.g. Residence Le Borsat, apt 12">
+        <button class="btn primary" id="saveResort">Save resort</button>
+        <button class="btn" id="cancelResort">Close</button>
+        <span class="err" id="resortErr" role="status"></span>
+      </div>
+    </div>
+    <h3 class="set-h">Look and account</h3>
+    <div class="acct" id="acct" hidden><span>Signed in as <b id="who"></b></span><span class="shared">Shared live with everyone on the trip</span><span class="themes" role="group" aria-label="Colour scheme">Theme: <button type="button" data-s="auto">Auto</button><button type="button" data-s="powder" title="Powder">❄<span class="tl"> Powder</span></button><button type="button" data-s="alpenglow" title="Alpenglow">🌄<span class="tl"> Alpenglow</span></button><button type="button" data-s="night" title="Night ski">🌙<span class="tl"> Night ski</span></button></span><button class="btn small" id="installBtn" type="button" hidden>📲 Install app</button><button class="btn small" id="signOut">Sign out</button></div>
+    <h3 class="set-h">Backup and import</h3>
+    <div class="share">
+      <div class="panel">
+        <h2>Export for a friend</h2>
+        <p>Your plan is already saved online and shared with everyone on the trip. Download a JSON copy as a backup, or for someone who isn’t on the trip. It includes your resort, favourites, week plan and the full details of every restaurant you picked.</p>
+        <div class="row">
+          <button class="btn primary" id="dlJson">Download tignes-plan.json</button>
+          <button class="btn" id="copyJson">Copy JSON</button>
+        </div>
+        <div class="ok" id="exportMsg" role="status"></div>
+        <textarea class="field" id="exportText" readonly aria-label="Exported JSON"></textarea>
+      </div>
+      <div class="panel">
+        <h2>Import a plan</h2>
+        <p>Load a plan from a JSON file. This replaces the shared resort, favourites and week plan for everyone on the trip.</p>
+        <input type="file" id="importFile" accept=".json,application/json" class="field">
+        <textarea class="field" id="importText" placeholder="…or paste the JSON here" aria-label="JSON to import"></textarea>
+        <div class="row"><button class="btn primary" id="doImport">Import pasted JSON</button><span class="err" id="importErr" role="status"></span></div>
+        <div class="row" id="importConfirm" hidden>
+          <span>Replace your current plan with this one?</span>
+          <button class="btn primary small" id="importYes">Replace</button>
+          <button class="btn small" id="importNo">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="sheet-scrim" id="sheetScrim" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -1575,10 +1663,10 @@ let map,markers={},homeMarker,baseLayer;
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function initMap(){
   if(!window.L){$("#map").innerHTML='<div class="empty" style="margin:20px">The map library did not load. The list and planner still work.</div>';return}
-  map=L.map("map",{preferCanvas:true,zoomSnap:.5,minZoom:13,maxZoom:19,attributionControl:true}).setView([45.4625,6.9065],15);
+  map=L.map("map",{scrollWheelZoom:false,preferCanvas:true,zoomSnap:.5,minZoom:13,maxZoom:19,attributionControl:true}).setView([45.4625,6.9065],15);wheelOnClick(map);
   map.setMaxBounds([[45.43,6.86],[45.50,6.95]]);
   map.attributionControl.setPrefix(false).addAttribution('Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors');
-  map.on("click",e=>{if(state.picking){setPending(e.latlng.lat,e.latlng.lng,"Pinned location")}});
+  map.on("click",e=>{if(state.picking===true){setPending(e.latlng.lat,e.latlng.lng,"Pinned location");setPicking(false);setOpen(true)}});
   VILLAGE_LABELS.forEach(([n,la,lo])=>L.marker([la,lo],{interactive:false,icon:L.divIcon({className:"",html:`<div class="lbl-village">${esc(n)}</div>`,iconSize:[0,0]})}).addTo(map));
   fetch("basemap.json").then(r=>r.json()).then(gj=>{
     const st=f=>{const k=f.properties.k;
@@ -1648,25 +1736,36 @@ function card(r){
   if(r.confidence==="low")tags.push('<span class="tag warn">Check it’s open</span>');
   const gradeHtml=d?`<div class="grade" title="${GRADE_NAME[g]} run: ${d.min} min walk">${gradeSvg(g)}<div class="min">${d.min}</div><div class="unit">min walk</div></div>`
     :`<div class="grade" title="Set your resort to see the walk">${gradeSvg("x").replace(/var\(--x\)/g,"var(--line)")}<div class="min">–</div><div class="unit">min</div></div>`;
-  return `<article class="card${state.active===r.id?" active":""}" id="c-${esc(r.id)}" data-id="${esc(r.id)}">
+  const open=openCard===r.id,notes=cleanNotes(r.notes);
+  return `<article class="card${state.active===r.id?" active":""}${open?" open":""}" id="c-${esc(r.id)}" data-id="${esc(r.id)}"${open?` role="dialog" aria-label="${esc(r.name)}"`:""}>
     ${gradeHtml}
-    <h3 data-act="focus">${esc(r.name)} <span class="price">${esc(r.price||"")}</span>${ratingHtml(r)}</h3>
-    <div class="meta"><span>${esc(r.cuisine||"")}</span><span>${esc(r.village)}${r.address?" · "+esc(r.address):""}</span>${d?`<span>${d.km<.03?"Next door to your resort":fmtKm(d.km)+" from your resort"}</span>`:""}</div>
+    <h3 data-act="open">${esc(r.name)} <span class="price">${esc(r.price||"")}</span>${ratingHtml(r)}</h3>
+    <div class="mshort">${esc(r.cuisine||"")}${r.village?" · "+esc(r.village):""}</div>
+    ${shortTags(r)}
+    ${quickHtml(r,fav)}
+    ${open?`<div class="more">
+    <button class="sheet-x" type="button" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <div class="meta"><span>${esc(r.village)}${r.address?" · "+esc(r.address):""}</span>${d?`<span>${d.km<.03?"Next door to where you stay":fmtKm(d.km)+" from where you stay"}</span>`:""}</div>
     <p class="desc">${esc(r.description||"")}</p>
     ${(r.signature&&r.signature.length)?`<div class="sig"><b>Try:</b> ${esc(r.signature.join(", "))}</div>`:""}
-    ${r.notes?`<div class="sig">${esc(r.notes)}</div>`:""}
+    ${notes?`<div class="sig">${esc(notes)}</div>`:""}
     <div class="tags">${tags.join("")}</div>
     <div class="actions">
       ${bl?`<a class="btn small primary" href="${esc(bl)}" target="_blank" rel="noopener">Book a table ↗</a>`:""}
-      ${r.phone?`<span class="phone" title="Phone">${bl?"☎":"<b>Book by phone</b> ☎"} <span>${esc(r.phone)}</span></span><button class="btn small" data-act="copy" data-v="${esc(r.phone)}">Copy number</button>`:(bl?"":`<span class="phone">Walk-in only, or book in person</span>`)}
-      ${web?`<a class="btn small" href="${esc(web)}" target="_blank" rel="noopener">Website ↗</a>`:""}
+      ${r.phone?`<a class="btn small${bl?"":" primary"}" href="tel:${esc(r.phone.replace(/[^+\d]/g,""))}">☎ ${bl?"Call":"Call to book"}</a><span class="phone">${esc(r.phone)}</span><button class="btn small" data-act="copy" data-v="${esc(r.phone)}">Copy number</button>`:(bl?"":`<span class="phone">Walk-in only, or book in person</span>`)}
+      ${state.resort?`<a class="btn small" href="${esc(gdir(r))}" target="_blank" rel="noopener">Walk there ↗</a>`:""}
       <a class="btn small" href="${esc(gmaps(r))}" target="_blank" rel="noopener">Google Maps ↗</a>
-      ${state.resort?`<a class="btn small" href="${esc(gdir(r))}" target="_blank" rel="noopener">Walking route ↗</a>`:""}
-      ${canPlan(r)?`<button class="btn small" data-act="plan">+ Add to my week</button>`:""}
-      <button class="btn small fav" data-act="fav" aria-pressed="${fav}" aria-label="Favourite">${fav?"♥ Saved":"♡ Save"}</button>
-    </div>
+      ${web?`<a class="btn small" href="${esc(web)}" target="_blank" rel="noopener">Website ↗</a>`:""}
+    </div></div>`:""}
     ${state.picking===r.id?planPicker(r):""}
   </article>`}
+/* Short-card helpers: the few tags worth seeing in the list, and the quick ♥ / + buttons. */
+function shortTags(r){const t=[];if(r.book_ahead)t.push('<span class="tag warn">Book ahead</span>');const pt=planTag(r);if(pt)t.push(pt);if(r.confidence==="low")t.push('<span class="tag warn">Check it’s open</span>');
+  return t.length?`<div class="ctags">${t.join("")}</div>`:""}
+function quickHtml(r,fav){return `<div class="quick"><button class="qbtn fav" type="button" data-act="fav" aria-pressed="${fav}" aria-label="${fav?"Remove from favourites":"Save to favourites"}">${fav?"♥":"♡"}</button>${canPlan(r)?'<button class="qbtn add" type="button" data-act="plan" aria-label="Add to my week">+</button>':""}</div>`}
+/* Research notes mix practical tips with remarks about where the data came from; show only the tips. */
+const NOTE_META=/\b(OSM|OpenStreetMap|coord(inate)?s|geocoded|booking_url|domain|did not resolve|no longer resolves?|would not load|for verification|rating shared|is the shared|tourist-office (URL|coordinates|listing)|Wanderlog|so kept|Kept as|Older listings point|Older sites|http only|hosting unpaid|parked|redirects to|not in OSM)\b/i;
+function cleanNotes(t){if(!t)return"";return t.replace(/\s*Info:\s*https?:\/\/\S+/g,"").split(/(?<=[.!?)])\s+/).filter(x=>x.trim()&&!NOTE_META.test(x)).join(" ").trim()}
 function ratingHtml(r){const t=r.rating;if(!t||!t.value)return `<span class="rating none" title="No reliable rating found">No rating yet</span>`;
   const inner=`${t.pos?`<small>#${t.pos}</small> `:""}<span class="st">★</span>${(+t.value).toFixed(1)}<small>${t.count?" ("+Number(t.count).toLocaleString("en")+")":""} ${esc(t.source||"")}</small>`;
   const u=safeUrl(t.url);const ti=esc(`${t.pos?`Ranked #${t.pos} of ${t.of} rated ${t.scope||"restaurants here"}. `:""}${t.source||""} rating ${t.value}/5${t.count?` from ${t.count} reviews`:""}${t.rank?". "+t.rank:""}`);
@@ -1722,23 +1821,27 @@ function slopeCard(r){
   (r.meals||[]).forEach(m=>tags.push(`<span class="tag">${esc(MEALS[m]||m)}</span>`));
   if(r.pedestrian_access)tags.push('<span class="tag">Non-skiers can get there</span>');
   if(r.confidence==="low")tags.push('<span class="tag warn">Check it’s open</span>');
-  return `<article class="card${ss.active===r.id?" active":""}" id="s-${esc(r.id)}" data-id="${esc(r.id)}">
-    <div class="grade alt" title="${esc(r.type||"")}${r.altitude_m?`, ${r.altitude_m} m`:""}">${mountainSvg(col)}<div class="min">${r.altitude_m?Number(r.altitude_m).toLocaleString("en"):"–"}</div><div class="unit">metres</div></div>
-    <h3 data-act="focus">${esc(r.name)} <span class="price">${esc(r.price||"")}</span>${ratingHtml(r)}</h3>
+  const open=openCard===r.id,notes=cleanNotes(r.notes);
+  return `<article class="card${ss.active===r.id?" active":""}${open?" open":""}" id="s-${esc(r.id)}" data-id="${esc(r.id)}"${open?` role="dialog" aria-label="${esc(r.name)}"`:""}>
+    <div class="grade alt" title="${esc(r.type||"")}${r.altitude_m?`, ${r.altitude_m} m`:""}">${mountainSvg(col)}<div class="min">${r.altitude_m?Number(r.altitude_m).toLocaleString("en"):"?"}</div><div class="unit">${r.altitude_m?"metres":"alt."}</div></div>
+    <h3 data-act="open">${esc(r.name)} <span class="price">${esc(r.price||"")}</span>${ratingHtml(r)}</h3>
+    <div class="mshort">${esc(r.type||r.cuisine||"")}${r.sector?" · "+esc(r.sector):r.side?" · "+esc(r.side):""}</div>
+    ${shortTags(r)}
+    ${quickHtml(r,fav)}
+    ${open?`<div class="more">
+    <button class="sheet-x" type="button" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="meta"><span>${esc(r.cuisine||"")}</span><span>${esc(r.side||"")}${r.sector?" · "+esc(r.sector):""}</span>${r.hours?`<span>${esc(r.hours)}</span>`:""}</div>
     ${r.access?`<p class="access"><b>⛷ Getting there:</b> ${esc(r.access)}</p>`:""}
     <p class="desc">${esc(r.description||"")}</p>
     ${(r.signature&&r.signature.length)?`<div class="sig"><b>Try:</b> ${esc(r.signature.join(", "))}</div>`:""}
-    ${r.notes?`<div class="sig">${esc(r.notes)}</div>`:""}
+    ${notes?`<div class="sig">${esc(notes)}</div>`:""}
     <div class="tags">${tags.join("")}</div>
     <div class="actions">
       ${bl?`<a class="btn small primary" href="${esc(bl)}" target="_blank" rel="noopener">Book a table ↗</a>`:""}
-      ${r.phone?`<span class="phone" title="Phone">${bl?"☎":"<b>Book by phone</b> ☎"} <span>${esc(r.phone)}</span></span><button class="btn small" data-act="copy" data-v="${esc(r.phone)}">Copy number</button>`:(bl?"":`<span class="phone">${r.type==="Table service"?"Walk-in, or book on the spot":"No booking needed"}</span>`)}
-      ${web?`<a class="btn small" href="${esc(web)}" target="_blank" rel="noopener">Website ↗</a>`:""}
+      ${r.phone?`<a class="btn small${bl?"":" primary"}" href="tel:${esc(r.phone.replace(/[^+\d]/g,""))}">☎ ${bl?"Call":"Call to book"}</a><span class="phone">${esc(r.phone)}</span><button class="btn small" data-act="copy" data-v="${esc(r.phone)}">Copy number</button>`:(bl?"":`<span class="phone">${r.type==="Table service"?"Walk-in, or book on the spot":"No booking needed"}</span>`)}
       <a class="btn small" href="${esc(sgmaps(r))}" target="_blank" rel="noopener">Google Maps ↗</a>
-      ${canPlan(r)?`<button class="btn small" data-act="plan">+ Add to my week</button>`:""}
-      <button class="btn small fav" data-act="fav" aria-pressed="${fav}" aria-label="Favourite">${fav?"♥ Saved":"♡ Save"}</button>
-    </div>
+      ${web?`<a class="btn small" href="${esc(web)}" target="_blank" rel="noopener">Website ↗</a>`:""}
+    </div></div>`:""}
     ${ss.picking===r.id?planPicker(r):""}
   </article>`}
 function renderSlopes(){if(!$("#sList"))return;
@@ -1749,8 +1852,8 @@ function renderSlopes(){if(!$("#sList"))return;
 let smap=null,smarkers={};
 function initSlopeMap(){
   if(smap||!window.L||!$("#smap"))return;
-  smap=L.map("smap",{preferCanvas:true,zoomSnap:.5,minZoom:11.5,maxZoom:18,attributionControl:true}).setView([45.455,6.935],12.5);
-  smap.setMaxBounds([[45.37,6.80],[45.53,7.08]]);
+  smap=L.map("smap",{scrollWheelZoom:false,preferCanvas:true,zoomSnap:.5,minZoom:11.5,maxZoom:18,attributionControl:true}).setView([45.455,6.935],12.5);
+  smap.setMaxBounds([[45.37,6.80],[45.53,7.08]]);wheelOnClick(smap);
   smap.attributionControl.setPrefix(false).addAttribution('Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors');
   [["Tignes",45.4687,6.9065],["Val Claret",45.4562,6.9008],["Val d'Isère",45.4485,6.9800],["La Daille",45.4650,6.9550],["Le Fornet",45.4300,7.0250]].forEach(([n,la,lo])=>L.marker([la,lo],{interactive:false,icon:L.divIcon({className:"",html:`<div class="lbl-village">${esc(n)}</div>`,iconSize:[0,0]})}).addTo(smap));
   fetch("basemap_slopes.json").then(r=>r.json()).then(gj=>{
@@ -1769,7 +1872,7 @@ function initSlopeMap(){
     try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(restyle,50))}catch(e){}
     new MutationObserver(()=>setTimeout(restyle,50)).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","data-scheme"]});
   }).catch(()=>{});
-  const pts=S.filter(r=>isFinite(r.lat)&&isFinite(r.lng)).map(r=>[r.lat,r.lng]);if(pts.length>1)smap.fitBounds(pts,{padding:[24,24]});
+  const pts=S.filter(r=>isFinite(r.lat)&&isFinite(r.lng)).map(r=>[r.lat,r.lng]);if(pts.length>1){smap._home=pts;if(smap.getSize().y>0){smap.fitBounds(pts,{padding:[24,24]});smap._fitted=true}}
 }
 function drawSlopeMarkers(list){if(!smap)return;const vis=new Set(list.map(r=>r.id));
   S.forEach(r=>{const show=(vis.has(r.id)||ss.active===r.id)&&isFinite(r.lat)&&isFinite(r.lng)&&r.lat!=null;
@@ -1794,9 +1897,10 @@ function wireSlopes(){
   $("#sq").oninput=e=>{ss.q=e.target.value;renderSlopes()};
   $("#ssort").onchange=e=>{ss.sort=e.target.value;renderSlopes()};
   $("#sFavOnly").onclick=e=>{ss.favOnly=!ss.favOnly;e.currentTarget.setAttribute("aria-pressed",ss.favOnly);renderSlopes()};
-  $("#sList").onclick=e=>{const c=e.target.closest(".card");if(!c)return;const id=c.dataset.id;const a=e.target.closest("[data-act]");if(!a)return;const act=a.dataset.act;
-    if(act==="focus"){const r=byId(id);sSetActive(id,false);if(smap&&isFinite(r.lat)&&r.lat!=null){smap.setView([r.lat,r.lng],Math.max(smap.getZoom(),15));smarkers[id]&&smarkers[id].openPopup()}
-      if(window.innerWidth<=900)document.querySelector("#view-slopes .mapbox").scrollIntoView({behavior:"smooth"})}
+  $("#sList").onclick=e=>{const c=e.target.closest(".card");if(!c)return;const id=c.dataset.id;const a=e.target.closest("[data-act]");
+    if(!a){if(!c.classList.contains("open")&&!e.target.closest("a,button,select,input,textarea,label,.planpick"))cardOpen(id);return}const act=a.dataset.act;
+    if(act==="open"){if(!c.classList.contains("open"))cardOpen(id)}
+    else if(act==="close")openSheet(null)
     else if(act==="fav"){const i=state.favs.indexOf(id);i>=0?state.favs.splice(i,1):state.favs.push(id);save();renderSlopes();renderWeek();refreshExport()}
     else if(act==="plan"){ss.picking=ss.picking===id?null:id;renderSlopes()}
     else if(act==="plancancel"){ss.picking=null;renderSlopes()}
@@ -1835,6 +1939,27 @@ function renderWeek(){
 function noteFit(t){t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}
 function updateCount(){let n=0;Object.values(state.plan).forEach(p=>Object.values(p).forEach(v=>{if(v)n++}));$("#planCount").textContent=n}
 
+/* ---------- Sheets, settings, map toggles ---------- */
+let openCard=null;
+function openSheet(id){openCard=id;document.documentElement.classList.toggle("sheet-open",!!id);$("#sheetScrim").hidden=!id;renderList();renderSlopes();
+  if(id){const x=document.querySelector(".card.open .sheet-x");x&&x.focus({preventScroll:true})}}
+function cardOpen(id){const r=byId(id);if(!r)return;const here=r.lat!=null&&isFinite(r.lat);
+  if(r.zone==="slope"){ss.active=id;if(smap&&here)smap.setView([r.lat,r.lng],Math.max(smap.getZoom(),15))}
+  else{state.active=id;if(map&&here)map.setView([r.lat,r.lng],Math.max(map.getZoom(),16.5))}
+  openSheet(id)}
+function setOpen(open,quiet){const p=$("#setPanel");if(!p)return;p.hidden=!open;$("#resortChip").setAttribute("aria-expanded",String(open));
+  if(open){if(!$("#aiPanel").hidden)aiOpen(false);if(!$("#alPanel").hidden)alOpen(false);if(!$("#wxPanel").hidden)wxOpen(false);if(!$("#meetPanel").hidden)meetOpen(false);refreshExport();setTimeout(()=>$("#setClose").focus(),50)}
+  else if(!quiet)$("#resortChip").focus()}
+function mapShow(work,on){if(!work)return;work.classList.toggle("map-on",on);const b=work.querySelector(".maptoggle");if(b){b.setAttribute("aria-expanded",String(on));b.querySelector("b").textContent=on?"Hide the map":"Show on map"}
+  setTimeout(()=>{if(map)map.invalidateSize();if(smap){smap.invalidateSize();if(on&&smap._home&&!smap._fitted&&smap.getSize().y>0){smap.fitBounds(smap._home,{padding:[24,24]});smap._fitted=true}}},40)}
+function wheelOnClick(m){m.on("click",()=>m.scrollWheelZoom.enable());m.on("mouseout",()=>m.scrollWheelZoom.disable())}
+function wireShell(){
+  $("#resortChip").onclick=()=>setOpen($("#setPanel").hidden);$("#setClose").onclick=()=>setOpen(false);
+  ["aiFab","alFab","meetFab","wxChip","wxStrip"].forEach(x=>{const b=document.getElementById(x);b&&b.addEventListener("click",()=>{if(!$("#setPanel").hidden)setOpen(false,true)},true)});
+  $("#sheetScrim").onclick=()=>openSheet(null);
+  document.querySelectorAll(".maptoggle").forEach(b=>b.onclick=()=>mapShow(b.closest(".work"),b.getAttribute("aria-expanded")!=="true"));
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(openCard){openSheet(null);return}if(!$("#setPanel").hidden)setOpen(false)})}
+
 /* ---------- Resort setter ---------- */
 let pending=null;
 function setPending(lat,lng,label){pending={lat:+lat,lng:+lng};if(!$("#resortLabel").value||$("#resortLabel").dataset.auto==="1"){$("#resortLabel").value=label;$("#resortLabel").dataset.auto="1"}
@@ -1845,8 +1970,9 @@ function parseCoords(s){s=s.trim();let m=s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||
 function openSetter(open){$("#setter").hidden=!open;$("#editResort").setAttribute("aria-expanded",open);if(!open)setPicking(false);
   if(open&&state.resort){$("#resortLabel").value=state.resort.name;$("#resortLabel").dataset.auto="0"}}
 function setPicking(on){state.picking=on?true:null;$("#pinMode").setAttribute("aria-pressed",!!on);$("#mapHint").hidden=!on;document.body.classList.toggle("map-click",!!on);
-  if(on&&window.innerWidth<=900)document.querySelector(".mapbox").scrollIntoView({behavior:"smooth"})}
-function renderResort(){$("#resortName").textContent=state.resort?state.resort.name:"Not set yet. Add it to see walking distances";$("#editResort").textContent=state.resort?"Change resort":"Set my resort"}
+  if(on){setOpen(false,true);if($("#tab-eat").getAttribute("aria-selected")!=="true")$("#tab-eat").click();mapShow(document.querySelector("#view-eat .work"),true);
+    if(window.innerWidth<=900)setTimeout(()=>document.querySelector("#view-eat .mapbox").scrollIntoView({behavior:"smooth"}),80)}}
+function renderResort(){$("#resortName").textContent=state.resort?state.resort.name:"Not set yet. Add it to see walking distances";$("#editResort").textContent=state.resort?"Change resort":"Set my resort";$("#resortChipName").textContent=state.resort?state.resort.name:"Set your stay"}
 
 /* ---------- Export / import ---------- */
 function buildExport(){
@@ -1899,9 +2025,10 @@ function wire(){
   $("#sort").onchange=e=>{state.sort=e.target.value;renderList()};
   $("#favOnly").onclick=e=>{state.favOnly=!state.favOnly;e.currentTarget.setAttribute("aria-pressed",state.favOnly);renderList()};
   $("#outside").addEventListener("toggle",renderList);
-  const onListClick=e=>{const c=e.target.closest(".card");if(!c)return;const id=c.dataset.id;const a=e.target.closest("[data-act]");if(!a)return;const act=a.dataset.act;
-    if(act==="focus"){setActive(id,false);const r=byId(id);if(map){map.setView([r.lat,r.lng],Math.max(map.getZoom(),16.5));markers[id]&&markers[id].openPopup()}
-      if(window.innerWidth<=900)document.querySelector(".mapbox").scrollIntoView({behavior:"smooth"})}
+  const onListClick=e=>{const c=e.target.closest(".card");if(!c)return;const id=c.dataset.id;const a=e.target.closest("[data-act]");
+    if(!a){if(!c.classList.contains("open")&&!e.target.closest("a,button,select,input,textarea,label,.planpick"))cardOpen(id);return}const act=a.dataset.act;
+    if(act==="open"){if(!c.classList.contains("open"))cardOpen(id)}
+    else if(act==="close")openSheet(null)
     else if(act==="fav"){const i=state.favs.indexOf(id);i>=0?state.favs.splice(i,1):state.favs.push(id);save();renderList();renderWeek();refreshExport()}
     else if(act==="plan"){state.picking=state.picking===id?null:id;renderList()}
     else if(act==="plancancel"){state.picking=null;renderList()}
@@ -1964,7 +2091,7 @@ function fallbackSel(t){const ta=$("#exportText");if(ta.value!==t){const r=docum
 
 function rank(list,scope){const rated=list.filter(r=>r.rating&&r.rating.value).sort((x,y)=>y.rating.value-x.rating.value||(y.rating.count||0)-(x.rating.count||0));
   rated.forEach((r,i)=>{r.rating.pos=i+1;r.rating.of=rated.length;r.rating.scope=scope})}
-function boot(data){R=data;rank(R,"restaurants in the villages");rank(S,"places on the slopes");wire();wireSlopes();syncControls();renderResort();initMap();renderAll();
+function boot(data){R=data;rank(R,"restaurants in the villages");rank(S,"places on the slopes");wire();wireShell();wireSlopes();syncControls();renderResort();initMap();renderAll();
   if(map&&state.resort)map.setView([state.resort.lat,state.resort.lng],15.5)}
 
 /* ---------- Trip assistant (chat) ---------- */
