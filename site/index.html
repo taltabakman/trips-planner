@@ -1213,14 +1213,15 @@ html.sheet-open body{overflow:hidden}
   header.top{padding-block:10px 10px}
   .dates{display:none}
   .brand h1{font-size:21px}
-  .hero-row{display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}.hero-row::-webkit-scrollbar{display:none}
+  .hero-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .hero-row>*{flex:none}
   .cd,.hero-row .wx-strip:not([hidden]){display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:40px;padding:0 12px;width:auto;margin:0}
-  .cd .cd-n~.cd-n{display:none}
-  .cd-l,.wx-lbl{display:none}
-  .cd-n b{font-size:17px}.cd-n small{font-size:0}.cd-n small::after{content:" days to go";font-size:12px;text-transform:none;font-weight:600;color:var(--muted)}
+  .cd{flex:1 1 100%!important;justify-content:space-between}
+  .wx-lbl{display:none}
+  .cd-l{display:block;order:5;flex-basis:auto;font-size:11px}
+  .cd-n b{font-size:17px}.cd-n small{font-size:0}.cd-n small::after{content:attr(data-s);font-size:12px;text-transform:none;font-weight:600;color:var(--muted)}
   .cd.on-trip .cd-l{display:inline}
-  .mini-chip{max-width:150px}
+  .mini-chip{flex:1 1 0!important;max-width:none}
   .hero-row .sync{display:none}
   .ridge{display:none}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:2000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:0;padding:6px 4px max(8px,env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
@@ -1235,6 +1236,52 @@ html.sheet-open body{overflow:hidden}
   .card h3{font-size:15px}
   .qbtn{width:42px;height:42px}
 }
+/* ---------- Week: summary, status pills, place picker ---------- */
+.wsum{display:grid;gap:10px;margin-bottom:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.wsum-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wsum-top h2{margin:0;font:800 20px/1.1 var(--display);font-stretch:85%;text-transform:uppercase;letter-spacing:.02em}
+.wsum-top span{color:var(--muted);font-size:14px}.wsum-top b{color:var(--fg)}
+.wbar{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--line)}
+.wbar i{display:block;height:100%}.wbar .b2{background:#3cc47a}.wbar .b1{background:#ffc24b}.wbar .b0{background:#ff6159}
+.wchips{display:flex;gap:6px;flex-wrap:wrap}
+.wc{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted)}.wc b{color:var(--fg)}
+.wc.c0 b{color:#ff6159}.wc.c1 b{color:#d99a1a}.wc.c2 b{color:#2fa865}
+.whelp{margin:0;font-size:12px;color:var(--muted)}
+.weekfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
+.weekfoot p{margin:0;max-width:65ch}
+.slot.vacant .slot-add{width:100%;min-height:44px;border:1.5px dashed var(--line);border-radius:10px;background:transparent;color:var(--muted);font:600 14px/1 var(--body);cursor:pointer}
+.slot.vacant .slot-add:hover{border-color:var(--accent);color:var(--accent)}
+.slot.filled{padding:10px;border:1px solid var(--line);border-radius:10px;gap:8px}
+.slot.filled.urgent{border-color:color-mix(in srgb,#ff6159 55%,var(--line))}
+.slot-top{display:flex;gap:8px;align-items:flex-start}
+.slot-main{flex:1;min-width:0;display:grid;gap:2px}
+.slot-name{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.slot-meta{font-size:12px;color:var(--muted)}
+.spill{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid;font:700 12px/1 var(--body);cursor:pointer;white-space:nowrap}
+.spill.s0{color:#ff6159;border-color:#ff6159;background:rgba(255,97,89,.10)}
+.spill.s1{color:#d99a1a;border-color:#ffc24b;background:rgba(255,194,75,.14)}
+.spill.s2{color:#2fa865;border-color:#3cc47a;background:rgba(60,196,122,.14)}
+.slot.filled:not(.urgent) .spill.s0{color:var(--muted);border-color:var(--line);background:transparent}
+.slot .sx .rtime{display:inline-flex;align-items:center;gap:4px}
+.sflag,.slink{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:600 12px/1 var(--body);cursor:pointer}
+.sflag.on{border-color:#ffc24b;background:rgba(255,194,75,.14)}
+.slink{color:var(--accent)}
+.cardflag{font-size:12px;font-weight:600;color:#d99a1a}
+.pick-sheet{position:fixed;z-index:3001;left:0;right:0;bottom:0;max-height:85dvh;display:flex;flex-direction:column;gap:10px;padding:14px 14px max(14px,env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--fg);border-radius:20px 20px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.35);animation:sheetUp .18s ease-out}
+.pick-sheet[hidden]{display:none}
+.pick-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pick-head h2{margin:0;font:800 18px/1.2 var(--display);font-stretch:85%}.pick-head p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.pick-head .sheet-x{position:static}
+.pick-list{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:6px;align-content:start;min-height:120px}
+.pick-g{margin:8px 2px 0;font:700 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pick-g small{font-weight:500}
+.pick-row{display:grid;gap:2px;justify-items:start;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
+.pick-row:hover,.pick-row:focus-visible{border-color:var(--accent)}
+.pick-row.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.pr-n{font-weight:700;font-size:15px}.pr-n small{font-weight:500;color:var(--accent)}.pr-fav{color:#ff6159}
+.pr-m{font-size:12px;color:var(--muted)}
+.pick-none{color:var(--muted);font-weight:600}
+.pick-empty{color:var(--muted);text-align:center;padding:20px}
+@media (min-width:601px){.pick-sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(560px,92vw);max-height:80vh;transform:translate(-50%,-50%);border-radius:16px;animation:none}}
 </style>
 
 <div class="gate" id="gate">
@@ -1399,11 +1446,9 @@ html.sheet-open body{overflow:hidden}
   </section>
 
   <section id="view-week" role="tabpanel" aria-labelledby="tab-week" hidden>
-    <div class="weekhead">
-      <p>Pick a lunch for each ski day (on the slopes or in the village) and a restaurant for each night's dinner. Places marked <span class="need">Book ahead</span> fill up fast in the New Year week, so book them early. Tick <b>Pending confirmation</b> while you wait to hear back, then <b>Booked</b> once it's confirmed. Tick <b>Card given</b> if the restaurant took your credit card to guarantee the table, so you remember to cancel in time if plans change. Village places are limited to your walking distance; lunch also offers every restaurant on the slopes, Tignes and Val d'Isère.</p>
-      <button class="btn small" id="clearPlan">Clear the week</button>
-    </div>
+    <div class="wsum" id="wsum"></div>
     <div class="week" id="week"></div>
+    <div class="weekfoot"><p>Village places are limited to your walking distance (set it on the Village tab). Lunch also offers every restaurant on the slopes, Tignes and Val d'Isère.</p><button class="btn small" id="clearPlan">Clear the week</button></div>
   </section>
 
   <section id="view-pack" role="tabpanel" aria-labelledby="tab-pack" hidden>
@@ -1571,6 +1616,11 @@ html.sheet-open body{overflow:hidden}
   </div>
 </section>
 <div class="sheet-scrim" id="sheetScrim" hidden></div>
+<section class="pick-sheet" id="pickSheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
+  <header class="pick-head"><div><h2 id="pickTitle">Choose</h2><p id="pickSub"></p></div><button class="sheet-x" id="pickClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
+  <input class="field" id="pickQ" type="search" placeholder="Search name, food or area" aria-label="Search places" autocomplete="off">
+  <div class="pick-list" id="pickList"></div>
+</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -1911,33 +1961,74 @@ function wireSlopes(){
 const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 function dkey(d){return d.toISOString().slice(0,10)}
 function dlabel(d){return DOW[d.getUTCDay()]+" "+d.getUTCDate()+" Jan"}
-function optionsFor(m,id){
+function slotGroups(m,id){
   const village=sortList(R.filter(x=>walkable(x)&&serves(x,m)).slice());
   const slope=m==="lunch"?S.filter(x=>serves(x,"lunch")).sort((a,b)=>(a.side||"").localeCompare(b.side||"")||((b.rating&&b.rating.value)||0)-((a.rating&&a.rating.value)||0)):S.filter(x=>x.meals&&x.meals.includes("dinner"));
   const cur=id&&byId(id);if(cur&&!village.includes(cur)&&!slope.includes(cur))(cur.zone==="slope"?slope:village).unshift(cur);
   const fav=a=>a.slice().sort((x,y)=>state.favs.includes(y.id)-state.favs.includes(x.id));
-  const o=x=>{const dd=x.zone==="slope"?null:dist(x);return `<option value="${esc(x.id)}" ${x.id===id?"selected":""}>${state.favs.includes(x.id)?"♥ ":""}${esc(x.name)}${dd?` · ${dd.min} min`:x.zone==="slope"?` · ${esc(x.sector||x.side||"")}`:""}</option>`};
-  const groups=[];
-  if(m==="lunch"){["Tignes","Val d'Isère"].forEach(sd=>{const g=fav(slope.filter(x=>x.side===sd));if(g.length)groups.push(`<optgroup label="On the slopes · ${esc(sd)}">${g.map(o).join("")}</optgroup>`)});
-    if(village.length)groups.push(`<optgroup label="In the village (walkable)">${fav(village).map(o).join("")}</optgroup>`)}
-  else{groups.push(fav(village).map(o).join(""));if(slope.length)groups.push(`<optgroup label="On the slopes">${fav(slope).map(o).join("")}</optgroup>`)}
-  return groups.join("")}
+  const g=[];
+  if(m==="lunch"){["Tignes","Val d'Isère"].forEach(sd=>g.push({label:"On the slopes · "+sd,items:fav(slope.filter(x=>x.side===sd))}));g.push({label:"In the village (walkable)",items:fav(village)})}
+  else{g.push({label:"In the village (walkable)",items:fav(village)});g.push({label:"On the slopes",items:fav(slope)})}
+  return g.filter(x=>x.items.length)}
+/* One booking status per meal, stored as the existing booked / pend: flags. */
+const STATUS=["Not booked","Pending","Booked ✓"];
+function slotStatus(b){return state.booked[b]?2:state.booked["pend:"+b]?1:0}
+function setStatus(b,st){delete state.booked[b];delete state.booked["pend:"+b];if(st===2)state.booked[b]=true;if(st===1)state.booked["pend:"+b]=true}
+function setSlot(b,id){const[k,sl]=b.split(":");state.plan[k]=state.plan[k]||{};if(id)state.plan[k][sl]=id;else delete state.plan[k][sl];
+  ["","pend:","card:"].forEach(x=>delete state.booked[x+b]);delete state.notes[b];delete state.times[b]}
+function weekSummary(){let total=0,planned=0,cards=0;const c=[0,0,0];
+  TRIP_DAYS.forEach((d,i)=>{const k=dkey(d);slotsFor(i).forEach(([m])=>{total++;if(!(state.plan[k]||{})[m])return;planned++;const b=k+":"+m;c[slotStatus(b)]++;if(state.booked["card:"+b])cards++})});
+  const pct=n=>(total?n/total*100:0).toFixed(1)+"%";
+  return `<div class="wsum-top"><h2>My week</h2><span><b>${planned}</b> of ${total} meals planned</span></div>
+    <div class="wbar" aria-hidden="true"><i class="b2" style="width:${pct(c[2])}"></i><i class="b1" style="width:${pct(c[1])}"></i><i class="b0" style="width:${pct(c[0])}"></i></div>
+    <div class="wchips"><span class="wc c0"><b>${c[0]}</b> not booked</span><span class="wc c1"><b>${c[1]}</b> waiting</span><span class="wc c2"><b>${c[2]}</b> booked</span><span class="wc"><b>${total-planned}</b> empty</span>${cards?`<span class="wc">💳 <b>${cards}</b> card${cards>1?"s":""} held</span>`:""}</div>
+    <p class="whelp">Tap a meal's status to move it along: Not booked → Pending → Booked.</p>`}
 function renderWeek(){
   const fo=document.activeElement,fk=fo&&fo.dataset&&fo.dataset.note,fs=fk&&[fo.selectionStart,fo.selectionEnd];
+  $("#wsum").innerHTML=weekSummary();
   $("#week").innerHTML=TRIP_DAYS.map((d,i)=>{const k=dkey(d);const p=state.plan[k]||{};
     const note=i===0?" · arrival":i===LAST_DAY-1?" · last night":i===LAST_DAY?" · departure, no dinner":"";
     return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${note}</small></h3>${wxWeekLine(k,p.lunch)}${slotsFor(i).map(([s,l])=>{
       const id=p[s];const r=id&&byId(id);const b=k+":"+s;
-      const bk=state.booked[b];const d2=r&&r.zone!=="slope"&&dist(r);
-      let sx="";if(r){const bl=bookLink(r),nv=navLink(r);
-        sx=`${d2?`<span>${d2.min} min walk</span>`:""}<a class="nav" href="${esc(nv.href)}" target="_blank" rel="noopener" title="${esc(nv.title)}">${nv.label}</a>${r.zone==="slope"&&r.access?`<span title="${esc(r.access)}">⛷ ${esc(r.sector||r.side)}${r.altitude_m?" · "+r.altitude_m+" m":""}</span>`:""}${r.book_ahead?(bk?'<span class="okb">Booked ✓</span>':'<span class="need">Book ahead</span>'):""}${bl?`<a href="${esc(bl)}" target="_blank" rel="noopener">Book ↗</a>`:""}${r.phone?`<span class="phone">☎ ${esc(r.phone)}</span>`:""}<label class="booked rtime" title="Reservation time">🕒 <input type="time" step="900" data-time="${b}" value="${esc(state.times[b]||"")}" aria-label="${dlabel(d)} ${l} reservation time"></label><label class="booked" title="Tick while you wait for the restaurant to confirm the booking"><input type="checkbox" data-bk="pend:${b}" ${state.booked["pend:"+b]?"checked":""}> ⏳ Pending confirmation</label><label class="booked"><input type="checkbox" data-bk="${b}" ${bk?"checked":""}> Booked</label>${state.booked["pend:"+b]?'<span class="need">Waiting for the restaurant to confirm</span>':""}<label class="booked" title="Tick if the restaurant holds your credit card as a guarantee (no-show / late-cancel fee)"><input type="checkbox" data-bk="card:${b}" ${state.booked["card:"+b]?"checked":""}> 💳 Card given</label>${state.booked["card:"+b]?'<span class="need">Cancel in time if plans change</span>':""}<textarea class="pnote" data-note="${b}" rows="1" maxlength="500" placeholder="💬 Add a comment (table, who booked, deposit…)" aria-label="${dlabel(d)} ${l} comment">${esc(state.notes[b]||"")}</textarea>`}
-      return `<div class="slot"><span class="sl">${l}</span><select data-slot="${b}" aria-label="${dlabel(d)} ${l}"><option value="">—</option>${optionsFor(s,id)}</select><div class="sx">${sx}</div></div>`}).join("")}</div>`}).join("");
+      if(!r)return `<div class="slot vacant"><button class="slot-add" type="button" data-pick="${b}">＋ Choose ${l.toLowerCase()}</button></div>`;
+      const st=slotStatus(b),card=!!state.booked["card:"+b],tm=state.times[b]||"";
+      const d2=r.zone!=="slope"&&dist(r),bl=bookLink(r),nv=navLink(r);
+      const where=d2?`${d2.min} min walk`:r.zone==="slope"?`On skis · ${esc(r.sector||r.side||"")}${r.altitude_m?" · "+Number(r.altitude_m).toLocaleString("en")+" m":""}`:"";
+      return `<div class="slot filled st${st}${r.book_ahead&&st===0?" urgent":""}">
+        <div class="slot-top"><div class="slot-main"><span class="sl">${l}${tm?" · "+esc(tm):""}</span><b class="slot-name">${esc(r.name)}</b>
+          <span class="slot-meta">${where}${r.book_ahead&&st===0?' <span class="need">· Book ahead</span>':""}</span></div>
+          <button class="spill s${st}" type="button" data-cycle="${b}" aria-label="${dlabel(d)} ${l}: ${STATUS[st]}. Tap to change">${STATUS[st]}</button></div>
+        <div class="sx"><a class="nav" href="${esc(nv.href)}" target="_blank" rel="noopener" title="${esc(nv.title)}">${nv.label}</a>${bl?`<a class="nav" href="${esc(bl)}" target="_blank" rel="noopener">Book ↗</a>`:""}${r.phone?`<a class="nav" href="tel:${esc(r.phone.replace(/[^+\d]/g,""))}">☎ Call</a>`:""}
+          <label class="rtime" title="Reservation time">🕒 <input type="time" step="900" data-time="${b}" value="${esc(tm)}" aria-label="${dlabel(d)} ${l} reservation time"></label>
+          <button class="sflag${card?" on":""}" type="button" data-card="${b}" aria-pressed="${card}" title="The restaurant holds your credit card as a guarantee">💳 Card held</button>
+          <button class="slink" type="button" data-pick="${b}">Change</button></div>
+        ${card?'<div class="cardflag">💳 Card held: cancel in time if plans change</div>':""}
+        <textarea class="pnote" data-note="${b}" rows="1" maxlength="500" placeholder="💬 Add a comment (table, who booked, deposit…)" aria-label="${dlabel(d)} ${l} comment">${esc(state.notes[b]||"")}</textarea></div>`}).join("")}</div>`}).join("");
   $("#week").querySelectorAll(".pnote").forEach(noteFit);
   if(fk){const t=$("#week").querySelector(`[data-note="${fk}"]`);if(t){t.focus();try{t.setSelectionRange(fs[0],fs[1])}catch(e){}}}
   updateCount();
 }
 function noteFit(t){t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}
 function updateCount(){let n=0;Object.values(state.plan).forEach(p=>Object.values(p).forEach(v=>{if(v)n++}));$("#planCount").textContent=n}
+
+/* ---------- Week: place picker ---------- */
+let pickSlot=null;
+const fold=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function pickOpen(b){pickSlot=b;const[k,m]=b.split(":");const d=TRIP_DAYS.find(x=>dkey(x)===k);
+  $("#pickTitle").textContent=(m==="lunch"?"Lunch":"Dinner")+" · "+(d?dlabel(d):k);
+  $("#pickSub").textContent=m==="lunch"?"On the slopes or in the village · favourites first":"Within your walking distance · favourites first";
+  $("#pickQ").value="";pickRender();$("#pickSheet").hidden=false;$("#sheetScrim").hidden=false;document.documentElement.classList.add("sheet-open");
+  $("#pickList").scrollTop=0;setTimeout(()=>(window.innerWidth>600?$("#pickQ"):$("#pickClose")).focus({preventScroll:true}),50)}
+function pickClose(){pickSlot=null;$("#pickSheet").hidden=true;if(!openCard){$("#sheetScrim").hidden=true;document.documentElement.classList.remove("sheet-open")}}
+function pickRender(){if(!pickSlot)return;const[k,m]=pickSlot.split(":");const cur=(state.plan[k]||{})[m];const q=fold($("#pickQ").value.trim());
+  const hit=x=>!q||fold([x.name,x.cuisine,x.sector,x.side,x.village,(x.signature||[]).join(" ")].join(" ")).includes(q);
+  const groups=slotGroups(m,cur).map(g=>({label:g.label,items:g.items.filter(hit)})).filter(g=>g.items.length);
+  const row=x=>{const dd=x.zone!=="slope"&&dist(x),fav=state.favs.includes(x.id);
+    const where=dd?`${dd.min} min walk`:x.zone==="slope"?`${esc(x.sector||x.side||"")}${x.altitude_m?" · "+Number(x.altitude_m).toLocaleString("en")+" m":""}`:"";
+    const rt=x.rating&&x.rating.value?` · ★ ${x.rating.value}`:"";
+    return `<button class="pick-row${x.id===cur?" on":""}" type="button" data-pickid="${esc(x.id)}"><span class="pr-n">${fav?'<span class="pr-fav">♥</span> ':""}${esc(x.name)}${x.id===cur?' <small>· chosen</small>':""}</span><span class="pr-m">${esc((x.zone==="slope"?x.type:x.cuisine)||x.cuisine||"")}${where?" · "+where:""}${rt}</span>${x.book_ahead?'<span class="tag warn">Book ahead</span>':""}</button>`};
+  $("#pickList").innerHTML=(cur?'<button class="pick-row pick-none" type="button" data-pickid="">✕ No restaurant for this meal</button>':"")+
+    (groups.length?groups.map(g=>`<h3 class="pick-g">${esc(g.label)} <small>${g.items.length}</small></h3>${g.items.map(row).join("")}`).join(""):`<p class="pick-empty">Nothing matches “${esc($("#pickQ").value)}”.</p>`)}
 
 /* ---------- Sheets, settings, map toggles ---------- */
 let openCard=null;
@@ -1956,9 +2047,9 @@ function wheelOnClick(m){m.on("click",()=>m.scrollWheelZoom.enable());m.on("mous
 function wireShell(){
   $("#resortChip").onclick=()=>setOpen($("#setPanel").hidden);$("#setClose").onclick=()=>setOpen(false);
   ["aiFab","alFab","meetFab","wxChip","wxStrip"].forEach(x=>{const b=document.getElementById(x);b&&b.addEventListener("click",()=>{if(!$("#setPanel").hidden)setOpen(false,true)},true)});
-  $("#sheetScrim").onclick=()=>openSheet(null);
+  $("#sheetScrim").onclick=()=>{if(pickSlot)pickClose();else openSheet(null)};
   document.querySelectorAll(".maptoggle").forEach(b=>b.onclick=()=>mapShow(b.closest(".work"),b.getAttribute("aria-expanded")!=="true"));
-  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(openCard){openSheet(null);return}if(!$("#setPanel").hidden)setOpen(false)})}
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(pickSlot){pickClose();return}if(openCard){openSheet(null);return}if(!$("#setPanel").hidden)setOpen(false)})}
 
 /* ---------- Resort setter ---------- */
 let pending=null;
@@ -2046,11 +2137,19 @@ function wire(){
   $("#week").onchange=e=>{if(e.target.dataset.note){refreshExport();return}
     const tm=e.target.dataset.time;if(tm){if(e.target.value)state.times[tm]=e.target.value.slice(0,5);else delete state.times[tm];save();refreshExport();return}
     const s=e.target.dataset.slot,b=e.target.dataset.bk;
-    if(s){const[k,sl]=s.split(":");state.plan[k]=state.plan[k]||{};if(e.target.value)state.plan[k][sl]=e.target.value;else delete state.plan[k][sl];delete state.booked[s];delete state.booked["card:"+s];delete state.booked["pend:"+s];delete state.notes[s];delete state.times[s]}
+    if(s)setSlot(s,e.target.value);
     if(b){if(e.target.checked)state.booked[b]=true;else delete state.booked[b];
       if(e.target.checked&&!b.startsWith("pend:")&&!b.startsWith("card:"))delete state.booked["pend:"+b];
       if(e.target.checked&&b.startsWith("pend:"))delete state.booked[b.slice(5)]}
     save();renderWeek();refreshExport()};
+  $("#week").onclick=e=>{const t=e.target.closest("[data-cycle],[data-card],[data-pick]");if(!t)return;
+    if(t.dataset.pick){pickOpen(t.dataset.pick);return}
+    if(t.dataset.cycle){const b=t.dataset.cycle;setStatus(b,(slotStatus(b)+1)%3)}
+    else{const c="card:"+t.dataset.card;if(state.booked[c])delete state.booked[c];else state.booked[c]=true}
+    save();renderWeek();refreshExport();const f=$("#week").querySelector(`[data-cycle="${t.dataset.cycle||""}"],[data-card="${t.dataset.card||""}"]`);f&&f.focus({preventScroll:true})};
+  $("#pickQ").oninput=pickRender;$("#pickClose").onclick=pickClose;
+  $("#pickList").onclick=e=>{const t=e.target.closest("[data-pickid]");if(!t||!pickSlot)return;const b=pickSlot;setSlot(b,t.dataset.pickid);save();pickClose();renderWeek();refreshExport();
+    const n=$("#week").querySelector(`[data-cycle="${b}"],[data-pick="${b}"]`);n&&n.focus({preventScroll:true})};
   let clearArmed=false;$("#clearPlan").onclick=e=>{if(!clearArmed){clearArmed=true;e.target.textContent="Click again to clear the whole week";setTimeout(()=>{clearArmed=false;e.target.textContent="Clear the week"},4000);return}
     state.plan={};state.booked={};state.notes={};state.times={};save();renderWeek();refreshExport();clearArmed=false;e.target.textContent="Clear the week"};
 
