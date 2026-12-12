@@ -1,4 +1,4 @@
-// Mountain alerts agent. Runs every hour (pg_cron) and on "Check now" from the page.
+// Mountain alerts agent. Runs every 6 hours (pg_cron) and on "Check now" from the page.
 // It reads the Open-Meteo forecast for Tignes / Val d'Isère and the trip plan, then a model decides
 // which alerts to post, update or clear on the board (table trip_alerts). Members can only read alerts;
 // this function writes them with the service role. The OpenRouter key stays in the function's secrets.
@@ -7,13 +7,14 @@ import { buildForecast, grade, SCENARIOS } from "./evals.ts";
 import { estimate, fetchMarkets } from "./flight-risk.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
-const MODEL = Deno.env.get("ALERTS_MODEL") ?? "anthropic/claude-sonnet-5.5";
-const JUDGE_MODEL = Deno.env.get("ALERTS_JUDGE_MODEL") ?? MODEL;
+// The board agent runs on a cheap model; the judge, which decides what reaches everyone's phone, stays on Sonnet.
+const MODEL = Deno.env.get("ALERTS_MODEL") ?? "anthropic/claude-haiku-5.5";
+const JUDGE_MODEL = Deno.env.get("ALERTS_JUDGE_MODEL") ?? "anthropic/claude-sonnet-5.5";
 const ALLOWED_ORIGINS = ["https://trips-planner-wxvz.netlify.app", "http://localhost:8130", "http://127.0.0.1:8130"];
 const VERCEL_ORIGIN = /^https:\/\/trips-planner[a-z0-9-]*\.vercel\.app$/;
 const MAX_ROUNDS = 8;
 const MANUAL_GAP_MIN = 10; // "Check now" reuses a model run newer than this
-const REUSE_HOURS = 6; // when nothing changed, the model is asked again at most this often
+const REUSE_HOURS = 12; // when nothing changed, the model is asked again at most this often
 const TZ = "Europe/Paris";
 
 const SPOTS = [
@@ -212,7 +213,7 @@ function systemPrompt(ctx: Ctx) {
   const t = ctx.trip, horizon = localDate(new Date(+ctx.now + 15 * 864e5));
   return `You run the mountain alerts board for a group ski trip to Tignes (Tignes / Val d'Isère ski area, France), ${t.start_date} to ${t.end_date}, staying at ${t.resort?.name ?? "Val Claret"}. It is now ${localNow(ctx.now)} (Paris). ${tripPhase(ctx)} Forecast data reaches ${horizon}.
 
-You are woken every hour. Look at the data with your tools, then keep the board accurate: post new alerts, update existing ones (same key), and clear ones that no longer apply. Then reply with one short line saying what you did. Doing nothing is a fine outcome when nothing changed.
+You are woken every 6 hours. Look at the data with your tools, then keep the board accurate: post new alerts, update existing ones (same key), and clear ones that no longer apply. Then reply with one short line saying what you did. Doing nothing is a fine outcome when nothing changed.
 
 Active alerts now:
 ${ctx.active.length ? ctx.active.map((a) => `- [${a.key}] ${a.severity}/${a.category}: ${a.title} (until ${a.valid_until ?? "open"})`).join("\n") : "- none"}
@@ -250,7 +251,7 @@ async function callModel(key: string, body: Row) {
 }
 
 async function runAgent(ctx: Ctx, key: string) {
-  const messages: Row[] = [{ role: "system", content: systemPrompt(ctx) }, { role: "user", content: "Hourly check. Review the conditions and update the board." }];
+  const messages: Row[] = [{ role: "system", content: systemPrompt(ctx) }, { role: "user", content: "Scheduled check. Review the conditions and update the board." }];
   const tools = TOOLS.map((t) => ({ type: "function", function: t }));
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const msg = await callModel(key, { messages, tools });
@@ -381,7 +382,7 @@ async function recordFlightRisk(db: SupabaseClient, trip: Row) {
   const t = riskText(trip, e, from);
   const severity = e.total_pct >= 35 ? "warning" : "heads_up";
   const valid_until = new Date(trip.end_date + "T21:00:00+01:00").toISOString();
-  // An existing board alert follows the numbers every hour, without notifying anyone.
+  // An existing board alert follows the numbers on every run, without notifying anyone.
   await db.from("trip_alerts").update({ ...t, severity, updated_at: new Date().toISOString() })
     .eq("trip_id", trip.id).eq("key", "flight-risk").eq("active", true);
   if (from == null || e.total_pct - from < RISK_JUMP) return null;
@@ -441,7 +442,7 @@ Deno.serve(async (req) => {
   let trigger: "cron" | "manual";
   let tripId: string | null = null;
 
-  // The hourly job proves itself with a secret kept in the database vault; the page uses the member's sign-in.
+  // The scheduled job proves itself with a secret kept in the database vault; the page uses the member's sign-in.
   const cronSecret = req.headers.get("x-cron-secret");
   if (cronSecret) {
     const { data: ok, error } = await db.rpc("check_alerts_cron_secret", { s: cronSecret });

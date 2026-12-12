@@ -87,10 +87,10 @@ How it works:
 The bell next to **Ask AI** opens a board of mountain alerts (snow storms, wind, cold, whiteout, travel days, slope lunches at risk).
 
 - An Edge Function, `site-alerts`, is an agent. It reads the Open-Meteo forecast for the village (2,100 m), the Grande Motte glacier (3,000 m) and Val d'Isère, plus the trip plan. Then the model posts, updates or clears alerts in `trip_alerts` through tools.
-- `pg_cron` runs it every hour at :05 (job `site-alerts-hourly`). The job signs its call with a random secret kept in the database vault. The function checks that secret through `check_alerts_cron_secret`, which only the service role can call.
-- When the rounded forecast, the plan and the active alerts haven't changed since the last model run, the hour is logged without calling the model. Even with no change, the model is asked again at least every 6 hours. Every run is logged in `alert_runs`.
+- `pg_cron` runs it every 6 hours at :05 (00:05, 06:05, 12:05, 18:05 UTC; job `site-alerts-6h`). The job signs its call with a random secret kept in the database vault. The function checks that secret through `check_alerts_cron_secret`, which only the service role can call.
+- When the rounded forecast, the plan and the active alerts haven't changed since the last model run, the run is logged without calling the model. Even with no change, the model is asked again at least every 12 hours. Every run is logged in `alert_runs`.
 - Members can read alerts but not write them. **Check now** on the board runs the agent for the signed-in member, at most once every 10 minutes.
-- Optional secret `ALERTS_MODEL` overrides the model (default `anthropic/claude-sonnet-5.5`). It uses the same `OPENROUTER_API_KEY` as the assistant.
+- Optional secret `ALERTS_MODEL` overrides the model (default `anthropic/claude-haiku-5.5`). It uses the same `OPENROUTER_API_KEY` as the assistant.
 
 ### Notification judge
 
@@ -99,7 +99,7 @@ the board; they just don't buzz anyone's phone.
 
 1. **Plain rules:** hold it if it is already over, ends before the day before arrival, comes after the trip, or the
    same key was sent at the same or higher severity in the last 48 hours.
-2. **Model review:** a second model call (`ALERTS_JUDGE_MODEL`, default the same as `ALERTS_MODEL`, temperature 0)
+2. **Model review:** a second model call (`ALERTS_JUDGE_MODEL`, default `anthropic/claude-sonnet-5.5`, temperature 0)
    gets the forecast, the plan, the candidates and what went to phones in the last 48 hours. It holds a candidate for
    `wrong_facts`, `wrong_severity`, `bad_timing` (more than 4 days ahead, 6 for travel days), `duplicate` (even when
    reworded) or `not_actionable`.
@@ -129,7 +129,7 @@ select ran_at, passed, total, seconds, results from public.alert_evals order by 
 The top of the alerts board shows the chance that Israel–Iran fighting cancels the group's flights (Israeli airline,
 out on the trip's first day, back on its last), with a 14-day trend line.
 
-- Every hourly `site-alerts` run, up to the return day, reads Polymarket's public prices (no key) in
+- Every `site-alerts` run, up to the return day, reads Polymarket's public prices (no key) in
   `supabase/functions/site-alerts/flight-risk.ts` and stores one row in `trip_flight_risk`. Members can read it.
 - **Model:** the "Israel x Iran ceasefire continues through <date>?" markets give the chance there is still no
   fighting on each date. In June 2025 Israel's airspace was shut for about 12 days (`CLOSURE_DAYS`) and Israeli airlines

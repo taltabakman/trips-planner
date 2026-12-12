@@ -1502,7 +1502,7 @@ html.sheet-open body{overflow:hidden}
 <section class="ai-panel al-panel" id="alPanel" role="dialog" aria-modal="false" aria-labelledby="alTitle" hidden>
   <header class="ai-head al-head">
     <div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></div>
-    <div class="ai-titles"><h2 id="alTitle">La Gazezet mountain desk</h2><p id="alSub">An agent checks the forecast every hour</p></div>
+    <div class="ai-titles"><h2 id="alTitle">La Gazezet mountain desk</h2><p id="alSub">An agent checks the forecast every 6 hours</p></div>
     <button class="ai-iconbtn" id="alCheck" type="button" title="Check now" aria-label="Check now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="ai-iconbtn" id="alClose" type="button" aria-label="Close alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </header>
@@ -2434,9 +2434,9 @@ function wireWeather(){["#wxChip","#wxStrip"].forEach(id=>$(id).onclick=()=>wxOp
   clearInterval(wxTimer);wxTimer=setInterval(()=>{if(!document.hidden)wxLoad().catch(()=>{})},WX_TTL);
   wxLoad().then(()=>{const last=WX.village.daily.time.slice(-1)[0];if(TRIP_DAYS.some(d=>dkey(d)>last))wxClimate().then(()=>renderWeek()).catch(()=>{})}).catch(()=>{})}
 
-/* ---------- Mountain alerts (written hourly by the site-alerts agent) ---------- */
+/* ---------- Mountain alerts (written every 6 hours by the site-alerts agent) ---------- */
 const AL_ICON={snow:"❄️",wind:"💨",cold:"🥶",sun:"☀️",visibility:"🌫️",avalanche:"⚠️",travel:"🚗",plan:"🍽️",flights:"✈️",other:"🏔️"};
-/* Flight risk: chance that Israel–Iran fighting cancels our flights, recorded hourly by site-alerts from Polymarket prices. */
+/* Flight risk: chance that Israel–Iran fighting cancels our flights, recorded every 6 hours by site-alerts from Polymarket prices. */
 let frNow=null,frHist=[];
 const frDay=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"});
 const frPct=x=>(Math.round(Number(x)*10)/10)+"%";
@@ -2458,7 +2458,7 @@ function frCard(){if(!frNow||!TRIP||dkey(new Date())>TRIP.end_date)return"";cons
       <div><span>Fighting resumes before ${esc(frDay(TRIP.end_date))}</span><b>${frPct(r.war_pct)}</b></div></div>
     <details><summary>How this is worked out</summary>
       <p>The “ceasefire continues through…” markets give the chance that Israel and Iran are still not fighting on each date. In June 2025 Israel’s airspace was shut for about ${m.closure_days||12} days and Israeli airlines flew only rescue flights. So the outbound flight is at risk if fighting starts in the ${m.closure_days||12} days before it, and the return if fighting starts during the trip, with about ${Math.round((m.cancel_if_closed||.9)*100)}% of flights cancelled while the airspace is shut.</p>
-      <p>These are betting prices, not airline forecasts, and some markets trade little. Foreign airlines stay away for weeks longer than Israeli ones. Updated every hour; a rise of 10 points or more is sent to phones.</p>
+      <p>These are betting prices, not airline forecasts, and some markets trade little. Foreign airlines stay away for weeks longer than Israeli ones. Updated every 6 hours; a rise of 10 points or more is sent to phones.</p>
       <ul>${mk}</ul></details></article>`}
 const AL_SEV={warning:["Warning",0],heads_up:["Heads-up",1],info:["Info",2]};
 let alRows=[],alRun=null,alSeenKey="",alSeen="",alBusy=false,alTimer=null;
@@ -2473,7 +2473,7 @@ function alRender(){const act=alRows.filter(a=>a.active).sort((x,y)=>(AL_SEV[x.s
   const dot=$("#alDot");dot.hidden=!unseen.length;dot.textContent=unseen.length;dot.classList.toggle("warn",unseen.some(a=>a.severity==="warning"));
   $("#alFab").setAttribute("aria-label","La Gazezet mountain desk"+(unseen.length?` (${unseen.length} new)`:""));
   const runTxt=alRun?`Last checked ${aiWhen(alRun.ran_at)}${alRun.error?" (the check failed, will retry next hour)":""}`:"Not checked yet";
-  $("#alSub").textContent=runTxt+" · every hour";if(typeof wxChip==="function")wxChip();
+  $("#alSub").textContent=runTxt+" · every 6 hours";if(typeof wxChip==="function")wxChip();
   if($("#alPanel").hidden)return;
   $("#alList").innerHTML=frCard()+(act.length?act.map(a=>alCard(a,a.updated_at>alSeen)).join(""):`<div class="al-empty"><div class="big" aria-hidden="true">🏔️</div><b>All clear</b><span>Nothing to flag on the mountain right now.</span></div>`)
     +(alRun&&alRun.summary?`<div class="al-status">Agent’s last note: ${esc(alRun.summary)}</div>`:"")
