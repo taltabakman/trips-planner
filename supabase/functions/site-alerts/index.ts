@@ -5,6 +5,7 @@
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 import { buildForecast, grade, SCENARIOS } from "./evals.ts";
 import { estimate, fetchMarkets } from "./flight-risk.ts";
+import { generation, span, traced, withUsage } from "../_shared/trace.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 // The board agent runs on a cheap model; the judge, which decides what reaches everyone's phone, stays on Sonnet.
@@ -239,28 +240,41 @@ function tripPhase(ctx: Ctx) {
   return daysTo > 0 ? `The trip starts in ${daysTo} days.` : today <= t.end_date ? "The group is in the resort now." : "The trip is over.";
 }
 
-async function callModel(key: string, body: Row) {
-  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": ALLOWED_ORIGINS[0], "X-Title": "Gazezet Basecamp alerts" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 1500, temperature: 0.2, ...body }),
-  });
-  if (!res.ok) { console.error("openrouter", res.status, (await res.text().catch(() => "")).slice(0, 400)); throw new Error(`model ${res.status}`); }
-  const out = await res.json();
-  return out.choices?.[0]?.message ?? {};
+// name labels the call in the Langfuse trace (see _shared/trace.ts).
+async function callModel(key: string, body: Row, name: string) {
+  const req = { model: MODEL, max_tokens: 1500, temperature: 0.2, ...body, messages: [...body.messages] };
+  const start = Date.now();
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": ALLOWED_ORIGINS[0], "X-Title": "Gazezet Basecamp alerts" },
+      body: JSON.stringify(withUsage(req)),
+    });
+    if (!res.ok) { console.error("openrouter", res.status, (await res.text().catch(() => "")).slice(0, 400)); throw new Error(`model ${res.status}`); }
+    const out = await res.json();
+    const msg = out.choices?.[0]?.message ?? {};
+    generation({ name, start, body: req, data: out, message: msg });
+    return msg;
+  } catch (e) {
+    generation({ name, start, body: req, error: (e as Error).message });
+    throw e;
+  }
 }
 
 async function runAgent(ctx: Ctx, key: string) {
   const messages: Row[] = [{ role: "system", content: systemPrompt(ctx) }, { role: "user", content: "Scheduled check. Review the conditions and update the board." }];
   const tools = TOOLS.map((t) => ({ type: "function", function: t }));
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    const msg = await callModel(key, { messages, tools });
+    const msg = await callModel(key, { messages, tools }, `round ${round + 1}`);
     const calls = msg.tool_calls ?? [];
     messages.push({ role: "assistant", content: msg.content ?? "", ...(calls.length ? { tool_calls: calls } : {}) });
     if (!calls.length) return String(msg.content ?? "").trim().slice(0, 500);
     for (const c of calls) {
       let result: unknown;
-      try { result = await runTool(ctx, c.function?.name, JSON.parse(c.function?.arguments || "{}")); }
+      try {
+        const args = JSON.parse(c.function?.arguments || "{}");
+        result = await span(c.function?.name || "tool", "tool", args, () => runTool(ctx, c.function?.name, args));
+      }
       catch (e) { result = { error: (e as Error).message }; }
       messages.push({ role: "tool", tool_call_id: c.id, content: JSON.stringify(result).slice(0, 12000) });
     }
@@ -322,7 +336,7 @@ async function judge(ctx: Ctx, apiKey: string, cands: Row[], recent: Row[]) {
     messages: [{ role: "system", content: judgePrompt(ctx) }, { role: "user", content: JSON.stringify(evidence) }],
     // A forced tool_choice is rejected by this model family, so the prompt asks for the tool and plain JSON is accepted too.
     tools: [{ type: "function", function: JUDGE_TOOL }],
-  });
+  }, "judge");
   const args = msg.tool_calls?.find((c: Row) => c.function?.name === "verdicts")?.function?.arguments
     ?? String(msg.content ?? "").match(/\{[\s\S]*\}/)?.[0];
   if (!args) throw new Error("judge gave no verdicts");
@@ -407,7 +421,7 @@ async function runEvals(db: SupabaseClient, apiKey: string, only: string[] | nul
   const slope = all.find(([, r]) => r.zone === "slope" && r.side === "Tignes" && (r.meals ?? []).includes("lunch")) ?? all.find(([, r]) => r.zone === "slope");
   const village = all.find(([, r]) => r.zone === "village");
   const list = SCENARIOS.filter((s) => !only?.length || only.includes(s.id));
-  const results = await Promise.all(list.map(async (s) => {
+  const results = await Promise.all(list.map((s) => traced("site-alerts-eval", { tags: ["site-alerts", "eval"], input: { scenario: s.id, about: s.about }, metadata: { scenario: s.id } }, async () => {
     const st = Date.now();
     try {
       const now = new Date(s.now), active = s.active ?? [];
@@ -427,7 +441,7 @@ async function runEvals(db: SupabaseClient, apiKey: string, only: string[] | nul
     } catch (e) {
       return { id: s.id, about: s.about, pass: false, fails: [`error: ${String((e as Error).message ?? e).slice(0, 200)}`], seconds: Math.round((Date.now() - st) / 1000) };
     }
-  }));
+  })));
   const passed = results.filter((r) => r.pass).length;
   const { error } = await db.from("alert_evals").insert({ model: MODEL, judge_model: JUDGE_MODEL, passed, total: results.length, seconds: Math.round((Date.now() - t0) / 1000), results });
   if (error) console.error("alert_evals", error.message);
@@ -440,7 +454,7 @@ Deno.serve(async (req) => {
   const url = Deno.env.get("SUPABASE_URL")!;
   const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   let trigger: "cron" | "manual";
-  let tripId: string | null = null;
+  let tripId: string | null = null, userId: string | null = null;
 
   // The scheduled job proves itself with a secret kept in the database vault; the page uses the member's sign-in.
   const cronSecret = req.headers.get("x-cron-secret");
@@ -463,7 +477,7 @@ Deno.serve(async (req) => {
     if (!u?.user) return json(req, { error: "Please sign in again." }, 401);
     const t = await user.from("trips").select("id").order("start_date").limit(1);
     if (t.error || !t.data?.length) return json(req, { error: "You aren't on this trip's list." }, 403);
-    tripId = t.data[0].id; trigger = "manual";
+    tripId = t.data[0].id; trigger = "manual"; userId = u.user.id;
   }
 
   const tq = db.from("trips").select("id,name,start_date,end_date,resort").order("start_date");
@@ -471,13 +485,15 @@ Deno.serve(async (req) => {
   const results: Row[] = [];
   for (const trip of trips) {
     const log: Row = { trip_id: trip.id, trigger, used_model: false, posted: 0, cleared: 0 };
+    // One Langfuse trace per trip and run; its output is the run log (what was posted, sent and held).
+    await traced("site-alerts", { userId: userId ?? undefined, tags: ["site-alerts", trigger], input: { trigger }, metadata: { trip: trip.id }, onlyIfAi: true }, async () => {
     try {
       const today = localDate();
       // Expired alerts come off the board without asking the model.
       const exp = await db.from("trip_alerts").update({ active: false, updated_at: new Date().toISOString() })
         .eq("trip_id", trip.id).eq("active", true).lt("valid_until", new Date().toISOString()).select("key");
       log.cleared += exp.data?.length ?? 0;
-      if (today > localDate(new Date(Date.parse(trip.end_date) + 2 * 864e5))) { log.summary = "Trip is over; nothing to watch."; results.push(log); await db.from("alert_runs").insert(log); continue; }
+      if (today > localDate(new Date(Date.parse(trip.end_date) + 2 * 864e5))) { log.summary = "Trip is over; nothing to watch."; results.push(log); await db.from("alert_runs").insert(log); return log; }
 
       // Flight risk is recorded every run until the return flight; a failure here never stops the weather check.
       let risk: Awaited<ReturnType<typeof recordFlightRisk>> = null;
@@ -523,6 +539,8 @@ Deno.serve(async (req) => {
     }
     await db.from("alert_runs").insert(log);
     results.push(log);
+    return log;
+    });
   }
   return json(req, { ok: true, runs: results.map(({ trip_id, ...r }) => r) });
 });

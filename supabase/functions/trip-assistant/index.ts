@@ -2,6 +2,7 @@
 // Every database call runs with the caller's own token, so the row-level security rules apply.
 // The OpenRouter key lives only in this function's secrets (OPENROUTER_API_KEY), never in the page.
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
+import { generation, span, traced, withUsage } from "../_shared/trace.ts";
 
 const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "anthropic/claude-sonnet-5.5";
 const ALLOWED_ORIGINS = ["https://trips-planner-wxvz.netlify.app", "http://localhost:8130", "http://127.0.0.1:8130"];
@@ -430,11 +431,24 @@ Deno.serve(async (req) => {
     const wantStream = body.stream === true;
 
     // One model call, streamed from OpenRouter: text goes to onText as it arrives, tool calls are collected.
-    const callModel = async (onText: (s: string) => void) => {
+    // name labels the call in the Langfuse trace (see _shared/trace.ts).
+    const callModel = async (onText: (s: string) => void, name: string) => {
+      const start = Date.now();
+      const payload = { model: MODEL, messages: [...messages], tools: TOOLS, max_tokens: 1200, temperature: 0.3 };
+      try {
+        const out = await streamModel(payload, onText);
+        generation({ name, start, body: payload, data: out.meta, message: out.msg });
+        return out.msg;
+      } catch (e) {
+        generation({ name, start, body: payload, error: (e as Error).message });
+        throw e;
+      }
+    };
+    const streamModel = async (payload: Row, onText: (s: string) => void) => {
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": ALLOWED_ORIGINS[0], "X-Title": "Gazezet Basecamp" },
-        body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, max_tokens: 1200, temperature: 0.3, stream: true }),
+        body: JSON.stringify(withUsage({ ...payload, stream: true })),
       });
       if (!res.ok || !res.body) {
         console.error("openrouter", res.status, (await res.text().catch(() => "")).slice(0, 500));
@@ -443,6 +457,7 @@ Deno.serve(async (req) => {
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buf = "", content = "";
       const calls: Row[] = [];
+      const meta: Row = {}; // model, provider and usage (the last chunk carries the token counts and cost)
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -456,6 +471,9 @@ Deno.serve(async (req) => {
           let j: Row;
           try { j = JSON.parse(data); } catch { continue; }
           if (j.error) { console.error("openrouter stream", JSON.stringify(j.error).slice(0, 500)); throw new ModelError(Number(j.error.code) || 502); }
+          if (j.model) meta.model = j.model;
+          if (j.provider) meta.provider = j.provider;
+          if (j.usage) meta.usage = j.usage;
           const d = j.choices?.[0]?.delta;
           if (!d) continue;
           if (d.content) { content += d.content; onText(d.content); }
@@ -467,13 +485,13 @@ Deno.serve(async (req) => {
           }
         }
       }
-      return { content, tool_calls: calls.filter(Boolean) };
+      return { msg: { content, tool_calls: calls.filter(Boolean) }, meta };
     };
 
     // emit sends progress to a streaming client: delta (text), reset (drop text before a tool step), tool (status).
     const run = async (emit: (o: Row) => void) => {
       for (let round = 0; round < MAX_ROUNDS; round++) {
-        const msg = await callModel((s) => emit({ t: "delta", text: s }));
+        const msg = await callModel((s) => emit({ t: "delta", text: s }), `round ${round + 1}`);
         messages.push({ role: "assistant", content: msg.content, ...(msg.tool_calls.length ? { tool_calls: msg.tool_calls } : {}) });
         if (!msg.tool_calls.length) return await finish(msg.content);
         if (msg.content) emit({ t: "reset" });
@@ -481,7 +499,8 @@ Deno.serve(async (req) => {
           emit({ t: "tool", label: TOOL_LABEL[call.function.name] ?? "Working" });
           let result: unknown;
           try {
-            result = await runTool(ctx, call.function.name, JSON.parse(call.function.arguments || "{}"));
+            const args = JSON.parse(call.function.arguments || "{}");
+            result = await span(call.function.name, "tool", args, () => runTool(ctx, call.function.name, args));
             if (["set_meal", "update_status", "set_favourite", "set_packed", "add_packing_item", "remove_packing_item"].includes(call.function.name)) actions.push(call.function.name);
           } catch (e) { result = { error: (e as Error).message ?? String(e) }; }
           messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
@@ -489,10 +508,14 @@ Deno.serve(async (req) => {
       }
       return await finish("I took too many steps on that one. Could you ask in a simpler way?");
     };
+    // One Langfuse trace per message; the chat session (new or existing) groups a conversation.
+    const tracedRun = (emit: (o: Row) => void) => traced("trip-assistant",
+      { userId: u.user.id, sessionId: sessionId ?? undefined, tags: ["trip-assistant"], input: { message: text } },
+      async (trace) => { const r = await run(emit); trace.setSession(r.session_id); return r; });
     const modelErr = (e: ModelError) => `The AI service returned an error (${e.status}). Try again in a moment.`;
 
     if (!wantStream) {
-      try { return json(req, await run(() => {})); } catch (e) {
+      try { return json(req, await tracedRun(() => {})); } catch (e) {
         if (e instanceof ModelError) return json(req, { error: modelErr(e) }, 502);
         throw e;
       }
@@ -502,7 +525,7 @@ Deno.serve(async (req) => {
     const stream = new ReadableStream({
       async start(c) {
         const emit = (o: Row) => { try { c.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { /* the page went away */ } };
-        try { emit({ t: "done", ...(await run(emit)) }); } catch (e) {
+        try { emit({ t: "done", ...(await tracedRun(emit)) }); } catch (e) {
           console.error(e);
           emit({ t: "error", error: e instanceof ModelError ? modelErr(e) : "Something went wrong in the assistant. Try again." });
         }
