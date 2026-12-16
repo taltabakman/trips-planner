@@ -1282,6 +1282,23 @@ html.sheet-open body{overflow:hidden}
 .pick-none{color:var(--muted);font-weight:600}
 .pick-empty{color:var(--muted);text-align:center;padding:20px}
 @media (min-width:601px){.pick-sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(560px,92vw);max-height:80vh;transform:translate(-50%,-50%);border-radius:16px;animation:none}}
+
+/* ---------- Groceries ---------- */
+.shop-wrap{display:grid;gap:12px;max-width:760px}
+.store-card{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.store-k{font:700 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.store-name{font:800 22px/1.15 var(--display);font-stretch:85%}.store-name small{font:600 14px var(--body);color:var(--muted)}
+.store-meta{font-size:14px;color:var(--muted)}
+.store-btns{display:flex;gap:8px;flex-wrap:wrap}.store-btns .btn{min-height:44px;display:inline-flex;align-items:center}
+.store-note{margin:0;font-size:13px;color:var(--muted)}.store-note.small{font-size:12px}
+.store-others summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:4px 0}
+.store-more{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px}
+.store-card a.nav{font-weight:600;font-size:13px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;text-decoration:none;white-space:nowrap}
+.shop-list{display:grid;gap:2px}
+.pitem .qty{font-size:12px;font-weight:600;padding:1px 8px;margin-left:4px;border-radius:10px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.shop-add{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;margin-top:4px}
+.shop-add input{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+@media (max-width:600px){nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.shop-add{grid-template-columns:minmax(0,1fr) 90px}.shop-add button{grid-column:1/-1}}
 </style>
 
 <div class="gate" id="gate">
@@ -1342,6 +1359,7 @@ html.sheet-open body{overflow:hidden}
       <button role="tab" id="tab-slopes" aria-selected="false" aria-controls="view-slopes"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg><span class="wide">On the </span>slopes</button>
       <button role="tab" id="tab-week" aria-selected="false" aria-controls="view-week"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="wide">My </span>week <span class="count" id="planCount">0</span></button>
       <button role="tab" id="tab-pack" aria-selected="false" aria-controls="view-pack"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Packing <span class="count" id="packCount">0</span></button>
+      <button role="tab" id="tab-shop" aria-selected="false" aria-controls="view-shop"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Groceries<span class="count" id="shopCount">0</span></button>
     </nav>
   </div>
 </header>
@@ -1462,6 +1480,20 @@ html.sheet-open body{overflow:hidden}
       <p class="packmsg" id="packMsg" role="status"></p>
     </div>
     <div class="packgrid" id="packGrid"><div class="empty packempty">Loading your list…</div></div>
+  </section>
+
+  <section id="view-shop" role="tabpanel" aria-labelledby="tab-shop" hidden>
+    <div class="shop-wrap">
+      <div class="shop-store" id="shopStore"></div>
+      <div class="packbar">
+        <div class="packtop"><div><h2>Groceries</h2><p>One list for everyone on the trip. Tick items as they go in the trolley; everyone sees the ticks live.</p></div></div>
+        <div class="packprog"><div class="packmeter" role="progressbar" aria-labelledby="shopSummary" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="shopFill"></i></div><span id="shopSummary">0 of 0 in the trolley</span></div>
+        <div class="chips"><button class="chip" type="button" id="shopHide" aria-pressed="false">Hide ticked</button><button class="chip" type="button" id="shopUntick">Untick all</button></div>
+        <p class="packmsg" id="shopMsg" role="status"></p>
+        <div class="shop-list" id="shopList"><div class="packempty">Loading the list…</div></div>
+        <form class="shop-add" id="shopAdd"><input id="shopName" maxlength="80" placeholder="Add an item, e.g. Milk" aria-label="Item to add" enterkeyhint="next"><input id="shopQty" maxlength="40" placeholder="How many" aria-label="How many (optional)" enterkeyhint="done"><button class="btn small primary" type="submit">Add</button></form>
+      </div>
+    </div>
   </section>
 
 </main>
@@ -2063,7 +2095,7 @@ function openSetter(open){$("#setter").hidden=!open;$("#editResort").setAttribut
 function setPicking(on){state.picking=on?true:null;$("#pinMode").setAttribute("aria-pressed",!!on);$("#mapHint").hidden=!on;document.body.classList.toggle("map-click",!!on);
   if(on){setOpen(false,true);if($("#tab-eat").getAttribute("aria-selected")!=="true")$("#tab-eat").click();mapShow(document.querySelector("#view-eat .work"),true);
     if(window.innerWidth<=900)setTimeout(()=>document.querySelector("#view-eat .mapbox").scrollIntoView({behavior:"smooth"}),80)}}
-function renderResort(){$("#resortName").textContent=state.resort?state.resort.name:"Not set yet. Add it to see walking distances";$("#editResort").textContent=state.resort?"Change resort":"Set my resort";$("#resortChipName").textContent=state.resort?state.resort.name:"Set your stay"}
+function renderResort(){$("#resortName").textContent=state.resort?state.resort.name:"Not set yet. Add it to see walking distances";$("#editResort").textContent=state.resort?"Change resort":"Set my resort";$("#resortChipName").textContent=state.resort?state.resort.name:"Set your stay";renderStore()}
 
 /* ---------- Export / import ---------- */
 function buildExport(){
@@ -2129,7 +2161,7 @@ function wire(){
 
   // tabs
   document.querySelectorAll('[role="tab"]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[role="tab"]').forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);document.getElementById(x.getAttribute("aria-controls")).hidden=!on});
-    if(t.id==="tab-eat"){renderList();if(map)setTimeout(()=>map.invalidateSize(),30)}if(t.id==="tab-slopes"){initSlopeMap();renderSlopes();if(smap)setTimeout(()=>smap.invalidateSize(),30)}if(t.id==="tab-week")renderWeek();if(t.id==="tab-share")refreshExport();if(t.id==="tab-pack")packLoad()});
+    if(t.id==="tab-eat"){renderList();if(map)setTimeout(()=>map.invalidateSize(),30)}if(t.id==="tab-slopes"){initSlopeMap();renderSlopes();if(smap)setTimeout(()=>smap.invalidateSize(),30)}if(t.id==="tab-week")renderWeek();if(t.id==="tab-share")refreshExport();if(t.id==="tab-pack")packLoad();if(t.id==="tab-shop"){renderStore();shopLoad()}});
 
   // week
   $("#week").oninput=e=>{const n=e.target.dataset.note;if(!n)return;
@@ -2767,6 +2799,57 @@ function wirePacking(email){packMe=(email||"").toLowerCase().split("@")[0];const
     clearTimeout(packArmed);packArmed=null;b.textContent="Reset to the group list";b.classList.remove("armed");
     if(await packRun(sb.from("packing_items").delete().eq("trip_id",TRIP.id))){packSeeding=false;packItems=[];await packLoad()}};
   packLoad()}
+/* ---------- Groceries: shared list + nearest supermarket ---------- */
+// Food shops from OpenStreetMap (Dec 2026). Hours are as listed there; they change by season.
+const SHOPS=[
+  {name:"Sherpa",kind:"Supermarket",area:"Val Claret",lat:45.45712,lng:6.90081,hours:"Daily 07:30–20:00"},
+  {name:"Sherpa",kind:"Mini-market",area:"Val Claret",lat:45.4541,lng:6.89847,hours:"07:00–20:00"},
+  {name:"Spar",kind:"Supermarket",area:"Le Lac",lat:45.46849,lng:6.90896,hours:"Daily 07:30–20:00"},
+  {name:"Sherpa",kind:"Supermarket",area:"Le Lac",lat:45.46864,lng:6.9057,hours:""},
+  {name:"Carrefour Montagne",kind:"Mini-market",area:"Le Lac",lat:45.46916,lng:6.9051,hours:"Mon–Sat 08:30–13:30, 15:30–19:30 · Sun 07:30–20:30"},
+  {name:"Spar",kind:"Mini-market",area:"Le Lavachet",lat:45.47065,lng:6.90735,hours:"Daily 07:30–11:30, 15:00–19:30"},
+  {name:"Sherpa",kind:"Mini-market",area:"Le Lavachet",lat:45.47167,lng:6.9146,hours:"Daily 08:00–12:30, 14:30–18:00"}];
+let shopItems=[],shopLoaded=false,shopHide=false,shopTimer=null;
+function shopMapUrl(x){return "https://www.google.com/maps/search/?api=1&query="+x.lat+","+x.lng}
+function renderStore(){const el=$("#shopStore");if(!el)return;
+  if(!state.resort){el.innerHTML=`<div class="store-card"><div class="store-k">Supermarkets in Tignes</div><p class="store-note">Set where you're staying (tap the 📍 chip at the top) to see the closest one and the walk there.</p>${SHOPS.filter(x=>x.kind==="Supermarket").map(x=>`<a class="nav" href="${esc(shopMapUrl(x))}" target="_blank" rel="noopener">${esc(x.name)} · ${esc(x.area)} ↗</a>`).join(" ")}</div>`;return}
+  const all=SHOPS.map(x=>({...x,d:dist(x)})).sort((a,b)=>a.d.km-b.d.km);
+  const sm=all.find(x=>x.kind==="Supermarket"),closer=all.find(x=>x.kind!=="Supermarket"&&x.d.km<sm.d.km),more=all.filter(x=>x!==sm&&x!==closer).slice(0,3);
+  const line=x=>`<div class="store-more"><span><b>${esc(x.name)}</b> ${esc(x.kind.toLowerCase())} · ${esc(x.area)} · ${x.d.min} min walk</span><a class="nav" href="${esc(gdir(x))}" target="_blank" rel="noopener">Walk ↗</a></div>`;
+  el.innerHTML=`<div class="store-card">
+    <div class="store-k">Closest supermarket</div>
+    <div class="store-name">${esc(sm.name)} <small>${esc(sm.area)}</small></div>
+    <div class="store-meta">${sm.d.min} min walk from ${esc(state.resort.name)}${sm.hours?` · ${esc(sm.hours)}`:""}</div>
+    <div class="store-btns"><a class="btn primary" href="${esc(gdir(sm))}" target="_blank" rel="noopener">🚶 Walk there in Google Maps ↗</a><a class="btn" href="${esc(shopMapUrl(sm))}" target="_blank" rel="noopener">Show on map ↗</a></div>
+    ${closer?`<p class="store-note">Closer but smaller: <b>${esc(closer.name)}</b> mini-market, ${closer.d.min} min walk${closer.hours?` (${esc(closer.hours)})`:""}. <a href="${esc(gdir(closer))}" target="_blank" rel="noopener">Walk ↗</a></p>`:""}
+    <details class="store-others"><summary>Other shops in Tignes</summary>${more.map(line).join("")}</details>
+    <p class="store-note small">Shop list and hours from OpenStreetMap; check them before you go. We arrive on Saturday, change-over day, when resort shops are at their busiest.</p></div>`}
+function shopMsg(t){$("#shopMsg").textContent=t||""}
+async function shopRun(q,undo){const r=await q;if(r.error){undo&&undo();renderShop();shopMsg("Couldn't save that. Check your connection and try again.");return false}shopMsg("");return true}
+function shopCounts(){const n=shopItems.length,d=shopItems.filter(x=>x.checked).length;$("#shopCount").textContent=n?`${d}/${n}`:"0";
+  $("#shopSummary").textContent=`${d} of ${n} in the trolley`;const pc=n?Math.round(d/n*100):0;$("#shopFill").style.width=pc+"%";$("#shopFill").parentElement.setAttribute("aria-valuenow",pc)}
+function renderShop(){if(!shopLoaded)return;const vis=shopItems.filter(x=>!(shopHide&&x.checked));
+  $("#shopList").innerHTML=vis.length?vis.map(it=>`<label class="pitem${it.checked?" on":""}"><input type="checkbox" data-sid="${esc(it.id)}"${it.checked?" checked":""}><span class="nm">${esc(it.name)}${it.qty?` <span class="qty">${esc(it.qty)}</span>`:""}</span><button class="del" type="button" data-sdel="${esc(it.id)}" aria-label="Remove ${esc(it.name)}">×</button></label>`).join("")
+    :`<div class="packempty">${shopHide&&shopItems.length?"Everything is in the trolley. 🛒":"The list is empty. Add the first item below."}</div>`;shopCounts()}
+async function shopLoad(){if(!TRIP)return;const r=await sb.from("grocery_items").select("id,name,qty,position,checked").eq("trip_id",TRIP.id).order("position");
+  if(r.error){shopMsg("Couldn't load the list. Pull to refresh or try again later.");return}
+  shopItems=r.data.sort((a,b)=>a.position-b.position);shopLoaded=true;renderShop()}
+function shopLoadSoon(){clearTimeout(shopTimer);shopTimer=setTimeout(shopLoad,300)}
+function wireShop(){
+  $("#shopList").onchange=e=>{const id=e.target.dataset.sid;if(!id)return;const it=shopItems.find(x=>x.id===id);if(!it)return;const was=it.checked;it.checked=e.target.checked;renderShop();
+    shopRun(sb.from("grocery_items").update({checked:it.checked}).eq("id",id),()=>{it.checked=was})};
+  $("#shopList").onclick=e=>{const b=e.target.closest("[data-sdel]");if(!b)return;e.preventDefault();const i=shopItems.findIndex(x=>x.id===b.dataset.sdel);if(i<0)return;
+    const[it]=shopItems.splice(i,1);renderShop();shopRun(sb.from("grocery_items").delete().eq("id",it.id),()=>shopItems.splice(i,0,it))};
+  $("#shopAdd").onsubmit=async e=>{e.preventDefault();const name=$("#shopName").value.trim(),qty=$("#shopQty").value.trim();if(!name||!TRIP)return;
+    if(shopItems.some(x=>x.name.toLowerCase()===name.toLowerCase())){shopMsg(`“${name}” is already on the list.`);return}
+    const pos=shopItems.reduce((m,x)=>Math.max(m,x.position),0)+1;
+    const r=await sb.from("grocery_items").insert({trip_id:TRIP.id,name,qty:qty||null,position:pos}).select("id,name,qty,position,checked").single();
+    if(r.error){shopMsg(r.error.code==="23505"?`“${name}” is already on the list.`:"Couldn't add that. Check your connection and try again.");return}
+    if(!shopItems.some(x=>x.id===r.data.id))shopItems.push(r.data);$("#shopName").value="";$("#shopQty").value="";shopMsg("");renderShop();$("#shopName").focus()};
+  $("#shopHide").onclick=()=>{shopHide=!shopHide;$("#shopHide").setAttribute("aria-pressed",String(shopHide));renderShop()};
+  $("#shopUntick").onclick=()=>{const on=shopItems.filter(x=>x.checked);if(!on.length)return;on.forEach(x=>x.checked=false);renderShop();
+    shopRun(sb.from("grocery_items").update({checked:false}).eq("trip_id",TRIP.id).eq("checked",true),()=>on.forEach(x=>x.checked=true))};
+  shopLoad()}
 async function start(session){
   if(booted||starting)return;starting=true;gate("busy","Loading your trip…");
   try{
@@ -2778,13 +2861,14 @@ async function start(session){
     TRIP=t.data[0];
     const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
-    booted=true;wireAssistant();wireAlerts(email);wireWeather();wirePacking(email);wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
+    booted=true;wireAssistant();wireAlerts(email);wireWeather();wirePacking(email);wireShop();wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
     wireMeet(session);pushRefresh();
     {const q=new URLSearchParams(location.search),o=q.get("open");if(o){q.delete("open");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);setTimeout(()=>openFromLink(o),300)}}
     sb.channel("trip-"+TRIP.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"plan_nights"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"trip_alerts"},()=>alLoad())
+      .on("postgres_changes",{event:"*",schema:"public",table:"grocery_items",filter:"trip_id=eq."+TRIP.id},()=>shopLoadSoon())
       .on("postgres_changes",{event:"*",schema:"public",table:"meet_points",filter:"trip_id=eq."+TRIP.id},meetLoadSoon)
       .on("postgres_changes",{event:"*",schema:"public",table:"meet_replies"},meetLoadSoon)
       .on("postgres_changes",{event:"*",schema:"public",table:"member_locations",filter:"trip_id=eq."+TRIP.id},meetLoadSoon)
