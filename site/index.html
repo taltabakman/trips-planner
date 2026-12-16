@@ -1301,6 +1301,9 @@ html.sheet-open body{overflow:hidden}
 .store-others summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:4px 0}
 .store-more{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px}
 .store-card a.nav{font-weight:600;font-size:13px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;text-decoration:none;white-space:nowrap}
+.grip{flex:none;width:28px;height:36px;margin-left:-6px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:700 14px/1 var(--body);letter-spacing:-2px;cursor:grab;touch-action:none;display:grid;place-items:center}
+.grip:hover,.grip:focus-visible{background:var(--sunk);color:var(--fg)}
+.pitem.dragging{background:var(--sunk);box-shadow:0 6px 18px rgba(0,0,0,.3);position:relative;z-index:1}.pitem.dragging .grip{cursor:grabbing;color:var(--accent)}
 .shop-list{display:grid;gap:2px}
 .pitem .qty{font-size:12px;font-weight:600;padding:1px 8px;margin-left:4px;border-radius:10px;background:var(--sunk);color:var(--muted);white-space:nowrap}
 .shop-add{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;margin-top:4px}
@@ -2816,7 +2819,7 @@ const SHOPS=[
   {name:"Carrefour Montagne",kind:"Mini-market",area:"Le Lac",lat:45.46916,lng:6.9051,hours:"Mon–Sat 08:30–13:30, 15:30–19:30 · Sun 07:30–20:30"},
   {name:"Spar",kind:"Mini-market",area:"Le Lavachet",lat:45.47065,lng:6.90735,hours:"Daily 07:30–11:30, 15:00–19:30"},
   {name:"Sherpa",kind:"Mini-market",area:"Le Lavachet",lat:45.47167,lng:6.9146,hours:"Daily 08:00–12:30, 14:30–18:00"}];
-let shopItems=[],shopLoaded=false,shopHide=false,shopTimer=null;
+let shopItems=[],shopLoaded=false,shopHide=false,shopTimer=null,shopDrag=null;
 function shopMapUrl(x){return "https://www.google.com/maps/search/?api=1&query="+x.lat+","+x.lng}
 function renderStore(){const el=$("#shopStore");if(!el)return;
   if(!state.resort){el.innerHTML=`<div class="store-card"><div class="store-k">Supermarkets in Tignes</div><p class="store-note">Set where you're staying (tap the 📍 chip at the top) to see the closest one and the walk there.</p>${SHOPS.filter(x=>x.kind==="Supermarket").map(x=>`<a class="nav" href="${esc(shopMapUrl(x))}" target="_blank" rel="noopener">${esc(x.name)} · ${esc(x.area)} ↗</a>`).join(" ")}</div>`;return}
@@ -2835,12 +2838,19 @@ function shopMsg(t){$("#shopMsg").textContent=t||""}
 async function shopRun(q,undo){const r=await q;if(r.error){undo&&undo();renderShop();shopMsg("Couldn't save that. Check your connection and try again.");return false}shopMsg("");return true}
 function shopCounts(){const n=shopItems.length,d=shopItems.filter(x=>x.checked).length;$("#shopCount").textContent=n?`${d}/${n}`:"0";
   $("#shopSummary").textContent=`${d} of ${n} in the trolley`;const pc=n?Math.round(d/n*100):0;$("#shopFill").style.width=pc+"%";$("#shopFill").parentElement.setAttribute("aria-valuenow",pc)}
-function renderShop(){if(!shopLoaded)return;const vis=shopItems.filter(x=>!(shopHide&&x.checked));
-  $("#shopList").innerHTML=vis.length?vis.map(it=>`<label class="pitem${it.checked?" on":""}"><input type="checkbox" data-sid="${esc(it.id)}"${it.checked?" checked":""}><span class="nm">${esc(it.name)}${it.qty?` <span class="qty">${esc(it.qty)}</span>`:""}</span><button class="del" type="button" data-sdel="${esc(it.id)}" aria-label="Remove ${esc(it.name)}">×</button></label>`).join("")
+function renderShop(){if(!shopLoaded||shopDrag)return;const vis=shopItems.filter(x=>!(shopHide&&x.checked));
+  $("#shopList").innerHTML=vis.length?vis.map(it=>`<label class="pitem${it.checked?" on":""}" data-row="${esc(it.id)}"><button class="grip" type="button" data-grip="${esc(it.id)}" aria-label="Move ${esc(it.name)}: drag, or use the up and down arrow keys">⋮⋮</button><input type="checkbox" data-sid="${esc(it.id)}"${it.checked?" checked":""}><span class="nm">${esc(it.name)}${it.qty?` <span class="qty">${esc(it.qty)}</span>`:""}</span><button class="del" type="button" data-sdel="${esc(it.id)}" aria-label="Remove ${esc(it.name)}">×</button></label>`).join("")
     :`<div class="packempty">${shopHide&&shopItems.length?"Everything is in the trolley. 🛒":"The list is empty. Add the first item below."}</div>`;shopCounts()}
 async function shopLoad(){if(!TRIP)return;const r=await sb.from("grocery_items").select("id,name,qty,position,checked").eq("trip_id",TRIP.id).order("position");
   if(r.error){shopMsg("Couldn't load the list. Pull to refresh or try again later.");return}
   shopItems=r.data.sort((a,b)=>a.position-b.position);shopLoaded=true;renderShop()}
+/* Reorder: the visible rows' new order fills the slots they held in the full list (ticked items may be hidden). */
+function shopApplyOrder(visIds){const vis=new Set(visIds);const slots=[];shopItems.forEach((x,i)=>{if(vis.has(x.id))slots.push(i)});
+  const byId=Object.fromEntries(shopItems.map(x=>[x.id,x]));const next=shopItems.slice();slots.forEach((i,n)=>next[i]=byId[visIds[n]]);
+  const changed=[];next.forEach((x,i)=>{if(x.position!==i+1){changed.push({x,was:x.position});x.position=i+1}});shopItems=next;renderShop();
+  if(changed.length)shopRun(Promise.all(changed.map(c=>sb.from("grocery_items").update({position:c.x.position}).eq("id",c.x.id))).then(rs=>rs.find(r=>r.error)||{error:null}),
+    ()=>{changed.forEach(c=>c.x.position=c.was);shopItems.sort((a,b)=>a.position-b.position)})}
+function shopRowIds(){return[...$("#shopList").querySelectorAll("[data-row]")].map(r=>r.dataset.row)}
 function shopLoadSoon(){clearTimeout(shopTimer);shopTimer=setTimeout(shopLoad,300)}
 function wireShop(){
   $("#shopList").onchange=e=>{const id=e.target.dataset.sid;if(!id)return;const it=shopItems.find(x=>x.id===id);if(!it)return;const was=it.checked;it.checked=e.target.checked;renderShop();
@@ -2853,6 +2863,20 @@ function wireShop(){
     const r=await sb.from("grocery_items").insert({trip_id:TRIP.id,name,qty:qty||null,position:pos}).select("id,name,qty,position,checked").single();
     if(r.error){shopMsg(r.error.code==="23505"?`“${name}” is already on the list.`:"Couldn't add that. Check your connection and try again.");return}
     if(!shopItems.some(x=>x.id===r.data.id))shopItems.push(r.data);$("#shopName").value="";$("#shopQty").value="";shopMsg("");renderShop();$("#shopName").focus()};
+  const L=$("#shopList");
+  L.addEventListener("pointerdown",e=>{const g=e.target.closest("[data-grip]");if(!g||e.button>0)return;e.preventDefault();const row=g.closest("[data-row]");
+    shopDrag={row,id:row.dataset.row,y:e.clientY,moved:false};row.classList.add("dragging");g.setPointerCapture(e.pointerId)});
+  L.addEventListener("pointermove",e=>{if(!shopDrag)return;const row=shopDrag.row;if(Math.abs(e.clientY-shopDrag.y)>3)shopDrag.moved=true;
+    if(e.clientY<90)window.scrollBy(0,-10);else if(e.clientY>window.innerHeight-130)window.scrollBy(0,10);
+    const rows=[...L.querySelectorAll("[data-row]")].filter(r=>r!==row);
+    const after=rows.find(r=>{const b=r.getBoundingClientRect();return e.clientY<b.top+b.height/2});
+    if(after){if(row.nextElementSibling!==after)L.insertBefore(row,after)}else if(rows.length&&L.lastElementChild!==row)rows[rows.length-1].after(row)});
+  const end=()=>{if(!shopDrag)return;const d=shopDrag;shopDrag=null;d.row.classList.remove("dragging");if(d.moved)shopApplyOrder(shopRowIds());else renderShop()};
+  L.addEventListener("pointerup",end);L.addEventListener("pointercancel",end);
+  L.addEventListener("keydown",e=>{const g=e.target.closest("[data-grip]");if(!g||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();
+    const ids=shopRowIds(),i=ids.indexOf(g.dataset.grip),j=i+(e.key==="ArrowUp"?-1:1);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];
+    shopApplyOrder(ids);const ng=L.querySelector(`[data-grip="${CSS.escape(g.dataset.grip)}"]`);ng&&ng.focus()});
+  L.addEventListener("click",e=>{if(e.target.closest("[data-grip]"))e.preventDefault()});
   $("#shopHide").onclick=()=>{shopHide=!shopHide;$("#shopHide").setAttribute("aria-pressed",String(shopHide));renderShop()};
   $("#shopUntick").onclick=()=>{const on=shopItems.filter(x=>x.checked);if(!on.length)return;on.forEach(x=>x.checked=false);renderShop();
     shopRun(sb.from("grocery_items").update({checked:false}).eq("trip_id",TRIP.id).eq("checked",true),()=>on.forEach(x=>x.checked=true))};
