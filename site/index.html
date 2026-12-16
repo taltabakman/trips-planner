@@ -1291,6 +1291,13 @@ html.sheet-open body{overflow:hidden}
 .store-meta{font-size:14px;color:var(--muted)}
 .store-btns{display:flex;gap:8px;flex-wrap:wrap}.store-btns .btn{min-height:44px;display:inline-flex;align-items:center}
 .store-note{margin:0;font-size:13px;color:var(--muted)}.store-note.small{font-size:12px}
+.store-alt{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid #ffc24b;border-radius:12px;background:rgba(255,194,75,.10)}
+.store-alt-txt{flex:1;min-width:0;display:grid;gap:2px;font-size:13px;color:var(--muted)}
+.store-alt-txt>b{font-size:16px;color:var(--fg)}
+.store-alt-k{font:700 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#d99a1a}
+.store-alt-min{color:var(--fg)}
+.store-alt-hint{font-size:12px}
+.store-alt .btn{flex:none;min-height:44px;display:inline-flex;align-items:center}
 .store-others summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:4px 0}
 .store-more{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px}
 .store-card a.nav{font-weight:600;font-size:13px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;text-decoration:none;white-space:nowrap}
@@ -2821,7 +2828,7 @@ function renderStore(){const el=$("#shopStore");if(!el)return;
     <div class="store-name">${esc(sm.name)} <small>${esc(sm.area)}</small></div>
     <div class="store-meta">${sm.d.min} min walk from ${esc(state.resort.name)}${sm.hours?` · ${esc(sm.hours)}`:""}</div>
     <div class="store-btns"><a class="btn primary" href="${esc(gdir(sm))}" target="_blank" rel="noopener">🚶 Walk there in Google Maps ↗</a><a class="btn" href="${esc(shopMapUrl(sm))}" target="_blank" rel="noopener">Show on map ↗</a></div>
-    ${closer?`<p class="store-note">Closer but smaller: <b>${esc(closer.name)}</b> mini-market, ${closer.d.min} min walk${closer.hours?` (${esc(closer.hours)})`:""}. <a href="${esc(gdir(closer))}" target="_blank" rel="noopener">Walk ↗</a></p>`:""}
+    ${closer?`<div class="store-alt"><div class="store-alt-txt"><span class="store-alt-k">⚡ Closer, but smaller</span><b>${esc(closer.name)} mini-market</b><span><b class="store-alt-min">${closer.d.min} min walk</b> · ${sm.d.min-closer.d.min} min nearer${closer.hours?` · ${esc(closer.hours)}`:""}</span><span class="store-alt-hint">Handy for a quick top-up</span></div><a class="btn" href="${esc(gdir(closer))}" target="_blank" rel="noopener">🚶 Walk ↗</a></div>`:""}
     <details class="store-others"><summary>Other shops in Tignes</summary>${more.map(line).join("")}</details>
     <p class="store-note small">Shop list and hours from OpenStreetMap; check them before you go. We arrive on Saturday, change-over day, when resort shops are at their busiest.</p></div>`}
 function shopMsg(t){$("#shopMsg").textContent=t||""}
