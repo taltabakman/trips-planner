@@ -1298,7 +1298,7 @@ html.sheet-open body{overflow:hidden}
 .pitem .qty{font-size:12px;font-weight:600;padding:1px 8px;margin-left:4px;border-radius:10px;background:var(--sunk);color:var(--muted);white-space:nowrap}
 .shop-add{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;margin-top:4px}
 .shop-add input{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
-@media (max-width:600px){nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.shop-add{grid-template-columns:minmax(0,1fr) 90px}.shop-add button{grid-column:1/-1}}
+@media (max-width:600px){nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.shop-add{grid-template-columns:minmax(0,1fr) auto}.shop-add #shopName{grid-column:1/-1}.shop-add button{min-width:88px}}
 </style>
 
 <div class="gate" id="gate">
@@ -1355,7 +1355,7 @@ html.sheet-open body{overflow:hidden}
       <span class="sync" id="syncState" role="status"></span>
     </div>
     <nav class="tabs" role="tablist">
-      <button role="tab" id="tab-eat" aria-selected="true" aria-controls="view-eat"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 7h4M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg><span class="wide">Restaurants</span><span class="narrow">Village</span></button>
+      <button role="tab" id="tab-eat" aria-selected="true" aria-controls="view-eat"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v7a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V2M7.5 2v20M20 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></svg><span class="wide">Restaurants</span><span class="narrow">Village</span></button>
       <button role="tab" id="tab-slopes" aria-selected="false" aria-controls="view-slopes"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg><span class="wide">On the </span>slopes</button>
       <button role="tab" id="tab-week" aria-selected="false" aria-controls="view-week"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="wide">My </span>week <span class="count" id="planCount">0</span></button>
       <button role="tab" id="tab-pack" aria-selected="false" aria-controls="view-pack"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Packing <span class="count" id="packCount">0</span></button>
@@ -1491,7 +1491,7 @@ html.sheet-open body{overflow:hidden}
         <div class="chips"><button class="chip" type="button" id="shopHide" aria-pressed="false">Hide ticked</button><button class="chip" type="button" id="shopUntick">Untick all</button></div>
         <p class="packmsg" id="shopMsg" role="status"></p>
         <div class="shop-list" id="shopList"><div class="packempty">Loading the list…</div></div>
-        <form class="shop-add" id="shopAdd"><input id="shopName" maxlength="80" placeholder="Add an item, e.g. Milk" aria-label="Item to add" enterkeyhint="next"><input id="shopQty" maxlength="40" placeholder="How many" aria-label="How many (optional)" enterkeyhint="done"><button class="btn small primary" type="submit">Add</button></form>
+        <form class="shop-add" id="shopAdd"><input id="shopName" maxlength="80" placeholder="Add an item, e.g. Milk" aria-label="Item to add" enterkeyhint="next"><input id="shopQty" maxlength="40" placeholder="Amount" aria-label="Amount (optional)" enterkeyhint="done"><button class="btn small primary" type="submit">Add</button></form>
       </div>
     </div>
   </section>
