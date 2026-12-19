@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { generation, traced, withUsage } from "../_shared/trace.ts";
 
-const MODEL = Deno.env.get("WINE_MODEL") ?? "anthropic/claude-opus-5.5";
+const MODEL = Deno.env.get("WINE_MODEL") ?? "anthropic/claude-sonnet-5.5";
 const ALLOWED_ORIGINS = ["https://trips-planner-wxvz.netlify.app", "http://localhost:8130", "http://127.0.0.1:8130"];
 const VERCEL_ORIGIN = /^https:\/\/trips-planner[a-z0-9-]*\.vercel\.app$/;
 const MAX_PAGES = 4;
