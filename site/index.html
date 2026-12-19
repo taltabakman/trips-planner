@@ -1332,7 +1332,7 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
 .wd-k{font:700 11px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:6px 0 2px}
 .wd-name{font:800 21px/1.15 var(--display);font-stretch:88%;margin:0}
 .wd-sub{color:var(--muted);margin:3px 0 10px}
-.wd-prices{display:flex;gap:18px;margin:0 0 4px}.wd-prices div{display:grid}.wd-prices small{color:var(--muted);font-size:12px}
+.wd-prices{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 4px}.wd-prices div{display:grid}.wd-prices small{color:var(--muted);font-size:12px}
 .wd-big{font:800 20px/1.1 var(--display)}
 .wd-row{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
 .wd-row .k{font:700 11px/1.5 var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -2163,7 +2163,11 @@ const wn={rid:null,list:null,marks:[],photos:[],busy:false,err:"",q:"",type:"all
 let wineTimer=null;
 const wkey=w=>fold([w.name,w.producer||""].join(" ")).replace(/[^a-z0-9]+/g," ").trim().slice(0,160);
 const weur=x=>x==null?"–":"€"+(Math.round(x*10)/10).toLocaleString("en");
-const wval=w=>w.bottle_price&&w.shop_price?w.bottle_price/w.shop_price:null;
+function wvalx(w){if(!w.shop_price)return null;if(w.bottle_price)return{v:w.bottle_price/w.shop_price,est:false,from:"bottle"};
+  const ps=(w.prices||[]).filter(x=>x.size_cl&&x.size_cl>=25).sort((a,b)=>b.size_cl-a.size_cl);
+  if(ps[0])return{v:ps[0].price*75/ps[0].size_cl/w.shop_price,est:true,from:ps[0].label};
+  if(w.glass_price)return{v:w.glass_price*6/w.shop_price,est:true,from:"glass"};return null}
+const wval=w=>{const x=wvalx(w);return x?x.v:null};
 const wprice=w=>wn.glass?w.glass_price:(w.bottle_price??w.glass_price);
 function wgroup(w){const k=wkey(w),m=wn.marks.filter(x=>x.wine_key===k);
   return{up:m.filter(x=>x.vote===1).length,down:m.filter(x=>x.vote===-1).length,ordered:m.filter(x=>x.ordered).length,mine:m.find(x=>x.user_id===ME.id)||null}}
@@ -2211,7 +2215,7 @@ function wineRender(){if(!wn.rid)return;const w=wn.list;
       <input type="range" id="wineMax" min="${mn}" max="${mx}" step="1" value="${wn.hi}" aria-label="Highest ${wn.glass?"glass":"bottle"} price"></div><b id="wineHi">${weur(wn.hi)}</b></div>`:""}
   </div>
   <div class="wine-scroll" id="wineScroll"></div>
-  <div class="wine-meta"><p class="wine-foot">Score and shop price are AI estimates, not live ratings. Value = list price ÷ shop price; ×2.5–3 is normal for a restaurant.</p>
+  <div class="wine-meta"><p class="wine-foot">Score and shop price are AI estimates, not live ratings. Value = bottle price ÷ shop price (≈ when worked out from a glass or carafe price); ×2.5–3 is normal for a restaurant.</p>
     <button class="btn small" type="button" id="wineRescan">Scan again</button></div>`;
   wineBar();wineTable()}
 function wineBar(){const a=$("#wineMin"),b=$("#wineMax"),bar=$("#wineBar");if(!a||!bar)return;const mn=+a.min,mx=+a.max,span=mx-mn||1;
@@ -2237,8 +2241,8 @@ function wineTable(){const el=$("#wineScroll");if(!el)return;const rows=wineRows
     const meta=[w.producer,w.vintage,w.grape].filter(Boolean).join(" · ");
     return `<tr class="wrow${i===best?" top":""}" tabindex="0" data-wi="${i}"><td class="n">${n+1}</td>
       <td><span class="wn"><span class="wdot ${esc(w.type)}" aria-hidden="true"></span>${esc(w.name)}</span>${meta?`<span class="wm">${esc(meta)}</span>`:""}${tags.join("")}</td>
-      <td class="num">${weur(wprice(w))}</td><td class="num">${w.score.toFixed(1)}</td>
-      <td class="num ${v==null?"":v<=3?"vfair":v>=4?"vsteep":""}">${v==null?"–":"×"+v.toFixed(1)}</td></tr>`}).join("")}</tbody></table>`}
+      <td class="num">${weur(wprice(w))}${!wn.glass&&w.bottle_price==null&&w.glass_price!=null?'<span class="wm">glass</span>':""}</td><td class="num">${w.score.toFixed(1)}</td>
+      <td class="num ${v==null?"":v<=3?"vfair":v>=4?"vsteep":""}">${v==null?"–":(wvalx(w).est?"≈":"")+"×"+v.toFixed(1)}</td></tr>`}).join("")}</tbody></table>`}
 function wineDetail(){const w=wn.list.wines[wn.open];if(!w){wn.open=null;return wineRender()}
   const v=wval(w),g=wgroup(w),my=g.mine||{},dish=WDISH.find(d=>d[0]===wn.dish);
   const rows=wineRows(),best=rows.length?rows.reduce((a,b)=>wrank(b.w)>wrank(a.w)?b:a).i:-1;
@@ -2249,9 +2253,9 @@ function wineDetail(){const w=wn.list.wines[wn.open];if(!w){wn.open=null;return 
     <p class="wd-k">${wn.open===best?"Best pick"+(wn.dish?" with "+esc(dish[1].toLowerCase()):""):esc([({red:"Red",white:"White",rose:"Rosé",sparkling:"Sparkling",sweet:"Sweet"})[w.type],w.region].filter(Boolean).join(" · "))}</p>
     <h3 class="wd-name"><span class="wdot ${esc(w.type)}" aria-hidden="true"></span>${esc(w.name)}</h3>
     <p class="wd-sub">${esc([w.producer,w.vintage,w.grape,wn.open===best?w.region:""].filter(Boolean).join(" · "))}</p>
-    <div class="wd-prices">${w.bottle_price!=null?`<div><small>Bottle</small><span class="wd-big">${weur(w.bottle_price)}</span></div>`:""}${w.glass_price!=null?`<div><small>Glass</small><span class="wd-big">${weur(w.glass_price)}</span></div>`:""}</div>
+    <div class="wd-prices">${(w.prices&&w.prices.length?w.prices.map(x=>[x.label,x.price]):[["Bottle",w.bottle_price],["Glass",w.glass_price]].filter(x=>x[1]!=null)).map(([l,pr])=>`<div><small>${esc(l)}</small><span class="wd-big">${weur(pr)}</span></div>`).join("")||'<div><small>Price</small><span class="wd-big">Not on the list</span></div>'}</div>
     <div class="wd-row"><span class="k">Score</span><div><b>${w.score.toFixed(1)} / 5</b><p>${esc(w.about||"")} AI estimate, not a live rating.</p></div></div>
-    <div class="wd-row"><span class="k">Value</span><div><b class="${v==null?"":v<=3?"vfair":v>=4?"vsteep":""}">${v==null?"Unknown":"×"+v.toFixed(1)+(v<=2.3?" · good value":v<=3?" · fair":v<4?" · a bit high":" · steep markup")}</b><p>${w.shop_price!=null?`Shops sell it for about ${weur(w.shop_price)}.`:"No typical shop price for this one."}</p></div></div>
+    <div class="wd-row"><span class="k">Value</span><div><b class="${v==null?"":v<=3?"vfair":v>=4?"vsteep":""}">${v==null?"Unknown":(wvalx(w).est?"≈":"")+"×"+v.toFixed(1)+(v<=2.3?" · good value":v<=3?" · fair":v<4?" · a bit high":" · steep markup")}</b><p>${w.shop_price!=null?`Shops sell it for about ${weur(w.shop_price)}.`:"No typical shop price for this one."}${v!=null&&wvalx(w).est?(wvalx(w).from==="glass"?" No bottle price on the list, so this counts about 6 glasses to a bottle.":` No bottle price on the list, so this scales the ${esc(wvalx(w).from)} price to 75 cl.`):""}</p></div></div>
     <div class="wd-row"><span class="k">Pairing</span><div><b>${pairing}</b>${w.pairs_note?`<p>${esc(w.pairs_note)}</p>`:""}</div></div>
     <div class="wd-group">${grp?"The group: "+grp+".":"Nobody in the group has tried it yet."}</div>
     <div class="wd-acts" role="group" aria-label="Your verdict">
