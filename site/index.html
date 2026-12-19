@@ -1269,6 +1269,78 @@ html.sheet-open body{overflow:hidden}
 .cardflag{font-size:12px;font-weight:600;color:#d99a1a}
 .pick-sheet{position:fixed;z-index:3001;left:0;right:0;bottom:0;max-height:85dvh;display:flex;flex-direction:column;gap:10px;padding:14px 14px max(14px,env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--fg);border-radius:20px 20px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.35);animation:sheetUp .18s ease-out}
 .pick-sheet[hidden]{display:none}
+/* wine helper */
+.wine-sheet{z-index:3002;height:94dvh;max-height:94dvh}
+@media (min-width:601px){.wine-sheet{width:min(760px,94vw);height:88vh;max-height:88vh}}
+.wine-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.wine-ctl{display:grid;gap:8px}
+.wine-row{display:flex;gap:8px;align-items:center}
+.wine-row .field{flex:1;min-width:0}
+.wine-row select.field{flex:0 1 auto;width:auto;max-width:44%}
+.wine-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}.wine-chips::-webkit-scrollbar{display:none}
+.wchip{border:1px solid var(--line);background:transparent;border-radius:16px;padding:4px 11px;font-size:13px;white-space:nowrap;cursor:pointer;flex:none}
+.wchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.wine-range{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wine-range b{color:var(--fg);min-width:34px}
+.dual{position:relative;flex:1;height:28px}
+.dual::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--line)}
+.dual i{position:absolute;top:12px;height:4px;border-radius:2px;background:var(--accent)}
+.dual input{position:absolute;left:0;top:0;width:100%;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-runnable-track{background:none;height:28px}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;margin-top:3px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);cursor:pointer}
+.dual input::-moz-range-track{background:none}
+.dual input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);cursor:pointer}
+.wine-scroll{flex:1;min-height:120px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px}
+table.wt{width:100%;border-collapse:collapse;font-size:13px}
+.wt th{position:sticky;top:0;z-index:1;background:var(--sunk);text-align:left;font:700 11px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 6px;white-space:nowrap}
+.wt th.num{text-align:right}
+.wt th button{all:unset;cursor:pointer}.wt th button:focus-visible{outline:2px solid var(--accent)}
+.wt th button[aria-pressed="true"]{color:var(--fg)}
+.wt td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+.wt tr.wrow{cursor:pointer}.wt tr.wrow:hover td,.wt tr.wrow:focus-visible td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.wt tr.wrow:focus-visible{outline:none}
+.wt tr.top td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.wt .n{color:var(--muted);font-variant-numeric:tabular-nums;width:20px}
+.wt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wt .wn{font-weight:600}.wt .wm{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.wdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;flex:none}
+.wdot.red{background:#a3263f}.wdot.white{background:#e6d27a}.wdot.rose{background:#f09bb0}.wdot.sparkling{background:#f3e3a0;box-shadow:inset 0 0 0 1.5px #c3a84a}.wdot.sweet{background:#d9962b}
+.vfair{color:var(--g)}.vsteep{color:var(--r)}
+.wtag{display:inline-block;font-size:10.5px;font-weight:700;padding:0 6px;border-radius:8px;margin:2px 4px 0 0;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.wtag.good{background:color-mix(in srgb,var(--g) 16%,transparent);color:var(--g)}
+.wtag.bad{background:color-mix(in srgb,var(--r) 14%,transparent);color:var(--r)}
+.wtag.best{background:var(--accent);color:var(--accent-fg)}
+.wine-foot{font-size:11.5px;color:var(--muted);margin:0}
+.wine-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.wine-empty{color:var(--muted);text-align:center;padding:24px 10px}
+.wshot{display:grid;place-items:center;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+.wshot:hover,.wshot:focus-within{border-color:var(--accent)}
+.wshot b{color:var(--fg);font-size:16px}.wshot svg{width:34px;height:34px;color:var(--accent)}
+.wshot input{position:absolute;width:1px;height:1px;opacity:0}
+.wthumbs{display:flex;gap:8px;flex-wrap:wrap}
+.wthumb{position:relative;width:72px;height:96px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.wthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.wthumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;line-height:22px;padding:0;font-size:13px}
+.wine-tips{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
+.wine-err{color:var(--r);font-weight:600;margin:0}
+.wine-go{justify-content:center;padding:11px 14px;font-size:15px}
+.wbusy{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.wbusy::before{content:"";width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:wspin .8s linear infinite;flex:none}
+@keyframes wspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wbusy::before{animation:none}}
+.wine-detail{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.wd-k{font:700 11px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:6px 0 2px}
+.wd-name{font:800 21px/1.15 var(--display);font-stretch:88%;margin:0}
+.wd-sub{color:var(--muted);margin:3px 0 10px}
+.wd-prices{display:flex;gap:18px;margin:0 0 4px}.wd-prices div{display:grid}.wd-prices small{color:var(--muted);font-size:12px}
+.wd-big{font:800 20px/1.1 var(--display)}
+.wd-row{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.wd-row .k{font:700 11px/1.5 var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.wd-row p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.wd-group{padding:11px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.wd-acts{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+.wd-acts .btn{flex:1 1 auto;justify-content:center;padding:9px 12px}
+.wd-acts .btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--fg);font-weight:600}
 .pick-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .pick-head h2{margin:0;font:800 18px/1.2 var(--display);font-stretch:85%}.pick-head p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .pick-head .sheet-x{position:static}
@@ -1663,6 +1735,10 @@ html.sheet-open body{overflow:hidden}
   <input class="field" id="pickQ" type="search" placeholder="Search name, food or area" aria-label="Search places" autocomplete="off">
   <div class="pick-list" id="pickList"></div>
 </section>
+<section class="pick-sheet wine-sheet" id="wineSheet" role="dialog" aria-modal="true" aria-labelledby="wineTitle" hidden>
+  <header class="pick-head"><div><h2 id="wineTitle">Wine</h2><p id="wineSub"></p></div><button class="sheet-x" id="wineClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
+  <div class="wine-body" id="wineBody"></div>
+</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -1847,6 +1923,7 @@ function card(r){
       ${r.phone?`<a class="btn small${bl?"":" primary"}" href="tel:${esc(r.phone.replace(/[^+\d]/g,""))}">☎ ${bl?"Call":"Call to book"}</a><span class="phone">${esc(r.phone)}</span><button class="btn small" data-act="copy" data-v="${esc(r.phone)}">Copy number</button>`:(bl?"":`<span class="phone">Walk-in only, or book in person</span>`)}
       ${state.resort?`<a class="btn small" href="${esc(gdir(r))}" target="_blank" rel="noopener">Walk there ↗</a>`:""}
       <a class="btn small" href="${esc(gmaps(r))}" target="_blank" rel="noopener">Google Maps ↗</a>
+      <button class="btn small" type="button" data-act="wine">🍷 Wine helper</button>
       ${web?`<a class="btn small" href="${esc(web)}" target="_blank" rel="noopener">Website ↗</a>`:""}
     </div></div>`:""}
     ${state.picking===r.id?planPicker(r):""}
@@ -1932,6 +2009,7 @@ function slopeCard(r){
       ${bl?`<a class="btn small primary" href="${esc(bl)}" target="_blank" rel="noopener">Book a table ↗</a>`:""}
       ${r.phone?`<a class="btn small${bl?"":" primary"}" href="tel:${esc(r.phone.replace(/[^+\d]/g,""))}">☎ ${bl?"Call":"Call to book"}</a><span class="phone">${esc(r.phone)}</span><button class="btn small" data-act="copy" data-v="${esc(r.phone)}">Copy number</button>`:(bl?"":`<span class="phone">${r.type==="Table service"?"Walk-in, or book on the spot":"No booking needed"}</span>`)}
       <a class="btn small" href="${esc(sgmaps(r))}" target="_blank" rel="noopener">Google Maps ↗</a>
+      <button class="btn small" type="button" data-act="wine">🍷 Wine helper</button>
       ${web?`<a class="btn small" href="${esc(web)}" target="_blank" rel="noopener">Website ↗</a>`:""}
     </div></div>`:""}
     ${ss.picking===r.id?planPicker(r):""}
@@ -1997,6 +2075,7 @@ function wireSlopes(){
     else if(act==="plan"){ss.picking=ss.picking===id?null:id;renderSlopes()}
     else if(act==="plancancel"){ss.picking=null;renderSlopes()}
     else if(act==="planok"){const msg=addToPlan(id,c.querySelector('[data-pp="when"]').value);ss.picking=null;renderSlopes();renderWeek();refreshExport();$("#sSummary").innerHTML=msg}
+    else if(act==="wine")wineOpen(id)
     else if(act==="copy"){copyText(a.dataset.v,a,"Copied")}}}
 
 /* ---------- Week ---------- */
@@ -2043,6 +2122,7 @@ function renderWeek(){
         <div class="sx"><a class="nav" href="${esc(nv.href)}" target="_blank" rel="noopener" title="${esc(nv.title)}">${nv.label}</a>${bl?`<a class="nav" href="${esc(bl)}" target="_blank" rel="noopener">Book ↗</a>`:""}${r.phone?`<a class="nav" href="tel:${esc(r.phone.replace(/[^+\d]/g,""))}">☎ Call</a>`:""}
           <label class="rtime" title="Reservation time">🕒 <input type="time" step="900" data-time="${b}" value="${esc(tm)}" aria-label="${dlabel(d)} ${l} reservation time"></label>
           <button class="sflag${card?" on":""}" type="button" data-card="${b}" aria-pressed="${card}" title="The restaurant holds your credit card as a guarantee">💳 Card held</button>
+          <button class="slink" type="button" data-wine="${esc(r.id)}">🍷 Wine</button>
           <button class="slink" type="button" data-pick="${b}">Change</button></div>
         ${card?'<div class="cardflag">💳 Card held: cancel in time if plans change</div>':""}
         <textarea class="pnote" data-note="${b}" rows="1" maxlength="500" placeholder="💬 Add a comment (table, who booked, deposit…)" aria-label="${dlabel(d)} ${l} comment">${esc(state.notes[b]||"")}</textarea></div>`}).join("")}</div>`}).join("");
@@ -2061,7 +2141,7 @@ function pickOpen(b){pickSlot=b;const[k,m]=b.split(":");const d=TRIP_DAYS.find(x
   $("#pickSub").textContent=m==="lunch"?"On the slopes or in the village · favourites first":"Within your walking distance · favourites first";
   $("#pickQ").value="";pickRender();$("#pickSheet").hidden=false;$("#sheetScrim").hidden=false;document.documentElement.classList.add("sheet-open");
   $("#pickList").scrollTop=0;setTimeout(()=>(window.innerWidth>600?$("#pickQ"):$("#pickClose")).focus({preventScroll:true}),50)}
-function pickClose(){pickSlot=null;$("#pickSheet").hidden=true;if(!openCard){$("#sheetScrim").hidden=true;document.documentElement.classList.remove("sheet-open")}}
+function pickClose(){pickSlot=null;$("#pickSheet").hidden=true;if(!openCard&&!wn.rid){$("#sheetScrim").hidden=true;document.documentElement.classList.remove("sheet-open")}}
 function pickRender(){if(!pickSlot)return;const[k,m]=pickSlot.split(":");const cur=(state.plan[k]||{})[m];const q=fold($("#pickQ").value.trim());
   const hit=x=>!q||fold([x.name,x.cuisine,x.sector,x.side,x.village,(x.signature||[]).join(" ")].join(" ")).includes(q);
   const groups=slotGroups(m,cur).map(g=>({label:g.label,items:g.items.filter(hit)})).filter(g=>g.items.length);
@@ -2071,6 +2151,165 @@ function pickRender(){if(!pickSlot)return;const[k,m]=pickSlot.split(":");const c
     return `<button class="pick-row${x.id===cur?" on":""}" type="button" data-pickid="${esc(x.id)}"><span class="pr-n">${fav?'<span class="pr-fav">♥</span> ':""}${esc(x.name)}${x.id===cur?' <small>· chosen</small>':""}</span><span class="pr-m">${esc((x.zone==="slope"?x.type:x.cuisine)||x.cuisine||"")}${where?" · "+where:""}${rt}</span>${x.book_ahead?'<span class="tag warn">Book ahead</span>':""}</button>`};
   $("#pickList").innerHTML=(cur?'<button class="pick-row pick-none" type="button" data-pickid="">✕ No restaurant for this meal</button>':"")+
     (groups.length?groups.map(g=>`<h3 class="pick-g">${esc(g.label)} <small>${g.items.length}</small></h3>${g.items.map(row).join("")}`).join(""):`<p class="pick-empty">Nothing matches “${esc($("#pickQ").value)}”.</p>`)}
+
+/* ---------- Wine helper ----------
+   A member photographs the wine list; the wine-scan function reads it and adds score, typical shop price and
+   pairings. Everything the model wrote goes through esc() before it reaches the page. */
+const WDISH=[["","Any dish"],["raclette","Raclette"],["fondue","Fondue"],["tartiflette","Tartiflette"],["meat","Meat"],["fish","Fish"],["charcuterie","Charcuterie"],["pasta","Pasta / pizza"],["aperitif","Aperitif"]];
+const WTYPE=[["all","All"],["red","Red"],["white","White"],["rose","Rosé"],["sparkling","Bubbly"],["sweet","Sweet"]];
+const WPAIR=["Poor match","Fine","Good match","Excellent match"];
+const WSORT={rank:-1,price:1,score:-1,value:1};
+const wn={rid:null,list:null,marks:[],photos:[],busy:false,err:"",q:"",type:"all",glass:false,dish:"",lo:null,hi:null,sort:"rank",dir:-1,open:null,scan:false,timer:null,t0:0};
+let wineTimer=null;
+const wkey=w=>fold([w.name,w.producer||""].join(" ")).replace(/[^a-z0-9]+/g," ").trim().slice(0,160);
+const weur=x=>x==null?"–":"€"+(Math.round(x*10)/10).toLocaleString("en");
+const wval=w=>w.bottle_price&&w.shop_price?w.bottle_price/w.shop_price:null;
+const wprice=w=>wn.glass?w.glass_price:(w.bottle_price??w.glass_price);
+function wgroup(w){const k=wkey(w),m=wn.marks.filter(x=>x.wine_key===k);
+  return{up:m.filter(x=>x.vote===1).length,down:m.filter(x=>x.vote===-1).length,ordered:m.filter(x=>x.ordered).length,mine:m.find(x=>x.user_id===ME.id)||null}}
+function wrank(w){const v=wval(w),g=wgroup(w);let s=w.score;if(wn.dish)s+=(w.pairing[wn.dish]||0)*.4;if(v)s-=Math.max(0,v-3)*.3;return s+(g.up-g.down)*.15}
+function wguessDish(r){const t=fold([r.name,r.cuisine,(r.signature||[]).join(" ")].join(" "));
+  for(const d of ["raclette","fondue","tartiflette"])if(t.includes(d))return d;
+  if(/savoy|savoie|alpine|mountain|montagn/.test(t))return "raclette";if(/pizz|pasta|ital/.test(t))return "pasta";if(/fish|sea|poisson|sushi/.test(t))return "fish";
+  if(/grill|steak|meat|beef|viande/.test(t))return "meat";return ""}
+function wago(iso){const m=Math.round((Date.now()-Date.parse(iso))/6e4);if(m<1)return "just now";if(m<60)return m+" min ago";
+  const h=Math.round(m/60);if(h<24)return h+" h ago";const d=new Date(iso);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+async function wineOpen(id){const r=byId(id);if(!r)return;
+  Object.assign(wn,{rid:id,list:null,photos:[],busy:false,err:"",q:"",type:"all",glass:false,dish:wguessDish(r),lo:null,hi:null,sort:"rank",dir:-1,open:null,scan:false});
+  $("#wineTitle").textContent="Wine at "+r.name;$("#wineSub").textContent="Loading…";$("#wineBody").innerHTML='<p class="wbusy">Loading the wine list…</p>';
+  $("#wineSheet").hidden=false;$("#sheetScrim").hidden=false;document.documentElement.classList.add("sheet-open");
+  setTimeout(()=>$("#wineClose").focus({preventScroll:true}),50);
+  await wineLoad();}
+function wineClose(){wn.rid=null;wn.photos=[];clearInterval(wn.timer);$("#wineSheet").hidden=true;
+  if(!openCard&&!pickSlot){$("#sheetScrim").hidden=true;document.documentElement.classList.remove("sheet-open")}
+  else if(openCard){const x=document.querySelector(".card.open .sheet-x");x&&x.focus({preventScroll:true})}}
+async function wineLoad(){if(!wn.rid||!TRIP)return;const rid=wn.rid;
+  const [l,m]=await Promise.all([
+    sb.from("wine_lists").select("id,restaurant_id,wines,scanned_at,scanned_by,pages").eq("trip_id",TRIP.id).eq("restaurant_id",rid).order("scanned_at",{ascending:false}).limit(1),
+    sb.from("wine_marks").select("wine_key,wine_name,restaurant_id,user_id,vote,ordered").eq("trip_id",TRIP.id)]);
+  if(wn.rid!==rid)return;
+  const rows=(l.data||[]).slice().sort((a,b)=>String(b.scanned_at).localeCompare(String(a.scanned_at)));
+  const fresh=rows[0]||null;if(fresh&&(!wn.list||wn.list.id!==fresh.id)){wn.list=fresh;wn.lo=wn.hi=null}
+  wn.marks=m.data||[];
+  if(l.error&&!wn.list){wn.err="Couldn’t load the wine list. Check your connection.";wn.scan=true}
+  wineRender()}
+function wineLoadSoon(){if(!wn.rid||wn.busy)return;clearTimeout(wineTimer);wineTimer=setTimeout(wineLoad,300)}
+function wineView(i){wn.open=i;wineRender()}
+function wineRender(){if(!wn.rid)return;const w=wn.list;
+  if(wn.busy||wn.scan||!w)return wineScanRender();
+  $("#wineSub").textContent=`${w.wines.length} wine${w.wines.length===1?"":"s"} · list scanned ${wago(w.scanned_at)}${w.scanned_by===ME.id?" by you":""}`;
+  if(wn.open!=null)return wineDetail();
+  const pr=w.wines.map(wprice).filter(x=>x!=null),mn=Math.floor(Math.min(...pr)),mx=Math.ceil(Math.max(...pr));
+  if(wn.lo==null||wn.lo<mn||wn.lo>mx)wn.lo=mn;if(wn.hi==null||wn.hi>mx||wn.hi<mn)wn.hi=mx;
+  const types=new Set(w.wines.map(x=>x.type)),anyGlass=w.wines.some(x=>x.glass_price!=null);
+  $("#wineBody").innerHTML=`<div class="wine-ctl">
+    <div class="wine-row"><input class="field" id="wineQ" type="search" placeholder="Search wine, grape or region" aria-label="Search wines" autocomplete="off" value="${esc(wn.q)}">
+      <select class="field" id="wineDish" aria-label="What are you eating?">${WDISH.map(([v,l])=>`<option value="${v}"${v===wn.dish?" selected":""}>${v?"Eating: "+l:l}</option>`).join("")}</select></div>
+    <div class="wine-chips" role="group" aria-label="Wine type">${WTYPE.filter(([v])=>v==="all"||types.has(v)).map(([v,l])=>`<button class="wchip" type="button" data-wtype="${v}" aria-pressed="${wn.type===v}">${l}</button>`).join("")}${anyGlass?`<button class="wchip" type="button" data-wglass aria-pressed="${wn.glass}">By the glass</button>`:""}</div>
+    ${mx>mn?`<div class="wine-range"><b id="wineLo">${weur(wn.lo)}</b><div class="dual"><i id="wineBar"></i>
+      <input type="range" id="wineMin" min="${mn}" max="${mx}" step="1" value="${wn.lo}" aria-label="Lowest ${wn.glass?"glass":"bottle"} price">
+      <input type="range" id="wineMax" min="${mn}" max="${mx}" step="1" value="${wn.hi}" aria-label="Highest ${wn.glass?"glass":"bottle"} price"></div><b id="wineHi">${weur(wn.hi)}</b></div>`:""}
+  </div>
+  <div class="wine-scroll" id="wineScroll"></div>
+  <div class="wine-meta"><p class="wine-foot">Score and shop price are AI estimates, not live ratings. Value = list price ÷ shop price; ×2.5–3 is normal for a restaurant.</p>
+    <button class="btn small" type="button" id="wineRescan">Scan again</button></div>`;
+  wineBar();wineTable()}
+function wineBar(){const a=$("#wineMin"),b=$("#wineMax"),bar=$("#wineBar");if(!a||!bar)return;const mn=+a.min,mx=+a.max,span=mx-mn||1;
+  bar.style.left=((wn.lo-mn)/span*100)+"%";bar.style.width=((wn.hi-wn.lo)/span*100)+"%";$("#wineLo").textContent=weur(wn.lo);$("#wineHi").textContent=weur(wn.hi)}
+function wineRows(){const q=fold(wn.q.trim());
+  return wn.list.wines.map((w,i)=>({w,i})).filter(({w})=>{const p=wprice(w);
+    if(wn.type!=="all"&&w.type!==wn.type)return false;if(wn.glass&&w.glass_price==null)return false;
+    if(p!=null&&(p<wn.lo||p>wn.hi))return false;
+    return !q||fold([w.name,w.producer,w.grape,w.region,w.vintage].join(" ")).includes(q)})}
+function wineTable(){const el=$("#wineScroll");if(!el)return;const rows=wineRows();
+  const best=rows.length?rows.reduce((a,b)=>wrank(b.w)>wrank(a.w)?b:a).i:-1;
+  const key={rank:x=>wrank(x.w),price:x=>wprice(x.w)??1e9,score:x=>x.w.score,value:x=>wval(x.w)??99}[wn.sort];
+  rows.sort((a,b)=>(key(a)-key(b))*wn.dir||a.i-b.i);
+  const th=(k,l,c)=>`<th${c?' class="num"':""}><button type="button" data-wsort="${k}" aria-pressed="${wn.sort===k}">${l}${wn.sort===k?(wn.dir>0?" ▲":" ▼"):""}</button></th>`;
+  if(!rows.length){el.innerHTML=`<p class="wine-empty">No wines match. Widen the price range or clear the search.</p>`;return}
+  el.innerHTML=`<table class="wt"><thead><tr>${th("rank","#")}<th>Wine</th>${th("price",wn.glass?"Glass":"€",1)}${th("score","Score",1)}${th("value","Value",1)}</tr></thead><tbody>${rows.map(({w,i},n)=>{
+    const v=wval(w),g=wgroup(w),tags=[];
+    if(i===best)tags.push(`<span class="wtag best">Best pick${wn.dish?" with "+esc(WDISH.find(d=>d[0]===wn.dish)[1].toLowerCase()):""}</span>`);
+    if(g.up>g.down)tags.push('<span class="wtag good">Group liked</span>');else if(g.down>g.up)tags.push('<span class="wtag bad">Group didn’t like</span>');
+    if(g.ordered)tags.push('<span class="wtag">Ordered before</span>');
+    if(v!=null&&v>=4)tags.push('<span class="wtag bad">Steep markup</span>');else if(v!=null&&v<=2.3)tags.push('<span class="wtag good">Good value</span>');
+    if(wn.dish&&(w.pairing[wn.dish]||0)===3&&i!==best)tags.push('<span class="wtag good">Great with '+esc(WDISH.find(d=>d[0]===wn.dish)[1].toLowerCase())+'</span>');
+    const meta=[w.producer,w.vintage,w.grape].filter(Boolean).join(" · ");
+    return `<tr class="wrow${i===best?" top":""}" tabindex="0" data-wi="${i}"><td class="n">${n+1}</td>
+      <td><span class="wn"><span class="wdot ${esc(w.type)}" aria-hidden="true"></span>${esc(w.name)}</span>${meta?`<span class="wm">${esc(meta)}</span>`:""}${tags.join("")}</td>
+      <td class="num">${weur(wprice(w))}</td><td class="num">${w.score.toFixed(1)}</td>
+      <td class="num ${v==null?"":v<=3?"vfair":v>=4?"vsteep":""}">${v==null?"–":"×"+v.toFixed(1)}</td></tr>`}).join("")}</tbody></table>`}
+function wineDetail(){const w=wn.list.wines[wn.open];if(!w){wn.open=null;return wineRender()}
+  const v=wval(w),g=wgroup(w),my=g.mine||{},dish=WDISH.find(d=>d[0]===wn.dish);
+  const rows=wineRows(),best=rows.length?rows.reduce((a,b)=>wrank(b.w)>wrank(a.w)?b:a).i:-1;
+  const pairing=wn.dish?`${esc(dish[1])}: ${WPAIR[w.pairing[wn.dish]||0].toLowerCase()}.`:`Best with ${esc(WDISH.slice(1).filter(([k])=>(w.pairing[k]||0)>=2).map(([,l])=>l.toLowerCase()).join(", ")||"lighter dishes")}.`;
+  const grp=[g.up?`${g.up} liked it`:"",g.down?`${g.down} didn’t`:"",g.ordered?`ordered ${g.ordered===1?"once":g.ordered+" times"}`:""].filter(Boolean).join(" · ");
+  $("#wineBody").innerHTML=`<div class="wine-detail">
+    <button class="btn small" type="button" id="wineBack">← All wines</button>
+    <p class="wd-k">${wn.open===best?"Best pick"+(wn.dish?" with "+esc(dish[1].toLowerCase()):""):esc([({red:"Red",white:"White",rose:"Rosé",sparkling:"Sparkling",sweet:"Sweet"})[w.type],w.region].filter(Boolean).join(" · "))}</p>
+    <h3 class="wd-name"><span class="wdot ${esc(w.type)}" aria-hidden="true"></span>${esc(w.name)}</h3>
+    <p class="wd-sub">${esc([w.producer,w.vintage,w.grape,wn.open===best?w.region:""].filter(Boolean).join(" · "))}</p>
+    <div class="wd-prices">${w.bottle_price!=null?`<div><small>Bottle</small><span class="wd-big">${weur(w.bottle_price)}</span></div>`:""}${w.glass_price!=null?`<div><small>Glass</small><span class="wd-big">${weur(w.glass_price)}</span></div>`:""}</div>
+    <div class="wd-row"><span class="k">Score</span><div><b>${w.score.toFixed(1)} / 5</b><p>${esc(w.about||"")} AI estimate, not a live rating.</p></div></div>
+    <div class="wd-row"><span class="k">Value</span><div><b class="${v==null?"":v<=3?"vfair":v>=4?"vsteep":""}">${v==null?"Unknown":"×"+v.toFixed(1)+(v<=2.3?" · good value":v<=3?" · fair":v<4?" · a bit high":" · steep markup")}</b><p>${w.shop_price!=null?`Shops sell it for about ${weur(w.shop_price)}.`:"No typical shop price for this one."}</p></div></div>
+    <div class="wd-row"><span class="k">Pairing</span><div><b>${pairing}</b>${w.pairs_note?`<p>${esc(w.pairs_note)}</p>`:""}</div></div>
+    <div class="wd-group">${grp?"The group: "+grp+".":"Nobody in the group has tried it yet."}</div>
+    <div class="wd-acts" role="group" aria-label="Your verdict">
+      <button class="btn" type="button" data-wvote="1" aria-pressed="${my.vote===1}">👍 Liked it</button>
+      <button class="btn" type="button" data-wvote="-1" aria-pressed="${my.vote===-1}">👎 Didn’t</button>
+      <button class="btn" type="button" data-wordered aria-pressed="${!!my.ordered}">${my.ordered?"✓ We ordered this":"We ordered this"}</button></div>
+  </div>`;
+  setTimeout(()=>{const b=$("#wineBack");b&&b.focus({preventScroll:true})},30)}
+async function wineMark(w,patch){const k=wkey(w),my=wn.marks.find(x=>x.wine_key===k&&x.user_id===ME.id);
+  const row={trip_id:TRIP.id,wine_key:k,wine_name:w.name.slice(0,160),restaurant_id:wn.rid,user_id:ME.id,vote:my?my.vote:null,ordered:my?!!my.ordered:false,updated_at:new Date().toISOString(),...patch};
+  if(my)Object.assign(my,row);else wn.marks.push(row);wineRender();
+  const r=await sb.from("wine_marks").upsert(row,{onConflict:"trip_id,wine_key,user_id"});
+  if(r.error){wn.err="Couldn’t save that. Try again.";wineLoadSoon()}}
+function wineScanRender(){const r=byId(wn.rid);
+  $("#wineSub").textContent=wn.list?"Scan the list again":"Take a photo of each page of the wine list";
+  if(wn.busy){const s=Math.round((Date.now()-wn.t0)/1000);
+    $("#wineBody").innerHTML=`<p class="wbusy" role="status">Reading ${wn.photos.length} page${wn.photos.length>1?"s":""} and ranking the wines… ${s}s</p><p class="wine-foot">Usually 20–60 seconds. Keep this open.</p>`;return}
+  $("#wineBody").innerHTML=`<label class="wshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      <b>${wn.photos.length?"Add another page":"Photograph the wine list"}</b><span>${wn.photos.length?wn.photos.length+" of 4 pages":"Up to 4 pages · or pick photos you already took"}</span>
+      <input type="file" id="wineFile" accept="image/*" capture="environment" multiple${wn.photos.length>=4?" disabled":""}></label>
+    ${wn.photos.length?`<div class="wthumbs">${wn.photos.map((p,i)=>`<div class="wthumb"><img src="${p}" alt="Page ${i+1}"><button type="button" data-wdel="${i}" aria-label="Remove page ${i+1}">✕</button></div>`).join("")}</div>`:""}
+    <ul class="wine-tips"><li>Fit the whole page, flat and in good light.</li><li>One photo per page; skip the beer and cocktail pages.</li><li>Photos are only used to read the list; they aren’t kept.</li></ul>
+    ${wn.err?`<p class="wine-err" role="alert">${esc(wn.err)}</p>`:""}
+    <button class="btn primary wine-go" type="button" id="wineGo"${wn.photos.length?"":" disabled"}>Read ${wn.photos.length||""} page${wn.photos.length===1?"":"s"} and rank the wines</button>
+    ${wn.list?`<button class="btn small" type="button" id="wineCancelScan">Back to the list</button>`:""}`}
+function wineShrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.82))};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("That photo couldn’t be opened."))};im.src=u})}
+async function wineScan(){if(!wn.photos.length||wn.busy)return;const rid=wn.rid;
+  wn.busy=true;wn.err="";wn.t0=Date.now();wineRender();wn.timer=setInterval(()=>{if(wn.busy&&wn.rid===rid)wineScanRender()},1000);
+  try{const j=await fnCall("wine-scan",{restaurant_id:rid,images:wn.photos});if(wn.rid!==rid)return;
+    wn.list=j.list;wn.photos=[];wn.scan=false;wn.open=null;wn.lo=wn.hi=null}
+  catch(e){if(wn.rid===rid)wn.err=(e&&e.message)||"Couldn’t read the list. Try again."}
+  finally{clearInterval(wn.timer);if(wn.rid===rid){wn.busy=false;wineRender();if(!wn.err)wineLoadSoon()}}}
+function wireWine(){const body=$("#wineBody");
+  $("#wineClose").onclick=()=>wn.open!=null?wineView(null):wineClose();
+  body.addEventListener("input",e=>{const t=e.target;
+    if(t.id==="wineQ"){wn.q=t.value;wineTable()}
+    else if(t.id==="wineMin"||t.id==="wineMax"){let a=+$("#wineMin").value,b=+$("#wineMax").value;
+      if(a>b){if(t.id==="wineMin")a=b;else b=a;$("#wineMin").value=a;$("#wineMax").value=b}wn.lo=a;wn.hi=b;wineBar();wineTable()}});
+  body.addEventListener("change",async e=>{const t=e.target;
+    if(t.id==="wineDish"){wn.dish=t.value;wineTable()}
+    else if(t.id==="wineFile"){const fs=[...t.files].slice(0,4-wn.photos.length);t.value="";wn.err="";
+      for(const f of fs){try{wn.photos.push(await wineShrink(f))}catch(x){wn.err=x.message}}wineRender()}});
+  body.addEventListener("click",e=>{const t=e.target.closest("button,tr.wrow");if(!t)return;const w=wn.open!=null&&wn.list?wn.list.wines[wn.open]:null;
+    if(t.dataset.wtype){wn.type=t.dataset.wtype;wineRender()}
+    else if(t.hasAttribute("data-wglass")){wn.glass=!wn.glass;wn.lo=wn.hi=null;wineRender()}
+    else if(t.dataset.wsort){const k=t.dataset.wsort;if(wn.sort===k)wn.dir=-wn.dir;else{wn.sort=k;wn.dir=WSORT[k]}wineTable()}
+    else if(t.dataset.wi!=null){wineView(+t.dataset.wi)}
+    else if(t.id==="wineBack")wineView(null)
+    else if(t.id==="wineRescan"){wn.scan=true;wn.err="";wineRender()}
+    else if(t.id==="wineCancelScan"){wn.scan=false;wn.photos=[];wn.err="";wineRender()}
+    else if(t.id==="wineGo")wineScan()
+    else if(t.dataset.wdel!=null){wn.photos.splice(+t.dataset.wdel,1);wineRender()}
+    else if(w&&t.dataset.wvote){const v=+t.dataset.wvote;wineMark(w,{vote:(wn.marks.find(x=>x.wine_key===wkey(w)&&x.user_id===ME.id)||{}).vote===v?null:v})}
+    else if(w&&t.hasAttribute("data-wordered")){wineMark(w,{ordered:!(wn.marks.find(x=>x.wine_key===wkey(w)&&x.user_id===ME.id)||{}).ordered})}});
+  body.addEventListener("keydown",e=>{const t=e.target.closest("tr.wrow");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();wineView(+t.dataset.wi)}})}
 
 /* ---------- Sheets, settings, map toggles ---------- */
 let openCard=null;
@@ -2089,9 +2328,9 @@ function wheelOnClick(m){m.on("click",()=>m.scrollWheelZoom.enable());m.on("mous
 function wireShell(){
   $("#resortChip").onclick=()=>setOpen($("#setPanel").hidden);$("#setClose").onclick=()=>setOpen(false);
   ["aiFab","alFab","meetFab","wxChip","wxStrip"].forEach(x=>{const b=document.getElementById(x);b&&b.addEventListener("click",()=>{if(!$("#setPanel").hidden)setOpen(false,true)},true)});
-  $("#sheetScrim").onclick=()=>{if(pickSlot)pickClose();else openSheet(null)};
+  $("#sheetScrim").onclick=()=>{if(wn.rid)wineClose();else if(pickSlot)pickClose();else openSheet(null)};
   document.querySelectorAll(".maptoggle").forEach(b=>b.onclick=()=>mapShow(b.closest(".work"),b.getAttribute("aria-expanded")!=="true"));
-  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(pickSlot){pickClose();return}if(openCard){openSheet(null);return}if(!$("#setPanel").hidden)setOpen(false)})}
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(wn.rid){wn.open!=null?wineView(null):wineClose();return}if(pickSlot){pickClose();return}if(openCard){openSheet(null);return}if(!$("#setPanel").hidden)setOpen(false)})}
 
 /* ---------- Resort setter ---------- */
 let pending=null;
@@ -2166,6 +2405,7 @@ function wire(){
     else if(act==="plan"){state.picking=state.picking===id?null:id;renderList()}
     else if(act==="plancancel"){state.picking=null;renderList()}
     else if(act==="planok"){const msg=addToPlan(id,c.querySelector('[data-pp="when"]').value);state.picking=null;renderList();renderWeek();refreshExport();$("#summary").innerHTML=msg}
+    else if(act==="wine")wineOpen(id)
     else if(act==="copy"){copyText(a.dataset.v,a,"Copied")}};
   $("#list").onclick=onListClick;$("#outList").onclick=onListClick;
 
@@ -2184,7 +2424,8 @@ function wire(){
       if(e.target.checked&&!b.startsWith("pend:")&&!b.startsWith("card:"))delete state.booked["pend:"+b];
       if(e.target.checked&&b.startsWith("pend:"))delete state.booked[b.slice(5)]}
     save();renderWeek();refreshExport()};
-  $("#week").onclick=e=>{const t=e.target.closest("[data-cycle],[data-card],[data-pick]");if(!t)return;
+  $("#week").onclick=e=>{const t=e.target.closest("[data-cycle],[data-card],[data-pick],[data-wine]");if(!t)return;
+    if(t.dataset.wine){wineOpen(t.dataset.wine);return}
     if(t.dataset.pick){pickOpen(t.dataset.pick);return}
     if(t.dataset.cycle){const b=t.dataset.cycle;setStatus(b,(slotStatus(b)+1)%3)}
     else{const c="card:"+t.dataset.card;if(state.booked[c])delete state.booked[c];else state.booked[c]=true}
@@ -2892,7 +3133,7 @@ async function start(session){
     TRIP=t.data[0];
     const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
-    booted=true;wireAssistant();wireAlerts(email);wireWeather();wirePacking(email);wireShop();wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
+    booted=true;wireAssistant();wireAlerts(email);wireWeather();wirePacking(email);wireShop();wireWine();wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
     wireMeet(session);pushRefresh();
     {const q=new URLSearchParams(location.search),o=q.get("open");if(o){q.delete("open");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);setTimeout(()=>openFromLink(o),300)}}
     sb.channel("trip-"+TRIP.id)
@@ -2900,6 +3141,8 @@ async function start(session){
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"trip_alerts"},()=>alLoad())
       .on("postgres_changes",{event:"*",schema:"public",table:"grocery_items",filter:"trip_id=eq."+TRIP.id},()=>shopLoadSoon())
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"wine_lists",filter:"trip_id=eq."+TRIP.id},()=>wineLoadSoon())
+      .on("postgres_changes",{event:"*",schema:"public",table:"wine_marks",filter:"trip_id=eq."+TRIP.id},()=>wineLoadSoon())
       .on("postgres_changes",{event:"*",schema:"public",table:"meet_points",filter:"trip_id=eq."+TRIP.id},meetLoadSoon)
       .on("postgres_changes",{event:"*",schema:"public",table:"meet_replies"},meetLoadSoon)
       .on("postgres_changes",{event:"*",schema:"public",table:"member_locations",filter:"trip_id=eq."+TRIP.id},meetLoadSoon)
