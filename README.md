@@ -5,6 +5,8 @@ The La Gazezet group's shared app for a ski week in Tignes, 2–9 Jan 2027.
 - **Live:** https://trips-planner-weld.vercel.app (`trips-planner.vercel.app` is a stranger's project)
 - **Repo:** `taltabakman/trips-planner`, local folder `~/tignes-planner`. A push to `main` deploys to production.
 - **Backend:** Supabase project `chdtjqdqvbyxvnbxcisz`
+- **Working on it:** [CLAUDE.md](CLAUDE.md) has the release steps, decisions and gotchas.
+  [docs/stack-setup.md](docs/stack-setup.md) explains the GitHub + Vercel + Supabase setup, written to be reused.
 
 It started as a restaurant planner, which has two parts:
 
@@ -63,7 +65,10 @@ insert into public.trip_members (trip_id, email) select id, 'friend@example.com'
   - `research_*.json` is the raw research for each side.
   - `merge_slopes.py` combines it into `slopes_final.json`, which is what was loaded with `zone = 'slope'`.
   - `osm_pistes.json` is the OpenStreetMap piste data used to build `site/basemap_slopes.json`.
-- `make_test_harness.py` builds `site/_test.html` for local testing. It runs the app against an in-memory fake database, and git ignores it.
+- `make_test_harness.py` builds `site/_test.html` for local testing: the signed-in app on an in-memory fake database.
+  Run `python3 build/make_test_harness.py`, start the local server and open http://localhost:8130/_test.html.
+  - The fake database is `build/fake_supabase.js`. Edit it there: the script copies it to `site/_fake.js`, which git ignores.
+  - Run the script again after each change to `index.html`, because `_test.html` is a copy.
 
 ## Trip assistant (AI chat)
 

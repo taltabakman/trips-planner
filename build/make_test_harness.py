@@ -1,6 +1,7 @@
 """Local-only harness: serves the app against an in-memory fake Supabase so the signed-in UI can be tested."""
-import json, os
+import json, os, shutil
 B = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.join(B, "..", "site")
+shutil.copyfile(os.path.join(B, "fake_supabase.js"), os.path.join(SITE, "_fake.js"))  # edit the copy in build/, not this one
 html = open(os.path.join(SITE, "index.html")).read()
 i = html.rindex("<script>")
 extra = '<script src="_test_brand.js"></script>\n' if os.path.exists(os.path.join(SITE, "_test_brand.js")) else ""
