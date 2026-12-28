@@ -150,8 +150,8 @@ A weather chip in the header (a full-width strip on phones) shows the village's 
 - **Several models:** snow and gusts come from `site/blend.js`, which pools three ensembles (European, American, German; 122 runs) with six single models. It gives a likely range (3 times in 5 the real amount should fall inside), chances of 1, 10 and 20 cm, and how sure the forecast is.
   - The American and Canadian models are left out for gusts: they smooth the mountains away and show valley-level wind on the glacier.
   - Temperature, visibility and the hour-by-hour pattern still come from Open-Meteo's main forecast. Coming hours are scaled to match the blend.
-  - The alerts function uses the same file through the link `supabase/functions/_shared/blend.js`. Send its content as `_shared/blend.js` when deploying `site-alerts`.
-  - Ranges are cached for 2 hours. If they can't be read, the page and the alerts use the single forecast.
+  - The alerts and the trip assistant use the same file through the link `supabase/functions/_shared/blend.js`. Send its content as `_shared/blend.js` when deploying `site-alerts` or `trip-assistant`.
+  - Ranges are cached for 2 hours. If they can't be read, the page, the alerts and the assistant use the single forecast.
 - **Panel:**
   - current conditions, fresh snow in the last 24 h, snow depth, gusts and freezing level
   - a link to the top active alert

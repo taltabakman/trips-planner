@@ -2,6 +2,7 @@
 // Every database call runs with the caller's own token, so the row-level security rules apply.
 // The OpenRouter key lives only in this function's secrets (OPENROUTER_API_KEY), never in the page.
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
+import "../_shared/blend.js"; // sets globalThis.WXB; the same file the page and the alerts use
 import { generation, span, traced, withUsage } from "../_shared/trace.ts";
 
 const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "anthropic/claude-sonnet-5.5";
@@ -9,6 +10,8 @@ const ALLOWED_ORIGINS = ["https://trips-planner-wxvz.netlify.app", "http://local
 // Vercel production and preview addresses for this project (trips-planner*.vercel.app).
 const VERCEL_ORIGIN = /^https:\/\/trips-planner[a-z0-9-]*\.vercel\.app$/;
 const MAX_ROUNDS = 8, MAX_HISTORY = 16, MAX_CHARS = 2000;
+// The model thinks before it answers and that counts towards max_tokens; a low limit cuts the answer off.
+const MAX_TOKENS = 8000;
 const WALK_KMH = 4.2, ROUTE = 1.3;
 
 function cors(req: Request) {
@@ -24,6 +27,7 @@ const json = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 
 type Row = Record<string, any>;
+const WXB = (globalThis as any).WXB;
 class ModelError extends Error { status: number; constructor(status: number) { super(`model ${status}`); this.status = status; } }
 const TOOL_LABEL: Record<string, string> = {
   get_trip_overview: "Reading the plan", search_restaurants: "Searching restaurants", get_restaurant: "Looking up the restaurant",
@@ -154,11 +158,22 @@ async function loadWeather(ctx: Ctx) {
     hourly: "temperature_2m,apparent_temperature,weather_code,snowfall,rain,wind_gusts_10m,visibility,freezing_level_height,snow_depth",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,snowfall_sum,rain_sum,wind_gusts_10m_max,sunshine_duration",
   });
+  // Ranges and chances from several models. Someone is waiting for the answer, so after 8 s it goes on with the single forecast.
+  const ranges = Promise.race([WXB.load(WX_SPOTS), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 8000))])
+    .catch((e: Error) => { console.error("blend", e.message); return null; }) as Promise<Row[] | null>;
   const res = await fetch("https://api.open-meteo.com/v1/forecast?" + p);
   if (!res.ok) throw new Error(`The weather service returned ${res.status}`);
-  const d = await res.json(), arr = Array.isArray(d) ? d : [d];
-  ctx.wx = Object.fromEntries(WX_SPOTS.map((s, i) => [s.id, arr[i]]));
+  const d = await res.json(), arr = Array.isArray(d) ? d : [d], blend = await ranges;
+  const now = new Date().toLocaleString("sv-SE", { timeZone: WX_TZ }).slice(0, 13).replace(" ", "T") + ":00";
+  ctx.wx = Object.fromEntries(WX_SPOTS.map((s, i) => [s.id, blend ? WXB.apply(arr[i], blend[i], now) : arr[i]]));
   return ctx.wx;
+}
+function wxRanges(b?: Row) {
+  if (!b) return {};
+  return {
+    snow_likely_cm: WXB.range(b.snow), chance_10cm_pct: b.snow.chance[10], chance_20cm_pct: b.snow.chance[20],
+    ...(b.gust ? { gust_likely_kmh: WXB.range(b.gust), chance_gust70_pct: b.gust.chance[70] } : {}), confidence: b.confidence,
+  };
 }
 async function typicalWeather(spots: string[]) {
   const y = new Date().getUTCFullYear();
@@ -182,15 +197,16 @@ async function weatherTool(ctx: Ctx, a: Row) {
   const from = /^\d{4}-\d\d-\d\d$/.test(a.from_date ?? "") ? a.from_date : today;
   const to = /^\d{4}-\d\d-\d\d$/.test(a.to_date ?? "") ? a.to_date : new Date(Date.parse(from) + 6 * 864e5).toISOString().slice(0, 10);
   const hr = new Intl.DateTimeFormat("en-GB", { timeZone: WX_TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date()).slice(0, 2);
-  const out: Row = { now_local: new Date().toLocaleString("en-GB", { timeZone: WX_TZ }), source: "Open-Meteo model forecast (not an official bulletin)", spots: {} };
+  const out: Row = { now_local: new Date().toLocaleString("en-GB", { timeZone: WX_TZ }), source: ids.some((id) => wx[id].blend) ? "Several weather models combined, through Open-Meteo (not an official bulletin)" : "Open-Meteo model forecast (not an official bulletin)", spots: {} };
   let lastDay = "";
   for (const id of ids) {
     const f = wx[id], H = f.hourly, D = f.daily, ni = Math.max(0, H.time.indexOf(`${today}T${hr}:00`));
     let fresh = 0; for (let i = Math.max(0, ni - 24); i < ni; i++) fresh += H.snowfall[i] ?? 0;
     lastDay = D.time[D.time.length - 1];
     const days = D.time.map((t: string, i: number) => ({ t, i })).filter(({ t }: Row) => t >= from && t <= to && t >= today).map(({ t, i }: Row) => ({
-      date: t, sky: WMO[D.weather_code[i]] ?? String(D.weather_code[i]), low_c: wr(D.temperature_2m_min[i]), high_c: wr(D.temperature_2m_max[i]), feels_low_c: wr(D.apparent_temperature_min[i]),
+      date: t, day: dayLabel(t), sky: WMO[D.weather_code[i]] ?? String(D.weather_code[i]), low_c: wr(D.temperature_2m_min[i]), high_c: wr(D.temperature_2m_max[i]), feels_low_c: wr(D.apparent_temperature_min[i]),
       snow_cm: wr(D.snowfall_sum[i], 1), rain_mm: wr(D.rain_sum[i], 1), gust_max_kmh: wr(D.wind_gusts_10m_max[i]), sun_hours: wr((D.sunshine_duration[i] ?? 0) / 3600, 1),
+      ...wxRanges(f.blend?.[t]),
     }));
     const spot: Row = {
       where: WX_SPOTS.find((s) => s.id === id)!.name,
@@ -364,7 +380,7 @@ You can read the plan and the restaurant data and change the shared plan with yo
 - The plan is shared live with every member, so changes you make are visible to everyone.
 - The packing list is personal: it belongs only to the person you are talking to ("my list", "I", "me" mean ${ctx.email}). You cannot see other members' lists; say so if asked. Use get_packing_list for any packing question (status "unpacked" for "what haven't I packed"), and tick, add or remove items only when the person asks. Group the answer by category.
 - Village walking times are estimates (straight line x1.3 at 4.2 km/h). Slope venues are reached on skis; mention the access route when useful.
-- For weather, snow or "which day is best" questions, use get_weather (village 2,100 m, glacier 3,000 m, Val d'Isère 1,850 m). Combine it with the plan when useful, e.g. suggest slope lunches on calm sunny days and village fallbacks on stormy or windy ones. It is a model forecast: say so for days far ahead, and for dates beyond the forecast give the typical weather and say when the real forecast arrives. You have no lift-status or avalanche data; point to the Tignes app and Météo-France for those.
+- For weather, snow or "which day is best" questions, use get_weather (village 2,100 m, glacier 3,000 m, Val d'Isère 1,850 m). Combine it with the plan when useful, e.g. suggest slope lunches on calm sunny days and village fallbacks on stormy or windy ones. Snow and gusts combine several weather models: give the likely range (snow_likely_cm, gust_likely_kmh; 3 in 5 chance) as in the weather tab, not the middle value (snow_cm, gust_max_kmh) alone, add a chance where useful, and say the forecast is unsure when confidence is low. Never present the top of a range as the forecast. If the range fields are missing, use the plain values. Say that days far ahead are only a trend, and for dates beyond the forecast give the typical weather and say when the real forecast arrives. You have no lift-status or avalanche data; point to the Tignes app and Météo-France for those.
 - Be concise and practical. Use short paragraphs or bullet lists, **bold** for restaurant names, and dates like "Mon 4 Jan". Reply in the user's language.`;
 }
 
@@ -434,7 +450,7 @@ Deno.serve(async (req) => {
     // name labels the call in the Langfuse trace (see _shared/trace.ts).
     const callModel = async (onText: (s: string) => void, name: string) => {
       const start = Date.now();
-      const payload = { model: MODEL, messages: [...messages], tools: TOOLS, max_tokens: 1200, temperature: 0.3 };
+      const payload = { model: MODEL, messages: [...messages], tools: TOOLS, max_tokens: MAX_TOKENS, temperature: 0.3 };
       try {
         const out = await streamModel(payload, onText);
         generation({ name, start, body: payload, data: out.meta, message: out.msg });
