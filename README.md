@@ -109,9 +109,9 @@ Each run records what was sent and what was held, with the reason, in `alert_run
 
 ### Test suite
 
-`supabase/functions/site-alerts/evals.ts` holds 17 scenarios. Each one fixes the clock and builds a made-up forecast
+`supabase/functions/site-alerts/evals.ts` holds 19 scenarios. Each one fixes the clock and builds a made-up forecast
 (for example a 35 cm storm tomorrow, 100 km/h wind on a slope-lunch day, a storm a month before the trip, or the same
-storm an hour after its notification). Nine scenarios run the whole agent and judge. Eight give the judge ready-made
+storm an hour after its notification). Ten scenarios run the whole agent and judge. Nine give the judge ready-made
 candidates, some of them deliberately wrong (wrong day, inflated severity, reworded duplicate, an overstated flight-risk alert). Nothing is written to the
 board or sent to phones.
 
@@ -147,6 +147,11 @@ out on the trip's first day, back on its last), with a 14-day trend line.
 A weather chip in the header (a full-width strip on phones) shows the village's current temperature and fresh snow. It opens the weather panel.
 
 - **Data:** the page fetches Open-Meteo directly from the browser (free, no key) and refreshes every 30 minutes. It covers three spots: the village at 2,100 m, the Grande Motte glacier at 3,000 m and Val d'Isère at 1,850 m.
+- **Several models:** snow and gusts come from `site/blend.js`, which pools three ensembles (European, American, German; 122 runs) with six single models. It gives a likely range (3 times in 5 the real amount should fall inside), chances of 1, 10 and 20 cm, and how sure the forecast is.
+  - The American and Canadian models are left out for gusts: they smooth the mountains away and show valley-level wind on the glacier.
+  - Temperature, visibility and the hour-by-hour pattern still come from Open-Meteo's main forecast. Coming hours are scaled to match the blend.
+  - The alerts function uses the same file through the link `supabase/functions/_shared/blend.js`. Send its content as `_shared/blend.js` when deploying `site-alerts`.
+  - Ranges are cached for 2 hours. If they can't be read, the page and the alerts use the single forecast.
 - **Panel:**
   - current conditions, fresh snow in the last 24 h, snow depth, gusts and freezing level
   - a link to the top active alert

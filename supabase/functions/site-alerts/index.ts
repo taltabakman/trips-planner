@@ -6,6 +6,7 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 import { buildForecast, grade, SCENARIOS } from "./evals.ts";
 import { estimate, fetchMarkets } from "./flight-risk.ts";
 import { recentSnowBrains, searchSnowBrains, SnowPost } from "./snowbrains.ts";
+import "../_shared/blend.js"; // sets globalThis.WXB; the same file the page uses
 import { generation, span, traced, withUsage } from "../_shared/trace.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
@@ -41,10 +42,22 @@ const json = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 
 type Row = Record<string, any>;
+const WXB = (globalThis as any).WXB;
 const r1 = (x: number | null | undefined) => (x == null ? null : Math.round(x * 10) / 10);
 const r0 = (x: number | null | undefined) => (x == null ? null : Math.round(x));
 const localNow = (d = new Date()) => d.toLocaleString("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const localDate = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: TZ });
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+// The model sometimes writes the wrong weekday ("Thu 8 Jan" for a Friday), which made the judge hold a good alert.
+function fixDays(s: string, now: Date) {
+  return s.replace(/\b(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)([a-z]*)( \d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))/g, (all, long, date) => {
+    const y = now.getUTCFullYear(), near = (t: number) => Math.abs(t - +now);
+    const t = [y - 1, y, y + 1].map((n) => Date.parse(`${date.trim()} ${n} UTC`)).filter(isFinite).sort((a, b) => near(a) - near(b))[0];
+    if (t == null) return all;
+    const d = DAYS[new Date(t).getUTCDay()];
+    return (long ? d : d.slice(0, 3)) + date;
+  });
+}
 const WMO: Record<number, string> = {
   0: "clear", 1: "mostly clear", 2: "partly cloudy", 3: "overcast", 45: "fog", 48: "rime fog", 51: "light drizzle", 53: "drizzle", 55: "heavy drizzle",
   61: "light rain", 63: "rain", 65: "heavy rain", 66: "freezing rain", 67: "heavy freezing rain", 71: "light snow", 73: "snow", 75: "heavy snow", 77: "snow grains",
@@ -75,17 +88,29 @@ async function fetchForecast() {
   if (!res.ok) throw new Error(`forecast ${res.status}`);
   const data = await res.json();
   const arr = Array.isArray(data) ? data : [data];
-  return Object.fromEntries(SPOTS.map((s, i) => [s.id, arr[i]])) as Record<string, Row>;
+  // Ranges and chances from several models; if they can't be read, the run goes on with the single forecast.
+  const blend = await WXB.load(SPOTS).catch((e: Error) => { console.error("blend", e.message); return null; });
+  const now = new Date().toLocaleString("sv-SE", { timeZone: TZ }).slice(0, 13).replace(" ", "T") + ":00";
+  return Object.fromEntries(SPOTS.map((s, i) => [s.id, blend ? WXB.apply(arr[i], blend[i], now) : arr[i]])) as Record<string, Row>;
 }
 
+function ranges(b?: Row) {
+  if (!b) return {};
+  return {
+    snow_likely_cm: WXB.range(b.snow), chance_10cm_pct: b.snow.chance[10], chance_20cm_pct: b.snow.chance[20],
+    ...(b.gust ? { gust_likely_kmh: WXB.range(b.gust), chance_gust70_pct: b.gust.chance[70], chance_gust90_pct: b.gust.chance[90] } : {}),
+    confidence: b.confidence,
+  };
+}
 function dailyRows(f: Row, from: string, to: string) {
   const d = f.daily, out: Row[] = [];
   d.time.forEach((t: string, i: number) => {
     if (t < from || t > to) return;
     out.push({
-      date: t, sky: WMO[d.weather_code[i]] ?? String(d.weather_code[i]), t_min: r0(d.temperature_2m_min[i]), t_max: r0(d.temperature_2m_max[i]),
+      date: t, day: DAYS[new Date(t).getUTCDay()].slice(0, 3), sky: WMO[d.weather_code[i]] ?? String(d.weather_code[i]), t_min: r0(d.temperature_2m_min[i]), t_max: r0(d.temperature_2m_max[i]),
       feels_min: r0(d.apparent_temperature_min[i]), snow_cm: r1(d.snowfall_sum[i]), rain_mm: r1(d.rain_sum[i]), gust_max_kmh: r0(d.wind_gusts_10m_max[i]),
       sun_h: r1((d.sunshine_duration[i] ?? 0) / 3600), uv: r1(d.uv_index_max[i]),
+      ...ranges(f.blend?.[t]),
     });
   });
   return out;
@@ -189,7 +214,7 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
     if (until && isNaN(+until)) throw new Error("valid_until must be an ISO date-time");
     const row = {
       trip_id: ctx.trip.id, key, severity: a.severity, category: a.category,
-      title: String(a.title ?? "").trim().slice(0, 100), body: String(a.body ?? "").trim().slice(0, 700),
+      title: fixDays(String(a.title ?? "").trim(), ctx.now).slice(0, 100), body: fixDays(String(a.body ?? "").trim(), ctx.now).slice(0, 700),
       valid_until: until?.toISOString() ?? null, active: true, updated_at: new Date().toISOString(),
     };
     if (ctx.dry) ctx.board.set(key, row);
@@ -231,9 +256,11 @@ Active alerts now:
 ${ctx.active.length ? ctx.active.map((a) => `- [${a.key}] ${a.severity}/${a.category}: ${a.title} (until ${a.valid_until ?? "open"}${a.updated_at ? `, last updated ${localNow(new Date(a.updated_at))}` : ""})\n  ${a.body ?? ""}`).join("\n") : "- none"}
 Rewrite any alert whose text is out of date, for example one that talks about a past day as still to come.
 
+Forecast numbers: snow and gusts combine several weather models. snow_cm and gust_max_kmh are the middle value; snow_likely_cm and gust_likely_kmh are the likely range (3 in 5 chance); chance_* are percentages; confidence says how far the models agree. In alerts write only the likely range ("likely 5–35 cm") and, where useful, a chance ("about 40% chance of 20 cm or more"); never write "middle value" or field names. Say the forecast is still uncertain when confidence is low. Never present the top of the range as the forecast. Temperatures, visibility and the 3-hour blocks come from one model. If these fields are missing, use the plain values and read "chance ≥ 50%" as "the value reaches it".
+
 What deserves an alert (use judgement; these are guides, not hard rules):
-- Snow storm / heavy snow: ≥ 20 cm in 24 h in the village → warning; 10–20 cm → heads_up ("powder day tomorrow"). Mention road conditions on arrival/departure days.
-- Wind: summit gusts ≥ 70 km/h → heads_up that upper lifts (Grande Motte, Aiguille Percée, Solaise / Bellevarde tops) may close; ≥ 90 km/h → warning.
+- Snow storm / heavy snow: chance of 20 cm in a day in the village ≥ 50% → warning; chance of 20 cm ≥ 30%, or chance of 10 cm ≥ 50% → heads_up ("powder day tomorrow"). Below that, no alert of its own. Mention road conditions on arrival/departure days.
+- Wind: chance of summit gusts ≥ 70 km/h at least 50% → heads_up that upper lifts (Grande Motte, Aiguille Percée, Solaise / Bellevarde tops) may close; chance of ≥ 90 km/h at least 50% → warning.
 - Cold: feels-like ≤ −20 °C on the slopes during ski hours → heads_up; ≤ −28 °C → warning.
 - Visibility: fog or snowfall with visibility < 500 m in ski hours → heads_up (flat light, stick to tree-lined runs lower down).
 - Bluebird day after fresh snow, or strong sun / high UV → info.
@@ -310,10 +337,11 @@ const VERDICTS = {
   type: "object", additionalProperties: false, required: ["verdicts"], properties: {
     verdicts: {
       type: "array", items: {
-        type: "object", additionalProperties: false, required: ["key", "send", "issues", "reason"], properties: {
-          key: { type: "string" }, send: { type: "boolean" },
-          issues: { type: "array", items: { type: "string", enum: ISSUES } },
+        type: "object", additionalProperties: false, required: ["key", "reason", "issues", "send"], properties: { // reason first, so the decision follows from it
+          key: { type: "string" },
           reason: { type: "string", description: "One short sentence for the log" },
+          issues: { type: "array", items: { type: "string", enum: ISSUES }, description: "Empty when nothing fails" },
+          send: { type: "boolean", description: "true when issues is empty" },
         },
       },
     },
@@ -321,13 +349,13 @@ const VERDICTS = {
 };
 
 function judgePrompt(ctx: Ctx) {
-  return `You review lock-screen notifications that a weather-alerts agent wants to send to a group of friends on a ski trip to Tignes (${ctx.trip.start_date} to ${ctx.trip.end_date}). It is now ${localNow(ctx.now)} (Paris). ${tripPhase(ctx)}
+  return `You review lock-screen notifications that a weather-alerts agent wants to send to a group of friends on a ski trip to Tignes (${ctx.trip.start_date} to ${ctx.trip.end_date}), staying at ${ctx.trip.resort?.name ?? "Val Claret"}. It is now ${localNow(ctx.now)} (Paris). ${tripPhase(ctx)}
 A notification wakes everyone's phone, so it must earn it. Every alert also stays on the in-app board whether or not you send it, so holding costs little.
 
 For each candidate set send=false and list the issues when any of these fail:
-- wrong_facts: the day, place or amounts don't match the forecast evidence (allow ±25% and rounding; weekday and date must match).
-- wrong_severity: severity doesn't fit these thresholds. Village snow ≥ 20 cm in 24 h = warning, 10–20 cm = heads_up. Summit gusts ≥ 90 km/h = warning, ≥ 70 = heads_up. Feels-like ≤ −28 °C in ski hours = warning, ≤ −20 = heads_up. Visibility < 500 m in ski hours, rain in the village, or a planned slope lunch on a stormy/windy day = heads_up. A severity one step higher than the numbers support fails; one step lower is acceptable.
-- bad_timing: the event is outside the trip and its travel days, already over, or starts more than 4 days from now (travel-day alerts: 6 days); the board covers early warnings.
+- wrong_facts: the day, place or amounts don't match the forecast evidence (weekday and date must match; an amount must lie within the likely range or within 25% of the middle value; presenting the top of a wide range as the forecast fails).
+- wrong_severity: severity doesn't fit these thresholds. Village snow: chance_20cm_pct ≥ 50 = warning; chance_20cm_pct ≥ 30 or chance_10cm_pct ≥ 50 = heads_up. Summit gusts: chance_gust90_pct ≥ 50 = warning, chance_gust70_pct ≥ 50 = heads_up. Feels-like ≤ −28 °C in ski hours = warning, ≤ −20 = heads_up. Visibility < 500 m in ski hours, rain in the village, or a planned slope lunch on a stormy/windy day = heads_up. A severity one step higher than the numbers support fails; one step lower is acceptable.
+- bad_timing: the event is outside the trip and its travel days, already over, or starts more than 4 days from now (travel-day alerts: 6 days), counted with evidence.days_from_now; the board covers early warnings.
 - duplicate: substantially the same event and advice as a notification sent in the last 48 hours, even under a different key or wording. A real escalation (higher severity, a different day, or at least 50% more snow/wind) is not a duplicate.
 - not_actionable: nothing the group would do differently, or too vague to act on.
 Candidates with category "flights" are not about weather: they report the chance that Israel–Iran fighting cancels the group's flights, estimated from prediction-market prices (evidence.flight_risk). bad_timing and the weather thresholds don't apply to them. Send one when its numbers match evidence.flight_risk.now and the estimate rose at least 10 points since evidence.flight_risk.previous_pct; hold it (wrong_facts) if a number is off, or if it presents the estimate as certain.
@@ -342,6 +370,7 @@ async function judge(ctx: Ctx, apiKey: string, cands: Row[], recent: Row[]) {
   if (to > horizon) to = horizon;
   const blocksTo = localDate(new Date(+ctx.now + 864e5));
   const evidence = {
+    days_from_now: Object.fromEntries(dailyRows(ctx.fc.village, today, to).map((d) => [d.date, Math.round((Date.parse(d.date) - Date.parse(today)) / 864e5)])),
     forecast_daily: Object.fromEntries(SPOTS.map((s) => [s.id, dailyRows(ctx.fc[s.id], today, to)])),
     forecast_3h_blocks_today_and_tomorrow: Object.fromEntries(["village", "summit"].map((id) => [id, blockRows(ctx.fc[id], today, blocksTo)])),
     plan: await runTool(ctx, "get_trip_plan", { from_date: today, to_date: to }),
@@ -383,7 +412,7 @@ async function gatePushes(ctx: Ctx, apiKey: string, cands: Row[], recent: Row[])
     // Without a verdict, only warnings that end within 4 days (travel: 7) go out; everything else waits on the board.
     const soon = c.valid_until && Date.parse(c.valid_until) - +ctx.now < (c.category === "travel" ? 7 : 4) * 864e5;
     if (!v) (c.severity === "warning" && soon ? sent : held).push({ ...c, reason: "No verdict from the judge.", issues: [] });
-    else (v.send ? sent : held).push({ ...c, reason: String(v.reason ?? "").slice(0, 200), issues: (v.issues ?? []).filter((i: string) => ISSUES.includes(i)) });
+    else (v.send || !v.issues?.length ? sent : held).push({ ...c, reason: String(v.reason ?? "").slice(0, 200), issues: (v.issues ?? []).filter((i: string) => ISSUES.includes(i)) });
   }
   return { sent, held };
 }

@@ -999,6 +999,8 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .wx-bars{display:flex;align-items:flex-end;gap:3px;height:84px;padding-top:16px;border-bottom:1px solid var(--line);position:relative}
 .wx-bars span{flex:1;min-height:2px;border-radius:3px 3px 0 0;background:var(--b);position:relative}
 .wx-bars span.past{background:color-mix(in srgb,var(--b) 40%,var(--line))}.wx-bars span.trip{background:var(--accent)}
+
+.wx-bars span u{position:absolute;left:0;right:0;bottom:100%;border-radius:3px 3px 0 0;background:inherit;opacity:.3}
 .wx-bars span.today{outline:2px solid var(--fg);outline-offset:1px}
 .wx-bars span em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 10px/1.4 var(--body);font-style:normal;color:var(--muted);white-space:nowrap}
 .wx-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-8px}
@@ -1013,10 +1015,13 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .wx-wt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.wx-wt th,.wx-wt td{text-align:right;padding:6px 2px;border-top:1px solid var(--line)}
 .wx-wt th:first-child{text-align:left}.wx-wt thead th{border:0;font-size:11px;font-weight:500;color:var(--muted)}.wx-wt tbody th{font-weight:600}.wx-wt small{color:var(--muted);font-weight:400;margin-left:6px;white-space:nowrap}
 .wx-day .w{grid-column:1/-1;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:3px 8px;align-items:center;font-size:12px;color:var(--muted)}
-.wx-day .w .tr{height:7px;border-radius:4px;background:var(--sunk);overflow:hidden}.wx-day .w .tr i{display:block;height:100%;border-radius:4px}.wx-day .w .v{text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
+.wx-day .w .tr{height:7px;border-radius:4px;background:var(--sunk);overflow:hidden}.wx-day .w .tr{display:flex}.wx-day .w .tr i{display:block;height:100%}
+.wx-day .c{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}.wx-day .c b{color:var(--fg);font-weight:600}
+.wx-cf{white-space:nowrap}.wx-cf::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--cf)}
+.wx-trend{margin:8px 0 2px;font-size:12px;line-height:1.4;color:var(--muted)}.wx-trend b{color:var(--fg)}.wx-day .w .v{text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
 .wx-wkey{flex-wrap:wrap;gap:4px 12px;margin-top:4px}.wx-more summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0}
 .wx-days{display:grid;gap:4px}
-.wx-day{display:grid;grid-template-columns:78px 26px minmax(0,1fr) 70px 48px;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;font-size:13px;background:var(--surface);border:1px solid var(--line)}
+.wx-day{display:grid;grid-template-columns:78px 26px minmax(0,1fr) 70px 62px;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;font-size:13px;background:var(--surface);border:1px solid var(--line)}
 .wx-day .i{font-size:19px}.wx-day .sk{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wx-day .t{text-align:right;font-weight:600}
 .wx-day .sn{text-align:right;color:var(--b);font-weight:600}.wx-day .sn.z{color:var(--muted);font-weight:400}
 .wx-day.trip{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
@@ -1029,7 +1034,7 @@ textarea.field{min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,mo
 .wx-wk .b.typ{font-weight:500;color:var(--muted)}
 .wx-hint{font-size:12px;line-height:1.35;padding:6px 8px;border-radius:8px}
 .wx-hint.bad{background:color-mix(in srgb,#e39a12 15%,transparent);color:var(--fg)}.wx-hint.good{background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--fg)}
-@media (max-width:420px){.wx-day{grid-template-columns:66px 24px minmax(0,1fr) 64px 44px;font-size:12px;padding:8px}.wx-stats{gap:6px}.wx-stat b{font-size:14px}}
+@media (max-width:420px){.wx-day{grid-template-columns:66px 24px minmax(0,1fr) 64px 58px;font-size:12px;padding:8px}.wx-stats{gap:6px}.wx-stat b{font-size:14px}}
 /* ---------- Mountain alerts ---------- */
 .top-actions{display:flex;align-items:center;gap:10px;flex:none}
 .al-fab{position:relative;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
@@ -1753,6 +1758,7 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="blend.js"></script>
 <script>
 (function(){
 "use strict";
@@ -2633,6 +2639,16 @@ const wxDeg=x=>{if(x==null)return"–";const r=Math.round(x)||0;return(r<0?"−"
 function wxToday(){return new Date().toLocaleDateString("en-CA",{timeZone:WX_TZ})}
 function wxNowKey(){const hr=new Intl.DateTimeFormat("en-GB",{timeZone:WX_TZ,hour:"2-digit",hourCycle:"h23"}).format(new Date()).slice(0,2);return wxToday()+"T"+hr+":00"}
 function wxDayLabel(iso){const d=new Date(iso+"T12:00:00Z");return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})}
+// Ranges and chances from several models (blend.js), kept for 2 hours. Without them the page shows the single forecast.
+async function wxBlend(){let old=null;try{old=JSON.parse(localStorage.getItem("tignes-wx-blend")||"null")}catch(e){}
+  if(old&&Date.now()-old.t<2*36e5)return old.v;
+  try{const v=await WXB.load(WX_SPOTS);try{localStorage.setItem("tignes-wx-blend",JSON.stringify({t:Date.now(),v}))}catch(e){}return v}
+  catch(e){console.warn("blend",e);return old&&Date.now()-old.t<12*36e5?old.v:null}}
+const wxB=(spot,iso)=>{const f=WX&&WX[spot];return(f&&f.blend&&iso>=wxToday()&&f.blend[iso])||null};
+const WX_CF={high:["Sure","var(--g)"],medium:["Fairly sure","#e39a12"],low:["Unsure","var(--r)"]};
+function wxChance(b,tag){const p=b.snow.chance,cf=WX_CF[b.confidence];
+  const t=p[1]<10?"Snow unlikely":`Snow <b>${p[1]}%</b>${p[20]>=10?`, 20+ cm <b>${p[20]}%</b>`:p[10]>=10?`, 10+ cm <b>${p[10]}%</b>`:""}`;
+  return `<div class="c"><span>${t}${tag?`<span class="wx-tag">${tag}</span>`:""}</span><span class="wx-cf" style="--cf:${cf[1]}">${cf[0]}</span></div>`}
 async function wxLoad(force){if(!force&&WX&&Date.now()-WXT<WX_TTL)return WX;if(wxBusy)return wxBusy;
   const p=new URLSearchParams({latitude:WX_SPOTS.map(s=>s.lat).join(","),longitude:WX_SPOTS.map(s=>s.lng).join(","),elevation:WX_SPOTS.map(s=>s.elev).join(","),
     current:"temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,snowfall",
@@ -2640,7 +2656,12 @@ async function wxLoad(force){if(!force&&WX&&Date.now()-WXT<WX_TTL)return WX;if(w
     daily:"weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,snowfall_sum,rain_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunshine_duration",
     timezone:WX_TZ,forecast_days:"16",past_days:"7"});
   wxBusy=fetch("https://api.open-meteo.com/v1/forecast?"+p).then(r=>{if(!r.ok)throw new Error("forecast "+r.status);return r.json()})
-    .then(d=>{const a=Array.isArray(d)?d:[d];WX={};WX_SPOTS.forEach((s,i)=>WX[s.id]=a[i]);WXT=Date.now();wxAfterLoad();return WX})
+    .then(async d=>{const a=Array.isArray(d)?d:[d],next={};WX_SPOTS.forEach((s,i)=>next[s.id]=a[i]);
+      const add=bl=>{if(bl)WX_SPOTS.forEach((s,i)=>WXB.apply(next[s.id],bl[i],wxNowKey()))};
+      // The plain forecast shows at once; the ranges join it when they arrive (straight away when they are cached).
+      const bl=wxBlend(),quick=await Promise.race([bl,new Promise(r=>setTimeout(()=>r("late"),WX?4000:300))]);
+      if(quick!=="late")add(quick);else bl.then(v=>{if(v&&WX===next){add(v);wxAfterLoad()}});
+      WX=next;WXT=Date.now();wxAfterLoad();return WX})
     .finally(()=>{wxBusy=null});
   return wxBusy}
 // Typical weather for the trip dates: the same 8 days over the last 5 winters (archive data), cached for a week.
@@ -2664,14 +2685,14 @@ const wxFrom=d=>d==null?"":["N","NE","E","SE","S","SW","W","NW"][Math.round(d/45
 const wxArrow=d=>d==null?"":`<svg class="wx-arr" viewBox="0 0 12 12" style="transform:rotate(${Math.round(d)+180}deg)" aria-hidden="true"><path d="M6 1v10M2.5 4.5L6 1l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const WX_KEY=`<div class="wx-key wx-wkey"><span><i style="background:var(--g)"></i>Under 50: lifts fine</span><span><i style="background:#e39a12"></i>50–69: some may pause</span><span><i style="background:var(--r)"></i>70+: may close</span></div>`;
 // Two labelled bars per day (strongest gust, 100 km/h = full): the chosen altitude and the glacier.
-function wxGustBars(low,iso){const rows=[low,"summit"].map(id=>[WX_SPOTS.find(p=>p.id===id).label,(wxDaily(id,iso)||{}).gust]).filter(r=>r[1]!=null);
-  return rows.length?`<div class="w">${rows.map(([l,g])=>`<span>${l}</span><span class="tr" aria-hidden="true"><i style="width:${Math.min(100,Math.max(3,g))}%;background:${wxBand(g)[2]}"></i></span><span class="v">${wxR(g)} km/h</span>`).join("")}</div>`:""}
+function wxGustBars(low,iso){const rows=[low,"summit"].map(id=>[WX_SPOTS.find(p=>p.id===id).label,(wxDaily(id,iso)||{}).gust,(wxB(id,iso)||{}).gust]).filter(r=>r[1]!=null);
+  return rows.length?`<div class="w">${rows.map(([l,g,b])=>`<span>${l}</span><span class="tr" aria-hidden="true"><i style="width:${Math.min(100,Math.max(3,g))}%;background:${wxBand(g)[2]}"></i>${b?`<i style="width:${Math.max(0,Math.min(100,b.hi)-Math.max(3,g))}%;background:${wxBand(b.hi)[2]};opacity:.35"></i>`:""}</span><span class="v">${b?WXB.range(b):wxR(g)} km/h</span>`).join("")}</div>`:""}
 function wxSkiWind(spot,iso){const H=WX[spot].hourly,ix=wxHoursOf(spot,iso,9,16).filter(i=>H.wind_gusts_10m[i]!=null);if(!ix.length)return null;
   const pk=ix.reduce((a,i)=>H.wind_gusts_10m[i]>H.wind_gusts_10m[a]?i:a,ix[0]);
   return{ix,wind:Math.max(...ix.map(i=>H.wind_speed_10m[i]||0)),gust:H.wind_gusts_10m[pk],dir:H.wind_direction_10m[pk],at:H.time[pk].slice(11,16),feels:Math.min(...ix.map(i=>H.apparent_temperature[i]??99))}}
-function wxWindHtml(iso,today){const top=iso&&wxSkiWind("summit",iso);if(!top)return"";const H=WX.summit.hourly,b=wxBand(top.gust),mx=Math.max(80,top.gust);
+function wxWindHtml(iso,today){const top=iso&&wxSkiWind("summit",iso);if(!top)return"";const H=WX.summit.hourly,b=wxBand(top.gust),mx=Math.max(80,top.gust),B=(wxB("summit",iso)||{}).gust,k=B&&B.mid?top.gust/B.mid:1;
   return `<h3 class="wx-h3">Wind · ${iso===today?"today":"tomorrow"}, 9:00–17:00</h3>
-    <div class="wx-wind" style="--wc:${b[2]}"><div class="wx-wv"><b>${b[1]} on the glacier</b><span>Gusts up to ${wxR(top.gust)} km/h around ${top.at}, from the ${wxFrom(top.dir)}. ${b[3]}</span></div>
+    <div class="wx-wind" style="--wc:${b[2]}"><div class="wx-wv"><b>${b[1]} on the glacier</b><span>Gusts ${B?`likely ${WXB.range({lo:B.lo*k,hi:B.hi*k})}`:`up to ${wxR(top.gust)}`} km/h, strongest around ${top.at}, from the ${wxFrom(top.dir)}. ${b[3]}${B&&top.gust<70&&B.chance[70]>=15?` There is a <b style="display:inline;font-size:inherit">${B.chance[70]}% chance</b> of 70+ km/h, when upper lifts may close.`:""}</span></div>
       <p class="wx-wn">Glacier gusts by hour, km/h</p><div class="wx-wh">${top.ix.map(i=>{const g=H.wind_gusts_10m[i];return `<div aria-label="${H.time[i].slice(11,16)}: wind ${wxR(H.wind_speed_10m[i])}, gusts ${wxR(g)} km/h from ${wxFrom(H.wind_direction_10m[i])}" role="img"><b>${wxR(g)}</b><span class="bar"><i style="height:${Math.max(4,g/mx*100)}%;background:${wxBand(g)[2]}"></i></span>${wxArrow(H.wind_direction_10m[i])}<small>${H.time[i].slice(11,13)}</small></div>`}).join("")}</div>
       ${WX_KEY}
       <details class="wx-more"><summary>Wind by altitude</summary><p class="wx-wn">Strongest during ski hours, in km/h. Gusts are short bursts. The arrows show where the wind is blowing.</p><table class="wx-wt"><thead><tr><th>Strongest</th><th>Wind</th><th>Gusts</th><th>From</th><th>Feels</th></tr></thead><tbody>${WX_SPOTS.map(p=>{const w=wxSkiWind(p.id,iso);return w?`<tr><th>${p.label}<small>${p.alt}</small></th><td>${wxR(w.wind)}</td><td style="color:${wxBand(w.gust)[2]}"><b>${wxR(w.gust)}</b></td><td>${wxArrow(w.dir)} ${wxFrom(w.dir)}</td><td>${wxDeg(w.feels)}</td></tr>`:""}).join("")}</tbody></table></details></div>`}
@@ -2713,8 +2734,8 @@ function wxRender(){const box=$("#wxBody");
   // hourly: next 24 h in 2-hour steps
   const hours=[];for(let i=ni;i<Math.min(H.time.length,ni+26);i+=2){let sn=(H.snowfall[i]||0)+(H.snowfall[i+1]||0);hours.push(`<div class="wx-hour"><span>${i===ni?"Now":H.time[i].slice(11,13)}</span><span class="i" aria-hidden="true">${wxIcon(H.weather_code[i],H.is_day[i])}</span><b>${wxDeg(H.temperature_2m[i])}</b><span class="sn">${sn>=.5?wxR1(sn)+" cm":""}</span><span class="g">${wxArrow(H.wind_direction_10m[i])} ${wxR(H.wind_speed_10m[i])}<br>gust ${wxR(H.wind_gusts_10m[i])}</span></div>`)}
   const low=sp.id==="summit"?"village":sp.id;
-  const days=D.time.filter(t=>t>=today).map(t=>{const d=wxDaily(sp.id,t),tag=wxTripTag(t);
-    return `<div class="wx-day${tag?" trip":""}"><span>${t===today?"Today":wxDayLabel(t)}</span><span class="i" aria-hidden="true">${wxIcon(d.code,1)}</span><span class="sk">${esc(WMO_T[d.code]||"")}${tag?`<span class="wx-tag">${tag}</span>`:""}</span><span class="t">${wxDeg(d.tmin)} / ${wxDeg(d.tmax)}</span><span class="sn${d.snow<1?" z":""}">${d.snow<1?"0 cm":wxR(d.snow)+" cm"}</span>${wxGustBars(low,t)}</div>`}).join("");
+  const days=D.time.filter(t=>t>=today).map((t,n)=>{const d=wxDaily(sp.id,t),tag=wxTripTag(t),b=wxB(sp.id,t);
+    return `${n===6&&b?`<p class="wx-trend"><b>From here it is a trend.</b> Snow may come a day earlier or later, or miss us.</p>`:""}<div class="wx-day${tag?" trip":""}"><span>${t===today?"Today":wxDayLabel(t)}</span><span class="i" aria-hidden="true">${wxIcon(d.code,1)}</span><span class="sk">${esc(WMO_T[d.code]||"")}${tag&&!b?`<span class="wx-tag">${tag}</span>`:""}</span><span class="t">${wxDeg(d.tmin)} / ${wxDeg(d.tmax)}</span><span class="sn${(b?b.snow.hi:d.snow)<1?" z":""}">${b?WXB.range(b.snow):d.snow<1?"0":wxR(d.snow)} cm</span>${b?wxChance(b,tag):""}${wxGustBars(low,t)}</div>`}).join("");
   const last=D.time[D.time.length-1],missing=TRIP_DAYS.map(dkey).filter(t=>t>last);
   let lock="";if(missing.length){const from=new Date(Date.parse(missing[0]+"T12:00:00Z")-15*864e5);
     lock=`<div class="wx-lock"><span aria-hidden="true">🗓️</span><span>The forecast for ${missing.length===TRIP_DAYS.length?"the trip":wxDayLabel(missing[0])+" – 9 Jan"} arrives from <b>${wxDayLabel(from.toISOString().slice(0,10))}</b> (16 days ahead). Until then, here is the typical weather for these dates.</span></div><div class="wx-typ" id="wxTyp"><div class="wx-stat"><b>…</b><small>loading</small></div></div>`}
@@ -2725,10 +2746,10 @@ function wxRender(){const box=$("#wxBody");
     ${sc?`<div class="wx-score" style="--sc:${scCol}"><div class="n" aria-label="Ski-day rating ${sc.s} out of 10">${sc.s}</div><div><b>${scoreDay===today?"Today":"Tomorrow"}: ${sc.label}</b><span>${esc(sc.why)}</span></div></div>`:""}
     ${wxWindHtml(scoreDay,today)}
     <h3 class="wx-h3">Next 24 hours · wind in km/h</h3><div class="wx-hours">${hours.join("")}</div>
-    <h3 class="wx-h3">Fresh snow, village</h3><div class="wx-bars" role="img" aria-label="Daily fresh snow in the village for the past 7 and next 16 days">${WX.village.daily.time.map((t,i)=>{const v=WX.village.daily.snowfall_sum[i]||0,mx2=Math.max(10,...WX.village.daily.snowfall_sum.map(x=>x||0)),cls=[t<today?"past":"",t>=trip0&&t<=trip1?"trip":"",t===today?"today":""].join(" ");return `<span class="${cls}" style="height:${Math.max(2,v/mx2*100)}%" title="${wxDayLabel(t)}: ${wxR1(v)} cm">${v>=5?`<em>${wxR(v)}</em>`:""}</span>`}).join("")}</div>
+    <h3 class="wx-h3">Fresh snow, village</h3><div class="wx-bars" role="img" aria-label="Daily fresh snow in the village for the past 7 and next 16 days">${WX.village.daily.time.map((t,i)=>{const v=WX.village.daily.snowfall_sum[i]||0,bl=wxB("village",t),hi=bl?bl.snow.hi:0,mx2=Math.max(10,...WX.village.daily.time.map((x,j)=>Math.max(WX.village.daily.snowfall_sum[j]||0,(wxB("village",x)||{snow:{hi:0}}).snow.hi))),vh=Math.max(2,v/mx2*100),up=hi>v?(hi-v)/mx2*100/vh*100:0,cls=[t<today?"past":"",t>=trip0&&t<=trip1?"trip":"",t===today?"today":""].join(" ");return `<span class="${cls}" style="height:${vh}%" title="${wxDayLabel(t)}: ${bl?WXB.range(bl.snow):wxR1(v)} cm">${up?`<u style="height:${up}%"></u>`:""}${v>=5?`<em${up?` style="bottom:calc(100% + ${up}%)"`:""}>${wxR(v)}</em>`:""}</span>`}).join("")}</div>
     <div class="wx-axis"><span>${wxDayLabel(D.time[0])}</span><span>Today</span><span>${wxDayLabel(last)}</span></div>
-    <div class="wx-key"><span><i style="background:color-mix(in srgb,var(--b) 40%,var(--line))"></i>Past</span><span><i style="background:var(--b)"></i>Forecast</span><span><i style="background:var(--accent)"></i>Trip days</span></div>
-    <h3 class="wx-h3">Next 16 days · ${esc(sp.label)}</h3><div><p class="wx-wn">Bars show the strongest wind gusts of the day, in km/h.</p>${WX_KEY}</div><div class="wx-days">${days}</div>${lock}`;
+    <div class="wx-key"><span><i style="background:color-mix(in srgb,var(--b) 40%,var(--line))"></i>Past</span><span><i style="background:var(--b)"></i>Forecast</span><span><i style="background:var(--accent)"></i>Trip days</span>${f.blend?`<span><i style="background:var(--b);opacity:.3"></i>Could reach</span>`:""}</div>
+    <h3 class="wx-h3">Next 16 days · ${esc(sp.label)}</h3><div><p class="wx-wn">${f.blend?"Ranges combine up to 9 weather models: 3 times in 5, the real amount should fall inside. The dot shows how far the models agree. Bars show the strongest gusts of the day; the pale part is how high they could go.":"Bars show the strongest wind gusts of the day, in km/h."}</p>${WX_KEY}</div><div class="wx-days">${days}</div>${lock}`;
   box.querySelectorAll("[data-spot]").forEach(b=>b.onclick=()=>{wxSpot=b.dataset.spot;try{localStorage.setItem("tignes-wx-spot",wxSpot)}catch(e){}wxRender()});
   const ta=$("#wxToAlerts");if(ta)ta.onclick=()=>alOpen(true);
   if(missing.length)wxClimate().then(C=>{const t=C[sp.id],el=$("#wxTyp");if(!el||!t)return;
@@ -2741,9 +2762,9 @@ function wxOpen(open){$("#wxPanel").hidden=!open;document.querySelectorAll("#wxC
 // Small forecast line and lunch hints for each day in My week.
 function wxWeekLine(iso,lunchId){if(!WX)return"";const v=wxDaily("village",iso),top=wxDaily("summit",iso);
   if(!v){const t=WXC&&WXC.village;return t?`<div class="wx-wk"><span class="b typ">typical ${wxDeg(t.tmin)} / ${wxDeg(t.tmax)}</span><span>forecast later</span></div>`:""}
-  const bits=[`<span class="b">${wxIcon(v.code,1)} ${wxDeg(v.tmin)} / ${wxDeg(v.tmax)}</span>`];if(v.snow>=1)bits.push(`<span class="b" style="color:var(--b)">❄ ${wxR(v.snow)} cm</span>`);if(top&&top.gust>=50)bits.push(`<span class="b">💨 ${wxR(top.gust)} km/h up top</span>`);
+  const vb=wxB("village",iso),tb=wxB("summit",iso);const bits=[`<span class="b">${wxIcon(v.code,1)} ${wxDeg(v.tmin)} / ${wxDeg(v.tmax)}</span>`];if(vb?vb.snow.hi>=1:v.snow>=1)bits.push(`<span class="b" style="color:var(--b)">❄ ${vb?WXB.range(vb.snow):wxR(v.snow)} cm</span>`);if(top&&top.gust>=50)bits.push(`<span class="b">💨 ${tb&&tb.gust?WXB.range(tb.gust):wxR(top.gust)} km/h up top</span>`);if(vb)bits.push(`<span class="wx-cf" style="--cf:${WX_CF[vb.confidence][1]}">${WX_CF[vb.confidence][0]}</span>`);
   let hint="";const r=lunchId&&byId(lunchId);
-  if(r&&r.zone==="slope"&&top&&(top.gust>=60||v.snow>=15))hint=`<div class="wx-hint bad">${top.gust>=60?"Windy up top":"Heavy snow"}: lunch at ${esc(r.name)} could be hard to reach. Keep a village fallback.</div>`;
+  if(r&&r.zone==="slope"&&top&&(top.gust>=60||v.snow>=15||(vb&&vb.snow.chance[20]>=40)))hint=`<div class="wx-hint bad">${top.gust>=60?"Windy up top":"Heavy snow"}: lunch at ${esc(r.name)} could be hard to reach. Keep a village fallback.</div>`;
   else if(!lunchId&&v.sun>=6&&top&&top.gust<40&&v.snow<1)hint=`<div class="wx-hint good">☀️ Sunny and calm: a good day for a lunch on the slopes.</div>`;
   return `<div class="wx-wk">${bits.join("")}</div>${hint}`}
 function wireWeather(){["#wxChip","#wxStrip"].forEach(id=>$(id).onclick=()=>wxOpen($("#wxPanel").hidden));

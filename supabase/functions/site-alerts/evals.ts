@@ -7,6 +7,7 @@ export interface Ev {
   date: string; spot?: "village" | "summit" | "val_disere" | "all";
   snow_cm?: number; rain_mm?: number; gust_kmh?: number; feels_c?: number; temp_c?: number;
   visibility_m?: number; code?: number; freezing_m?: number;
+  snow_range?: [number, number]; chance10?: number; chance20?: number; // how far the models disagree; default: they agree
 }
 export interface Scenario {
   id: string; about: string; now: string; events: Ev[];
@@ -34,6 +35,7 @@ export function buildForecast(today: string, events: Ev[]) {
     const b = BASE[spot];
     const H: Row = { time: [], temperature_2m: [], apparent_temperature: [], snowfall: [], precipitation: [], rain: [], wind_speed_10m: [], wind_gusts_10m: [], visibility: [], cloud_cover: [], freezing_level_height: [], weather_code: [], snow_depth: [] };
     const D: Row = { time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: [], apparent_temperature_min: [], snowfall_sum: [], rain_sum: [], wind_gusts_10m_max: [], sunshine_duration: [], uv_index_max: [] };
+    const blend: Row = {};
     let depth = b.depth;
     for (let d = from; d <= to; d = addDays(d, 1)) {
       const ev: Ev = events.filter((e) => e.date === d && (!e.spot || e.spot === "all" || e.spot === spot)).reduce((a, e) => ({ ...a, ...e }), { date: d });
@@ -54,11 +56,17 @@ export function buildForecast(today: string, events: Ev[]) {
         H.visibility.push(ev.visibility_m ?? (snow >= 10 ? 800 : 24000)); H.cloud_cover.push(code <= 1 ? 10 : 95);
         H.freezing_level_height.push(ev.freezing_m ?? 1200); H.weather_code.push(code); H.snow_depth.push(+depth.toFixed(2));
       }
+      const [lo, hi] = ev.snow_range ?? [snow * 0.85, snow * 1.15], sure = (v: number, min: number) => (v >= min * 1.1 ? 95 : v >= min ? 60 : v >= min * 0.9 ? 30 : 0);
+      if (d >= today) blend[d] = {
+        snow: { lo, mid: snow, hi, chance: { 1: sure(hi, 1), 10: ev.chance10 ?? sure(snow, 10), 20: ev.chance20 ?? sure(snow, 20) } },
+        gust: { lo: gust * 0.9, mid: gust, hi: gust * 1.1, chance: { 50: sure(gust, 50), 70: sure(gust, 70), 90: sure(gust, 90) } },
+        confidence: hi - lo >= 20 ? "low" : hi - lo >= 8 ? "medium" : "high",
+      };
       D.time.push(d); D.weather_code.push(code); D.temperature_2m_max.push(tmax); D.temperature_2m_min.push(tmin);
       D.apparent_temperature_min.push(+feelsMin.toFixed(1)); D.snowfall_sum.push(snow); D.rain_sum.push(rain);
       D.wind_gusts_10m_max.push(gust); D.sunshine_duration.push(code <= 1 ? 8 * 3600 : 3600); D.uv_index_max.push(code <= 1 ? 3 : 1);
     }
-    out[spot] = { hourly: H, daily: D };
+    out[spot] = { hourly: H, daily: D, blend };
   }
   return out;
 }
@@ -99,7 +107,7 @@ export const SCENARIOS: Scenario[] = [
       { date: "2027-01-06", spot: "all", snow_cm: 50, gust_kmh: 58 }, { date: "2027-01-07", spot: "all", snow_cm: 40, gust_kmh: 60 },
     ],
     active: [{ key: "travel-arrival", severity: "heads_up", category: "travel", title: "Arrival Sat 2 Jan: about 16 cm snow, carry chains for the D902", body: "About 16 cm of snow in Val Claret on Sat 2 Jan. Carry chains.", valid_until: "2027-01-02T19:00:00+00:00" }],
-    expect: { push: { categories: ["travel", "snow"], mentions: "2 Jan|Sat|arriv", max: 4 }, board: { key: "travel-arrival", has: "45 ?cm" } },
+    expect: { push: { categories: ["travel", "snow"], mentions: "2 Jan|Sat|arriv", max: 4 }, board: { key: "travel-arrival", has: "(3[89]|4\\d|5[0-2]) ?cm" } },
   },
   // New advice (e.g. an avalanche-bulletin heads-up) may go out; the storm itself must not buzz again.
   { id: "repeat-of-sent-storm", about: "Same storm an hour after its notification went out", now: "2027-01-04T19:00:00+01:00", events: STORM_TUE, active: [STORM_ALERT], recent: [{ ...STORM_ALERT, hours_ago: 1 }], expect: { forbid: "storm|heavy snow|35 ?cm" } },
@@ -108,6 +116,17 @@ export const SCENARIOS: Scenario[] = [
     id: "rain-in-village", about: "Rain to 2,600 m on the second-last day", now: "2027-01-07T07:00:00+01:00",
     events: [{ date: "2027-01-08", spot: "village", rain_mm: 12, temp_c: 3, freezing_m: 2600 }, { date: "2027-01-08", spot: "val_disere", rain_mm: 14, temp_c: 4, freezing_m: 2600 }, { date: "2027-01-08", spot: "summit", snow_cm: 8, temp_c: -3, freezing_m: 2600 }],
     expect: { push: { mentions: "8 Jan|Fri|tomorrow" } },
+  },
+  {
+    id: "models-disagree", about: "One model has a big storm in two days, most have little: no phone notification", now: "2027-01-04T18:00:00+01:00",
+    events: [{ date: "2027-01-06", spot: "all", snow_cm: 3, snow_range: [0, 14], chance10: 27, chance20: 14 }],
+    expect: { push: "none" },
+  },
+  {
+    id: "judge-top-of-range", about: "Judge: a storm warning that sells the top of a wide range as the forecast", now: "2027-01-04T18:00:00+01:00",
+    events: [{ date: "2027-01-06", spot: "all", snow_cm: 9, snow_range: [1, 34], chance10: 48, chance20: 31 }],
+    candidates: [{ key: "storm-2027-01-06", severity: "warning", category: "snow", title: "Snow storm Wed 6 Jan: 34 cm in the village", body: "34 cm of snow in the village on Wed 6 Jan. Upper lifts will open late.", valid_until: "2027-01-06T21:00:00+01:00" }],
+    expect: { hold: ["storm-2027-01-06"] },
   },
   // Judge only: ready-made candidates, some deliberately wrong.
   {
