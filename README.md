@@ -153,6 +153,7 @@ A weather chip in the header (a full-width strip on phones) shows the village's 
   - The alerts and the trip assistant use the same file through the link `supabase/functions/_shared/blend.js`. Send its content as `_shared/blend.js` when deploying `site-alerts` or `trip-assistant`.
   - Ranges are cached for 2 hours. If they can't be read, the page, the alerts and the assistant use the single forecast.
 - **Panel:**
+  - The buttons at the top pick the place. Snow, the wind card and the one wind bar per day follow it; the lift advice always uses the glacier, where wind closes lifts first.
   - current conditions, fresh snow in the last 24 h, snow depth, gusts and freezing level
   - a link to the top active alert
   - a rule-based ski-day rating (no AI)
