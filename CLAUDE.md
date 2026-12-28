@@ -27,6 +27,8 @@ next one.
 3. **Front end:** bump `VERSION` in `site/sw.js`, or installed phones keep the old page. Commit and push.
 4. **Check:** the live `/sw.js` shows the new `VERSION`. Phones may need the app closed and reopened.
 
+After changing `_shared/trace.ts`, run `node tests/trace.test.mjs`. It needs no keys and sends nothing.
+
 Test first on `_test.html` (README, "Data build") at phone and desktop width. After changing an alerts prompt or model, run
 the alert evals (README, "Test suite"). The last full runs, on 12 Dec 2026, passed 15/15.
 
