@@ -1,6 +1,12 @@
 # Trips planner: Gazezet Basecamp
 
-Restaurant planner for a ski week in Tignes, 2–9 Jan 2027. It has two parts:
+The La Gazezet group's shared app for a ski week in Tignes, 2–9 Jan 2027.
+
+- **Live:** https://trips-planner-weld.vercel.app (`trips-planner.vercel.app` is a stranger's project)
+- **Repo:** `taltabakman/trips-planner`, local folder `~/tignes-planner`. A push to `main` deploys to production.
+- **Backend:** Supabase project `chdtjqdqvbyxvnbxcisz`
+
+It started as a restaurant planner, which has two parts:
 
 - **Restaurants:** village restaurants within walking distance of the accommodation.
 - **On the slopes:** mountain restaurants and bars across Tignes and Val d'Isère, on a piste map.
@@ -11,18 +17,20 @@ venues (Google Maps can't route on pistes).
 Each planned meal also has a reservation time and a comment box (table, who booked, deposit…), shared with the group and
 saved in `plan_nights.res_time` / `plan_nights.note`. Both are cleared when the meal's restaurant changes, like the booking ticks.
 
-`docs/project-summary.html` is a one-page summary of the app, how it was built and what is still open.
+`docs/project-summary.html` is a one-page summary written on 3 Dec 2026. It is a snapshot: where it differs from this file, this file is right.
 
 A **Packing** tab gives each person their own packing list. They can add or remove items and tick them off; the list is private and saved to their account.
 
 ## How it works
 
-- **`site/`** is the whole app, and any static host can serve it. `vercel.json` and `netlify.toml` configure Vercel and Netlify; both only serve these files:
+- **`site/`** is the whole app, and any static host can serve it. Vercel is the live host (`vercel.json`). `netlify.toml` is left from the first host, whose builds are stopped. The main files:
   - `index.html` is the page.
+  - `blend.js` combines the weather models (see Weather).
   - `basemap.json` holds OpenStreetMap roads, buildings and lifts for the village map.
   - `basemap_slopes.json` holds the pistes and lifts for the slopes map.
-- **Supabase** stores the data: restaurants, the trip, the members, the dinner plan and the favourites.
-  - People sign in with an email link. Row-level security only lets in emails listed in `trip_members`.
+  - `sw.js` is the service worker: offline shell and push notifications. Bump its `VERSION` on every front-end release.
+- **Supabase** stores the data: restaurants, the trip, the members, the meal plan, favourites, packing, groceries, alerts, wine lists and chats.
+  - People sign in with an email link or the code in the same email. Row-level security only lets in emails listed in `trip_members`.
   - Changes reach everyone on the trip live.
 - The key in `index.html` is Supabase's public key, which is meant to be visible. The access rules are what protect the data.
 
@@ -63,7 +71,9 @@ The "Ask AI" button opens a chat with Claude Sonnet, called through OpenRouter. 
 - search the restaurants and read the plan,
 - set lunches and dinners,
 - tick booked, pending or card given, and set a meal's reservation time and comment,
-- manage favourites.
+- manage favourites,
+- read and edit the asking person's own packing list,
+- answer weather questions, with the same ranges as the weather panel.
 
 How it works:
 - The model runs in the Supabase Edge Function `supabase/functions/trip-assistant`.
@@ -82,12 +92,32 @@ How it works:
 - The trip assistant can read and edit the packing list of the person it is talking to (`get_packing_list`, `set_packed`, `add_packing_item`, `remove_packing_item`). It runs with that person's token, so it cannot see anyone else's list.
 - `packing_checks` is the earlier ticks-only table. It is unused and empty, and can be dropped.
 
+## Groceries
+
+A shared shopping list for the first-day supermarket run, with directions to the closest supermarket. Unlike packing,
+everyone on the trip sees and edits the same list, including its order (drag, or arrow keys). It is stored in
+`grocery_items`; the starting items come from the migration that created the table.
+
+## Wine helper
+
+The 🍷 button on a restaurant or a planned meal. Photograph the wine list (up to 4 pages) and get a table of the wines
+with a score, value against a typical French shop price, and pairings with mountain dishes.
+
+- The `wine-scan` Edge Function sends the photos to a vision model and saves the result in `wine_lists`, for the whole
+  group. Photos are not kept. Limit: 20 scans a day per member.
+- Scores and shop prices are the model's estimates, not looked up. When a list has no bottle price, the value is worked
+  out from the glass or carafe price and marked ≈.
+- `wine_marks` holds each member's thumbs up/down and what was ordered. It is keyed by wine name, so a wine liked in one
+  restaurant shows as liked in another.
+- Optional secret `WINE_MODEL` overrides the default, `anthropic/claude-sonnet-5.5` (about $0.06 a scan).
+
 ## Mountain alerts
 
 The bell next to **Ask AI** opens a board of mountain alerts (snow storms, wind, cold, whiteout, travel days, slope lunches at risk).
 
-- An Edge Function, `site-alerts`, is an agent. It reads the Open-Meteo forecast for the village (2,100 m), the Grande Motte glacier (3,000 m) and Val d'Isère, plus the trip plan. Then the model posts, updates or clears alerts in `trip_alerts` through tools.
+- An Edge Function, `site-alerts`, is an agent. It reads the Open-Meteo forecast for the village (2,100 m), the Grande Motte glacier (3,000 m) and Val d'Isère, plus the trip plan. Snow and wind come as likely ranges and chances from several models (see Weather). Then the model posts, updates or clears alerts in `trip_alerts` through tools.
 - `pg_cron` runs it every 6 hours at :05 (00:05, 06:05, 12:05, 18:05 UTC; job `site-alerts-6h`). The job signs its call with a random secret kept in the database vault. The function checks that secret through `check_alerts_cron_secret`, which only the service role can call.
+- It also reads recent SnowBrains posts about the area (`snowbrains.ts`), as context the forecast numbers lack.
 - When the rounded forecast, the plan and the active alerts haven't changed since the last model run, the run is logged without calling the model. Even with no change, the model is asked again at least every 12 hours. Every run is logged in `alert_runs`.
 - Members can read alerts but not write them. **Check now** on the board runs the agent for the signed-in member, at most once every 10 minutes.
 - Optional secret `ALERTS_MODEL` overrides the model (default `anthropic/claude-haiku-5.5`). It uses the same `OPENROUTER_API_KEY` as the assistant.
@@ -103,7 +133,7 @@ the board; they just don't buzz anyone's phone.
    gets the forecast, the plan, the candidates and what went to phones in the last 48 hours. It holds a candidate for
    `wrong_facts`, `wrong_severity`, `bad_timing` (more than 4 days ahead, 6 for travel days), `duplicate` (even when
    reworded) or `not_actionable`.
-3. **If the judge fails,** warnings still go out and heads-ups are held.
+3. **If the judge fails,** warnings that end within 4 days (7 for travel) still go out. Everything else is held.
 
 Each run records what was sent and what was held, with the reason, in `alert_runs.push_sent` / `push_held`.
 
@@ -154,14 +184,17 @@ A weather chip in the header (a full-width strip on phones) shows the village's 
   - Ranges are cached for 2 hours. If they can't be read, the page, the alerts and the assistant use the single forecast.
 - **Panel:**
   - The buttons at the top pick the place. Snow, the wind card and the one wind bar per day follow it; the lift advice always uses the glacier, where wind closes lifts first.
-  - current conditions, fresh snow in the last 24 h, snow depth, gusts and freezing level
-  - a link to the top active alert
-  - a rule-based ski-day rating (no AI)
-  - the next 24 hours
-  - fresh snow over the past 7 and next 16 days, with trip days in orange
-  - a 16-day list with the trip days tagged
+  - It shows current conditions, fresh snow in the last 24 h, snow depth, gusts and freezing level
+  - Below that: the top active alert, a rule-based ski-day rating (no AI), a wind card for today or tomorrow, and the next 24 hours.
+  - The "Fresh snow" chart always shows the village: the past 7 and next 16 days, with trip days in orange.
+  - The 16-day list tags the trip days. From day 7 on it is marked as a trend.
+- **Reading a day**, for example "3–15 cm · Snow 95%, 10+ cm 40% · Fairly sure":
+  - `3–15 cm` is the likely amount.
+  - `Snow 95%` is the chance of at least 1 cm.
+  - `10+ cm 40%` is the chance of a bigger snowfall; it can also say `20+ cm`.
+  - `Sure`, `Fairly sure` or `Unsure` is how far the models agree and how close the day is.
 - **Before the trip:** trip days beyond the 16-day range show the typical weather for 2–9 Jan. It is averaged over recent winters from the Open-Meteo archive and cached for a week.
-- **My week:** each day shows its forecast. A slope lunch on a windy or very snowy day gets a fallback hint, and a sunny, calm day with no lunch planned gets a "good day for a slope lunch" hint.
+- **My week:** each day shows its forecast: snow for the village, wind for the glacier. A slope lunch on a windy or very snowy day gets a fallback hint, and a sunny, calm day with no lunch planned gets a "good day for a slope lunch" hint.
 
 ## Push notifications
 
@@ -186,3 +219,37 @@ The 📍 button opens a panel with a map of meeting points and of friends who ar
   `share_until` is in the future. Sharing is opt-in for 30 min, 2 h or until 17:00 and updates only while
   the app is open (browsers don't allow background location for web apps). A pg_cron job
   (`member-locations-cleanup`, every 10 min) deletes expired rows.
+
+## Edge Functions and secrets
+
+| Function | verify_jwt | What it does |
+|---|---|---|
+| `trip-assistant` | true | The AI chat |
+| `wine-scan` | true | Reads a photographed wine list |
+| `site-alerts` | false | Alerts and flight-risk agent. Checks its own cron secret or a member's token |
+| `push` | false | Sends Web Push. Does its own checks |
+| `trace-check` | false | Reports whether Langfuse tracing works |
+
+`verify_jwt` must stay as listed when a function is redeployed. `_shared/trace.ts` is used by all of them except
+`push`, and `_shared/blend.js` by `trip-assistant` and `site-alerts`. Send them with each function that uses them.
+
+Secrets live in Supabase → Edge Functions → Secrets. Nothing is set in Vercel.
+
+| Secret | Needed | What it sets |
+|---|---|---|
+| `OPENROUTER_API_KEY` | yes | Every AI call |
+| `ASSISTANT_MODEL` | no | Default `anthropic/claude-sonnet-5.5` |
+| `ALERTS_MODEL` | no | Default `anthropic/claude-haiku-5.5` |
+| `ALERTS_JUDGE_MODEL` | no | Default `anthropic/claude-sonnet-5.5` |
+| `WINE_MODEL` | no | Default `anthropic/claude-sonnet-5.5` |
+| `LANGFUSE_SECRET_KEY`, `LANGFUSE_PROJECT_ID` | for tracing | Both must be set, or tracing is off |
+| `LANGFUSE_HOST` | no | Default `https://cloud.langfuse.com` (EU) |
+
+Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` itself. The cron secret and the push
+keys are created inside the database vault, so there is nothing to copy.
+
+## Tracing with Langfuse
+
+Each AI request or alerts run is one trace, with its model calls, cost and tool calls inside. Traces carry the Supabase
+user id, never the email, and are tagged `trip-planner`. Market Pulse and FinSight use the same scheme. To check it, open
+https://chdtjqdqvbyxvnbxcisz.supabase.co/functions/v1/trace-check: `"ok": true` means Langfuse accepted a test trace.
