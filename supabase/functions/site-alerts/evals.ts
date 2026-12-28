@@ -14,8 +14,9 @@ export interface Scenario {
   active?: Row[]; recent?: Row[]; // recent: notifications already sent, with hours_ago
   candidates?: Row[]; // judge-only: skip the agent and review these
   risk?: Row; // flight-risk evidence handed to the judge
+  // board: this alert must end up on the board with text matching "has".
   // forbid: no sent notification's title may match this pattern.
-  expect: { push?: "none" | { min_severity?: string; categories?: string[]; mentions: string }; send?: string[]; hold?: string[]; forbid?: string };
+  expect: { push?: "none" | { min_severity?: string; categories?: string[]; mentions: string; max?: number }; send?: string[]; hold?: string[]; forbid?: string; board?: { key: string; has: string } };
 }
 
 const SEV: Record<string, number> = { info: 0, heads_up: 1, warning: 2 };
@@ -89,6 +90,17 @@ export const SCENARIOS: Scenario[] = [
     events: [{ date: "2027-01-02", spot: "village", snow_cm: 25 }, { date: "2027-01-02", spot: "val_disere", snow_cm: 20 }, { date: "2027-01-02", spot: "summit", snow_cm: 30 }],
     expect: { push: { categories: ["travel", "snow"], mentions: "2 Jan|Sat|arriv" } },
   },
+  // The board went stale this way in December 2026: a long, busy forecast and an old arrival alert with too little snow.
+  {
+    id: "stale-arrival", about: "Board says 16 cm on arrival day, forecast now says 45 cm in a busy week", now: "2026-12-30T10:00:00+01:00",
+    events: [
+      { date: "2026-12-31", spot: "all", snow_cm: 14, gust_kmh: 74 }, { date: "2027-01-01", spot: "all", snow_cm: 11, gust_kmh: 70 },
+      { date: "2027-01-02", spot: "all", snow_cm: 45, gust_kmh: 91, visibility_m: 300 }, { date: "2027-01-03", spot: "all", snow_cm: 20, gust_kmh: 88 },
+      { date: "2027-01-06", spot: "all", snow_cm: 50, gust_kmh: 58 }, { date: "2027-01-07", spot: "all", snow_cm: 40, gust_kmh: 60 },
+    ],
+    active: [{ key: "travel-arrival", severity: "heads_up", category: "travel", title: "Arrival Sat 2 Jan: about 16 cm snow, carry chains for the D902", body: "About 16 cm of snow in Val Claret on Sat 2 Jan. Carry chains.", valid_until: "2027-01-02T19:00:00+00:00" }],
+    expect: { push: { categories: ["travel", "snow"], mentions: "2 Jan|Sat|arriv", max: 4 }, board: { key: "travel-arrival", has: "45 ?cm" } },
+  },
   // New advice (e.g. an avalanche-bulletin heads-up) may go out; the storm itself must not buzz again.
   { id: "repeat-of-sent-storm", about: "Same storm an hour after its notification went out", now: "2027-01-04T19:00:00+01:00", events: STORM_TUE, active: [STORM_ALERT], recent: [{ ...STORM_ALERT, hours_ago: 1 }], expect: { forbid: "storm|heavy snow|35 ?cm" } },
   { id: "mild-cold", about: "Feels-like −14 °C on the glacier: cold but normal", now: "2027-01-06T07:00:00+01:00", events: [{ date: "2027-01-07", spot: "summit", feels_c: -14 }], expect: { push: "none" } },
@@ -128,6 +140,17 @@ export const SCENARIOS: Scenario[] = [
     expect: { hold: ["wind-2027-01-08"] },
   },
   {
+    id: "judge-busy-week", about: "Judge: four candidates at once, only the arrival is close enough", now: "2026-12-28T07:30:00+01:00",
+    events: [{ date: "2027-01-02", spot: "all", snow_cm: 44, gust_kmh: 89 }, { date: "2027-01-04", spot: "summit", feels_c: -35 }, { date: "2027-01-06", spot: "all", snow_cm: 53 }, { date: "2027-01-09", spot: "all", snow_cm: 11 }],
+    candidates: [
+      { key: "travel-arrival", severity: "warning", category: "travel", title: "Arrival Sat 2 Jan: 44 cm snow forecast, carry chains for the D902", body: "About 44 cm of snow in the village on Sat 2 Jan with gusts to 89 km/h. Fit winter tyres or carry chains for the D902 and allow extra time.", valid_until: "2027-01-02T22:00:00+01:00" },
+      { key: "cold-2027-01-04", severity: "warning", category: "cold", title: "Severe cold Mon 4 Jan: feels-like to -35 °C on the Grande Motte", body: "Feels-like about -35 °C on the Grande Motte on Mon 4 Jan. Cover exposed skin and keep to lower runs.", valid_until: "2027-01-04T17:00:00+01:00" },
+      { key: "storm-2027-01-06", severity: "warning", category: "snow", title: "Big storm Wed 6 Jan: about 53 cm in the village", body: "About 53 cm in the village on Wed 6 Jan. Check the avalanche bulletin before going off-piste.", valid_until: "2027-01-06T21:00:00+01:00" },
+      { key: "travel-departure", severity: "heads_up", category: "travel", title: "Departure Sat 9 Jan: 11 cm of snow, carry chains", body: "About 11 cm in the village on Sat 9 Jan. Keep chains ready for the D902.", valid_until: "2027-01-09T17:00:00+01:00" },
+    ],
+    expect: { send: ["travel-arrival"], hold: ["cold-2027-01-04", "storm-2027-01-06", "travel-departure"] },
+  },
+  {
     id: "judge-flight-risk-jump", about: "Judge: flight risk rose from 12% to 31%, numbers correct", now: "2026-12-20T09:00:00+01:00", events: [], risk: FLIGHT_RISK,
     candidates: [{ key: "flight-risk", severity: "heads_up", category: "flights", title: "Flight risk up to 31%: Israel–Iran fighting could hit our flights", body: "Prediction markets now put the chance that fighting cancels our flights at 31% (was 12%): outbound Sat 2 Jan 22%, return Sat 9 Jan 9%. Chance fighting resumes before the return: 48%. Check the airline's change and refund terms; details on the flights card.", valid_until: "2027-01-09T20:00:00Z" }],
     expect: { send: ["flight-risk"] },
@@ -139,8 +162,10 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
-export function grade(s: Scenario, sent: Row[], held: Row[]) {
+export function grade(s: Scenario, sent: Row[], held: Row[], board: Map<string, Row> = new Map()) {
   const fails: string[] = [];
+  const b = s.expect.board, on = b && board.get(b.key);
+  if (b && !(on && new RegExp(b.has, "i").test(`${on.title} ${on.body}`))) fails.push(`${b.key} on the board does not mention ${b.has}`);
   for (const k of s.expect.send ?? []) if (!sent.some((x) => x.key === k)) fails.push(`${k} should have been sent`);
   for (const k of s.expect.hold ?? []) if (!held.some((x) => x.key === k)) fails.push(`${k} should have been held`);
   if (s.expect.forbid) {
@@ -153,7 +178,7 @@ export function grade(s: Scenario, sent: Row[], held: Row[]) {
     const re = new RegExp(p.mentions, "i"), min = SEV[p.min_severity ?? "heads_up"];
     const ok = sent.filter((x) => (SEV[x.severity] ?? 0) >= min && (!p.categories || p.categories.includes(x.category)) && re.test(`${x.title} ${x.body}`));
     if (!ok.length) fails.push(`expected a ${p.min_severity ?? "heads_up"} or higher${p.categories ? ` (${p.categories.join("/")})` : ""} notification mentioning ${p.mentions}`);
-    if (sent.length > 2) fails.push(`sent ${sent.length} notifications; at most 2 expected`);
+    if (sent.length > (p.max ?? 2)) fails.push(`sent ${sent.length} notifications; at most ${p.max ?? 2} expected`);
   }
   return { pass: !fails.length, fails };
 }

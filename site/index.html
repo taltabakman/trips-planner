@@ -2791,7 +2791,7 @@ function alRender(){const act=alRows.filter(a=>a.active).sort((x,y)=>(AL_SEV[x.s
   const unseen=act.filter(a=>a.updated_at>alSeen);
   const dot=$("#alDot");dot.hidden=!unseen.length;dot.textContent=unseen.length;dot.classList.toggle("warn",unseen.some(a=>a.severity==="warning"));
   $("#alFab").setAttribute("aria-label","La Gazezet mountain desk"+(unseen.length?` (${unseen.length} new)`:""));
-  const runTxt=alRun?`Last checked ${aiWhen(alRun.ran_at)}${alRun.error?" (the check failed, will retry next hour)":""}`:"Not checked yet";
+  const runTxt=alRun?`Last checked ${aiWhen(alRun.ran_at)}${alRun.error?" (the check failed, it will retry at the next one)":""}`:"Not checked yet";
   $("#alSub").textContent=runTxt+" · every 6 hours";if(typeof wxChip==="function")wxChip();
   if($("#alPanel").hidden)return;
   $("#alList").innerHTML=frCard()+(act.length?act.map(a=>alCard(a,a.updated_at>alSeen)).join(""):`<div class="al-empty"><div class="big" aria-hidden="true">🏔️</div><b>All clear</b><span>Nothing to flag on the mountain right now.</span></div>`)

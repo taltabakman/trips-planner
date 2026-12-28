@@ -109,9 +109,9 @@ Each run records what was sent and what was held, with the reason, in `alert_run
 
 ### Test suite
 
-`supabase/functions/site-alerts/evals.ts` holds 15 scenarios. Each one fixes the clock and builds a made-up forecast
+`supabase/functions/site-alerts/evals.ts` holds 17 scenarios. Each one fixes the clock and builds a made-up forecast
 (for example a 35 cm storm tomorrow, 100 km/h wind on a slope-lunch day, a storm a month before the trip, or the same
-storm an hour after its notification). Eight scenarios run the whole agent and judge. Seven give the judge ready-made
+storm an hour after its notification). Nine scenarios run the whole agent and judge. Eight give the judge ready-made
 candidates, some of them deliberately wrong (wrong day, inflated severity, reworded duplicate, an overstated flight-risk alert). Nothing is written to the
 board or sent to phones.
 
