@@ -1303,6 +1303,11 @@ html.sheet-open body{overflow:hidden}
 .ski-lunch{display:grid;gap:6px}.ski-lunch a{display:grid;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:var(--fg);text-decoration:none;font-size:14px;min-height:44px}
 .ski-lunch a:hover{border-color:var(--accent)}.ski-lunch small{font-size:12px;color:var(--muted)}
 .ski-note{font-size:12px!important;color:var(--muted)}
+.ski-route{display:grid;gap:8px}.ski-route[hidden]{display:none}.ski-route>summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer}
+.ski-map{height:280px;border:1px solid var(--line);border-radius:10px;overflow:hidden;isolation:isolate}
+.ski-num{display:inline-block;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border:2px solid var(--surface);border-radius:999px;background:var(--fg);color:var(--bg);font:700 12px/18px var(--body);text-align:center;white-space:nowrap}
+.ski-num.eat{transform:translate(-50%,-160%);background:var(--surface)}.ski-num.go{background:var(--accent);color:#fff}
+.ski-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}.ski-key i{display:inline-block;width:18px;margin-right:5px;border-top:3px solid var(--c);vertical-align:middle}.ski-key i.d{border-top-style:dashed}
 /* wine helper */
 .wine-sheet{z-index:3002;height:94dvh;max-height:94dvh}
 @media (min-width:601px){.wine-sheet{width:min(760px,94vw);height:88vh;max-height:88vh}}
@@ -2219,13 +2224,38 @@ function skiRender(){const body=$("#skiBody"),note='<p class="ski-note">Based on
   $("#skiTitle").textContent="Ski plan · "+skiDay(skiView);$("#skiSub").innerHTML=`${skiTag(skiView,p)} Updated ${esc(wago(p.at))}`;
   const st=[[`${w.gust}–${w.gust_hi} km/h`,"gusts, glacier"],[wxDeg(w.feels_top),"feels like, glacier"],[`${w.fresh_cm} cm`,"new snow by morning"],[`${w.sun_h} h`,"sun"],[vis,"visibility"]];
   body.innerHTML=`<div class="ski-stats">${st.map(([a,b])=>`<div><b>${esc(a)}</b><small>${b}</small></div>`).join("")}</div>
-    <div class="ski-box pick"><div><h3>${skiWho(p)}</h3><p class="ski-name">${esc(p.pick.name)}</p><p>${esc(p.short)}</p></div>${skiSteps(p.pick)}${skiPlaces(p.pick)}</div>
+    <div class="ski-box pick"><div><h3>${skiWho(p)}</h3><p class="ski-name">${esc(p.pick.name)}</p><p>${esc(p.short)}</p></div>${skiSteps(p.pick)}${skiMapBox(p.pick,true)}${skiPlaces(p.pick)}</div>
     ${p.why&&p.why.length?`<div><h3>Why this one</h3><ul>${p.why.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
-    <div class="ski-box"><div><h3>Alternative</h3><p class="ski-name">${esc(p.alternative.name)}</p><p>${esc(p.alternative_when)}</p></div>${skiSteps(p.alternative)}${skiPlaces(p.alternative)}</div>
-    ${p.skip?`<div><h3>Skip that day</h3><p>${esc(p.skip)}</p></div>`:""}${note}`}
+    <div class="ski-box"><div><h3>Alternative</h3><p class="ski-name">${esc(p.alternative.name)}</p><p>${esc(p.alternative_when)}</p></div>${skiSteps(p.alternative)}${skiMapBox(p.alternative,false)}${skiPlaces(p.alternative)}</div>
+    ${p.skip?`<div><h3>Skip that day</h3><p>${esc(p.skip)}</p></div>`:""}${note}`;skiRoutes(p)}
+/* Route map: site/ski_routes.json holds one route per area, drawn from OpenStreetMap by build/slopes/build_routes.py. */
+let skiMaps=[],skiGeo=null;
+const skiGeoLoad=()=>skiGeo||(skiGeo=Promise.all(["ski_routes.json","basemap_slopes.json"].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).catch(e=>{skiGeo=null;throw e}));
+const skiMapBox=(x,open)=>`<${open?"div":"details"} class="ski-route" data-route="${esc(x.id)}" hidden>${open?"<h3>Route map</h3>":"<summary>Show the route on a map</summary>"}<div class="ski-map" role="img" aria-label="Map of the route for ${esc(x.name)}"></div><div class="ski-info"></div></${open?"div":"details"}>`;
+function skiRoutes(p){skiMaps.forEach(m=>m.remove());skiMaps=[];if(!window.L)return;
+  skiGeoLoad().then(([R,G])=>{document.querySelectorAll("#skiBody [data-route]").forEach(el=>{const v=R[el.dataset.route];if(!v||el.dataset.ready)return;el.dataset.ready="1";el.hidden=false;
+    const x=el.dataset.route===p.pick.id?p.pick:p.alternative,draw=()=>{if(!el.querySelector(".leaflet-pane"))skiDraw(el,v,G,skiLunch(x))};
+    el.tagName==="DETAILS"?el.addEventListener("toggle",()=>{if(el.open)draw()}):draw()})}).catch(()=>{})}
+function skiDraw(el,v,G,lunch){const C={pg:["--g","Green run"],pb:["--b","Blue run"],pr:["--r","Red run"],lift:["--map-lift","Lift"]},touch=matchMedia("(pointer: coarse)").matches;
+  // On a phone one finger scrolls the sheet; two fingers move the map.
+  const m=L.map(el.querySelector(".ski-map"),{scrollWheelZoom:false,dragging:!touch,preferCanvas:true,zoomSnap:.25,minZoom:11,maxZoom:17});skiMaps.push(m);if(!touch)wheelOnClick(m);
+  m.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors');
+  m.fitBounds(v.segs.flatMap(s=>s[2]),{padding:[22,22]});
+  const base={water:{color:css("--map-water"),weight:1,fillOpacity:1},road:{color:css("--map-road"),weight:2},lift:{color:css("--muted"),weight:1,dashArray:"3 3",opacity:.45}};
+  L.geoJSON(G,{interactive:false,filter:f=>f.geometry.type!=="Point"&&f.properties.k!=="pf",style:f=>base[f.properties.k]||{color:css((C[f.properties.k]||["--muted"])[0]),weight:1,opacity:.35}}).addTo(m);
+  v.segs.forEach(s=>L.polyline(s[2],{color:css("--surface"),weight:8,opacity:.9,interactive:false}).addTo(m));
+  v.segs.forEach(s=>L.polyline(s[2],{color:css((C[s[0]]||["--muted"])[0]),weight:4,dashArray:s[0]==="lift"?"7 6":null,interactive:false}).addTo(m));
+  const pin=(at,html,cls,z)=>L.marker(at,{interactive:false,keyboard:false,zIndexOffset:z,icon:L.divIcon({className:"",iconSize:[0,0],html:`<span class="ski-num ${cls}">${html}</span>`})}).addTo(m);
+  [["Tignes le Lac",45.4687,6.9065],["Val Claret",45.4505,6.8950],["Les Brévières",45.5085,6.9215],["Val d’Isère",45.4485,6.9800],["La Daille",45.4625,6.9660],["Le Fornet",45.4525,7.0130]].forEach(([n,a,b])=>L.marker([a,b],{interactive:false,keyboard:false,icon:L.divIcon({className:"",html:`<div class="lbl-village">${esc(n)}</div>`,iconSize:[0,0]})}).addTo(m));
+  const lifts=v.segs.filter(s=>s[0]==="lift"),spots=[];lifts.forEach((s,i)=>{const at=s[2][0],o=spots.find(q=>m.distance(q.at,at)<150);o?o.n.push(i+1):spots.push({at,n:[i+1]})});
+  lunch.filter(r=>r.lat&&r.lng&&m.getBounds().contains([r.lat,r.lng])).forEach(r=>pin([r.lat,r.lng],"🍽","eat",100));// The start shares a pin with the first lift when they are close, so it doesn't cover the number.
+  const go=v.bus?"🚌":"Start",near=m.distance(v.start,spots[0].at)<500;spots.forEach((q,i)=>{const s0=!i&&near;pin(q.at,(s0?go+" · ":"")+q.n.join(" · "),s0?"go":"",s0?300:200)});if(!near)pin(v.start,go,"go",300);
+  el.querySelector(".ski-info").innerHTML=`<p><b>Lifts in order:</b> ${lifts.map((s,i)=>`${i+1} ${esc(s[1])}`).join(", ")}.${v.bus?" The bus drops you near the start.":""}</p>
+    <div class="ski-key">${Object.keys(C).filter(k=>v.segs.some(s=>s[0]===k)).map(k=>`<span><i class="${k==="lift"?"d":""}" style="--c:var(${C[k][0]})"></i>${C[k][1]}</span>`).join("")}<span>🍽 Lunch idea</span></div>
+    <p class="ski-note">A suggested way, not live: a run or lift on it may be closed.${touch?" Use two fingers to move the map.":""}</p>`}
 function skiShow(v){skiView=v;skiRender();if(!skiView)return;$("#skiSheet").hidden=false;$("#sheetScrim").hidden=false;document.documentElement.classList.add("sheet-open");$("#skiBody").scrollTop=0;
   setTimeout(()=>$("#skiClose").focus({preventScroll:true}),50)}
-function skiClose(){const v=skiView;skiView=null;$("#skiSheet").hidden=true;if(!openCard&&!pickSlot&&!wn.rid){$("#sheetScrim").hidden=true;document.documentElement.classList.remove("sheet-open")}
+function skiClose(){const v=skiView;skiView=null;skiMaps.forEach(m=>m.remove());skiMaps=[];$("#skiSheet").hidden=true;if(!openCard&&!pickSlot&&!wn.rid){$("#sheetScrim").hidden=true;document.documentElement.classList.remove("sheet-open")}
   const b=document.querySelector(`section:not([hidden])>div [data-ski="${v}"]`);b&&b.focus({preventScroll:true})}
 function wireSki(){$("#skiClose").onclick=skiClose;["#view-ski","#view-week"].forEach(x=>$(x).addEventListener("click",e=>{const b=e.target.closest("[data-ski]");if(b)skiShow(b.dataset.ski)}))}
 

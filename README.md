@@ -31,6 +31,8 @@ A **Packing** tab gives each person their own packing list. They can add or remo
   - `blend.js` combines the weather models (see Weather).
   - `basemap.json` holds OpenStreetMap roads, buildings and lifts for the village map.
   - `basemap_slopes.json` holds the pistes and lifts for the slopes map.
+  - `ski_routes.json` holds one route per ski plan area, for the map in a ski day. Rebuild it with
+    `python3 build/slopes/build_routes.py` when the lifts in `supabase/functions/ski-plan/areas.ts` change.
   - `sw.js` is the service worker: offline shell and push notifications. Bump its `VERSION` on every front-end release.
 - **Supabase** stores the data: restaurants, the trip, the members, the meal plan, favourites, packing, groceries, alerts, wine lists and chats.
   - People sign in with an email link or the code in the same email. Row-level security only lets in emails listed in `trip_members`.
