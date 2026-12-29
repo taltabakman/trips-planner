@@ -67,7 +67,7 @@ insert into public.trip_members (trip_id, email) select id, 'friend@example.com'
 - `slopes/` holds the mountain-venue research:
   - `research_*.json` is the raw research for each side.
   - `merge_slopes.py` combines it into `slopes_final.json`, which is what was loaded with `zone = 'slope'`.
-  - `osm_pistes.json` is the OpenStreetMap piste data used to build `site/basemap_slopes.json`.
+  - `osm_pistes.json` is the OpenStreetMap piste data used to build `site/basemap_slopes.json` and, with `build_routes.py`, `site/ski_routes.json`.
 - `make_test_harness.py` builds `site/_test.html` for local testing: the signed-in app on an in-memory fake database.
   Run `python3 build/make_test_harness.py`, start the local server and open http://localhost:8130/_test.html.
   - The fake database is `build/fake_supabase.js`. Edit it there: the script copies it to `site/_fake.js`, which git ignores.
@@ -207,10 +207,10 @@ A weather chip in the header (a full-width strip on phones) shows the village's 
 
 ## Ski plan
 
-Each ski day (3–8 Jan) gets a suggested area, an alternative, the reasons, a route and up to three lunch places nearby. It has
+Each ski day (3–8 Jan) gets a suggested area, an alternative, the reasons, a route with a map and up to three lunch places nearby. It has
 its own tab, **Ski plan**; tap a day for the detail. **My week** shows only the area's name, as a link to the same detail.
 
-- The `ski-plan` Edge Function runs every 6 hours at :15 (`pg_cron` job `ski-plan-6h`, same vault secret as the alerts). It reads the forecast through `_shared/blend.js`.
+- The `ski-plan` Edge Function runs every 6 hours at :15 (`pg_cron` job `ski-plan-6h`, same vault secret as the alerts): about 1:15, 7:15, 13:15 and 19:15 in Tignes. It reads the forecast through `_shared/blend.js`.
 - **Rules first, free:** `areas.ts` describes sixteen options (thirteen to ski, three without skiing) and scores each from wind, visibility, sun, new snow, cold and rain. The best six at most go on, plus the days without skiing in bad weather.
 - **Variety is a rule, not a wish:** `spread()` finds the week with the best total score when going back to a place costs points. The model starts from that week. An answer that repeats a place more than needed is refused (`repeats()`). Lunch places rotate too.
 - **Ski-in ski-out first:** a bus trip is the pick only when no area that can be reached on skis makes sense; otherwise it is at most the alternative. The same goes for days without skiing (`mayPick()`). In bad weather this can mean going back to the same trees. The ski routes from Val Claret were traced in the OpenStreetMap data.
@@ -219,7 +219,11 @@ its own tab, **Ski plan**; tap a day for the detail. **My week** shows only the 
 - **Cost:** about half a cent per call. The model isn't asked when the forecast hasn't really changed (a rounded fingerprint is compared).
 - **If the model fails** or its answer is unusable, it is asked once more; after that the rules' own choices are saved for the days that are missing.
 - **Changed by the group:** Ask AI can change a day on request. The day is marked `by: "group"`, keeps the automatic version in `auto`, and is never overwritten; only its weather is refreshed. The other days avoid the same place at the next rewrite. Resetting puts the automatic version back.
-- **When it is rewritten:** only if a coming day's forecast has really changed. A day that is over, or that the group changed, doesn't cause a rewrite.
+- **When it is rewritten:** only if a coming day's forecast has really changed. Otherwise the plan stays as it is and the model isn't called. A day that is over, or that the group changed, doesn't cause a rewrite.
+- **Route map:** a day's detail draws the lifts, numbered in order, and the runs between them, with the lunch places. The alternative has its own map. Days without skiing have none.
+  - The lines come from `site/ski_routes.json`. `build/slopes/build_routes.py` finds the easiest way down between the lifts in the OpenStreetMap piste data: green or blue before red, never black.
+  - It is a suggested way and doesn't know which lifts or runs are open.
+  - Routes to Le Lac use the Grand Huit chair, which the written steps in `areas.ts` don't always mention. The lift list under the map is complete.
 - Past days are never rewritten, nor is today after 10:00 Paris time.
 - The tag says how much to trust it: `Firm` (today or tomorrow), `Likely` (up to 5 days ahead) or `Early idea` (further ahead, or the weather models disagree).
 - It knows the forecast, not lift status or avalanche risk. The wind limits per area are rules of thumb.
@@ -263,6 +267,7 @@ The 📍 button opens a panel with a map of meeting points and of friends who ar
 
 `verify_jwt` must stay as listed when a function is redeployed. `_shared/trace.ts` is used by all of them except
 `push`, and `_shared/blend.js` by `trip-assistant`, `site-alerts` and `ski-plan`. Send them with each function that uses them.
+`trip-assistant` also uses `ski-plan/areas.ts`, so redeploy both functions when that file changes.
 
 Secrets live in Supabase → Edge Functions → Secrets. Nothing is set in Vercel.
 
