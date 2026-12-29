@@ -24,6 +24,10 @@ next one.
    Don't run `supabase db push` without reconciling them first: it would try to apply everything again.
 2. **Functions:** deploy with `deploy_edge_function`. It replaces the whole function, so send every file, including
    `_shared/trace.ts`, and keep `verify_jwt` as listed in the README.
+   Shorter way, used for `ski-plan` and `trip-assistant` since 29 Dec: push first, then deploy an `index.ts` that only imports the real file from
+   `https://raw.githubusercontent.com/taltabakman/trips-planner/<full commit sha>/supabase/functions/<name>/index.ts`, plus a `deno.json`
+   whose `imports` maps `.../<sha>/supabase/functions/_shared/blend.js` to `.../<sha>/site/blend.js` (GitHub serves the link as text). A later
+   push changes nothing until the function is deployed again with the new sha. The page must then work with the old function too.
 3. **Front end:** bump `VERSION` in `site/sw.js`, or installed phones keep the old page. Commit and push.
 4. **Check:** the live `/sw.js` shows the new `VERSION`. Phones may need the app closed and reopened.
 
