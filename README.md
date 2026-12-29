@@ -209,7 +209,9 @@ Each ski day (3–8 Jan) gets a suggested area, an alternative, the reasons, a r
 its own tab, **Ski plan**; tap a day for the detail. **My week** shows only the area's name, as a link to the same detail.
 
 - The `ski-plan` Edge Function runs every 6 hours at :15 (`pg_cron` job `ski-plan-6h`, same vault secret as the alerts). It reads the forecast through `_shared/blend.js`.
-- **Rules first, free:** `areas.ts` describes ten areas (nine to ski, plus a day off) and scores each from wind, visibility, sun, new snow, cold and rain. The best four at most go on.
+- **Rules first, free:** `areas.ts` describes fifteen options (twelve to ski, three without skiing) and scores each from wind, visibility, sun, new snow, cold and rain. The best six at most go on, plus the days without skiing in bad weather.
+- **Variety is a rule, not a wish:** `spread()` finds the week with the best total score when going back to a place costs points. The model starts from that week. An answer that repeats a place more than needed is refused (`repeats()`). Lunch places rotate too.
+- **Bad-weather options by road:** the La Daille and Le Fornet woods use the free Tignes 1800 – Val d'Isère bus. Its times are written in `areas.ts`, from [valdisere.com](https://www.valdisere.com/en/village-guide/getting-around/free-shuttles) for winter 2026–27.
 - **Then one model call for the whole week:** Claude Haiku 5.5 with high reasoning picks the area and the alternative and writes the reasons. It can only choose from the list. Routes and lunch places come from `areas.ts` and the `restaurants` table, not from the model.
 - **Cost:** about half a cent per call. The model isn't asked when the forecast hasn't really changed (a rounded fingerprint is compared).
 - **If the model fails** or its answer is unusable, it is asked once more; after that the rules' own choices are saved for the days that are missing.
