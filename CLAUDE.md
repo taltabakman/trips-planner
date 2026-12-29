@@ -40,6 +40,7 @@ the alert evals (README, "Test suite"). The last full runs, on 12 Dec 2026, pass
 - **Ski plan on Haiku 5.5 with high reasoning**, chosen by Tal for cost. Free rules narrow the choice first. Tal found the first version repetitive, so a
   different place every day is enforced in code where the weather allows it.
 - **Ski-in ski-out first** (Tal, 29 Dec): bus trips are backups in the ski plan, or the pick only when nothing on skis makes sense. This beats variety.
+- **Full ski days, and several in Val d'Isère** (Tal, 29 Dec): they usually ski 20–30 km a day, sometimes more. Never choose a place for being short, close or easy on a good day.
 - **Ask AI may change ski days.** A changed day stays until someone resets it, also when the forecast changes.
 - **Alerts run every 6 hours on Haiku; the judge stays on Sonnet.** They ran hourly on Sonnet until 12 Dec, which was the
   main OpenRouter cost across all three apps. Haiku scored the same on the evals.

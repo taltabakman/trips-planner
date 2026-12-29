@@ -1,13 +1,14 @@
 // The ski areas the plan can choose from, and the free part of the choice: plain rules that turn a day's forecast into
 // a score per area. Shared with the trip assistant, which changes days on request. Only the best few go to the model, so it can't invent an area, a lift or a restaurant.
 // Lift connections were checked against the OpenStreetMap data in build/slopes; `limit` is a rule of thumb for the
-// glacier gust (km/h) at which the area's main lifts may stop, not a figure from the resort.
+// glacier gust (km/h) at which the area's main lifts may stop, not a figure from the resort. `km` is the length of the runs on
+// the route in site/ski_routes.json (build/slopes/build_routes.py). The group skis 20 to 30 km a day or more.
 // deno-lint-ignore no-explicit-any
 type Row = Record<string, any>;
 
 export interface Area {
   id: string; group: string; // areas in one group count as the same place when the week is spread out
-  name: string; side: string; appeal: number; limit: number; top: number; trees: number; cross: boolean; far: number;
+  name: string; side: string; appeal: number; limit: number; top: number; trees: number; km: number; cross: boolean; far: number;
   about: string; steps: string[]; lunch: string[];
 }
 const BUS = "Free ski bus from Val Claret";
@@ -16,78 +17,81 @@ const CROSS = "Tufs chair from Val Claret to Tovière";
 const VAL_BUS = "Free bus to Tignes 1800, then the free Val d’Isère bus to La Daille at 8:15, 8:45 or 11:00 (10 minutes)";
 const VAL_BACK = "Buses back from La Daille at 14:20, 16:25, 17:25 and 18:20. The road can close in heavy snow, so check first";
 // On skis from Val Claret to Le Lac and beyond, and back (traced in the OpenStreetMap data: blue and red runs only).
-const TO_LAC = "On skis from Val Claret: Tichot or Grattalu chair, then blue and red runs down towards Le Lac";
+const TO_LAC = "On skis from Val Claret: Tichot chair, blue runs across to the Grand Huit chair, then down to Le Lac";
 const LAC_HOME = "Home on skis: Paquis chair from Le Lac, then the blue Henri run to Val Claret. Check when the chair closes";
 const HOME = "Home on the Tommeuses chair over Tovière. Check when it closes and don’t miss it.";
 export const AREAS: Area[] = [
-  { id: "grande-motte", group: "grande-motte", name: "Grande Motte glacier", side: "Tignes", appeal: 64, limit: 50, top: 3450, trees: 0, cross: false, far: 0,
+  { id: "grande-motte", group: "grande-motte", name: "Grande Motte glacier", side: "Tignes", appeal: 64, limit: 50, top: 3450, trees: 0, km: 22, cross: false, far: 0,
     about: "the highest skiing, best snow and biggest views, ride up inside the mountain, long run home; open and very exposed to wind and cold",
-    steps: ["Perce-Neige funicular from Val Claret, up to 3,032 m", "Blue and red runs on the glacier; the cable car goes higher if it is open", "Long run back down to Val Claret"],
+    steps: ["Perce-Neige funicular from Val Claret, up to 3,032 m", "Three laps on the Vanoise chair, each on a different run; the cable car goes higher if it is open", "The long red Double M down to Val Claret, then the funicular again and two more Vanoise laps", "Finish with the long run home twice, first the blue way round, then the red one"],
     lunch: ["le-panoramic-la-table", "le-panoramic-la-cantine-snack"] },
-  { id: "palet", group: "palet", name: "Palet and Grattalu", side: "Tignes", appeal: 58, limit: 60, top: 2700, trees: 0, cross: false, far: 0,
+  { id: "palet", group: "palet", name: "Palet and Grattalu", side: "Tignes", appeal: 58, limit: 60, top: 2700, trees: 0, km: 21, cross: false, far: 0,
     about: "wide, easy blue runs straight from the front door, good for skiing together; open slopes",
-    steps: ["Tichot chair from Val Claret", "Grattalu chair for wide blue runs, Col des Vés for steeper ones", "Ski back down to Val Claret"],
+    steps: ["Tichot chair from Val Claret", "Four laps on the Grattalu chair, on wide blue runs and one red", "Tichot and four more Grattalu laps after lunch", "Bollin and Fresse chairs for a last few runs home to Val Claret"],
     lunch: ["le-bollin", "le-palet"] },
-  { id: "aiguille-percee", group: "aiguille-percee", name: "Aiguille Percée, down to Les Brévières", side: "Tignes", appeal: 64, limit: 60, top: 2750, trees: 0.2, cross: false, far: 3,
+  { id: "aiguille-percee", group: "aiguille-percee", name: "Aiguille Percée, down to Les Brévières", side: "Tignes", appeal: 64, limit: 60, top: 2750, trees: 0.2, km: 22, cross: false, far: 3,
     about: "the famous rock arch and the longest descent in Tignes, ending in an old village; open at the top, trees at the bottom",
-    steps: [TO_LAC, "Grand Huit or Palafour chair, then the Aiguille Percée chair to the rock arch", "Long blue and red runs down to Les Brévières for lunch", "Back up on the Brévières and Boisses gondolas, then the Aiguille Rouge chair", LAC_HOME],
+    steps: [TO_LAC, "Three laps on the Aiguille Percée chair, up at the rock arch", "Long blue and red runs down to Les Brévières for lunch", "Back up on the Brévières and Boisses gondolas and the Aiguille Rouge chair, then two Chaudannes laps", LAC_HOME + ". If legs allow, a last run off the Fresse chair"],
     lunch: ["la-sachette", "larmailly", "letoile-des-neiges", "la-bouida"] },
-  { id: "le-lac", group: "le-lac", name: "Palafour and Chaudannes, above Le Lac", side: "Tignes", appeal: 57, limit: 72, top: 2450, trees: 0, cross: false, far: 2,
+  { id: "le-lac", group: "le-lac", name: "Palafour and Chaudannes, above Le Lac", side: "Tignes", appeal: 57, limit: 72, top: 2450, trees: 0, km: 22, cross: false, far: 2,
     about: "shorter mid-height lifts close to the village, easy to stop at any time, lunch terrace at the top; open slopes",
-    steps: [TO_LAC, "Palafour chair for a warm-up, then the Chaudannes chair", "Stay on these lifts, or stop when the weather turns", LAC_HOME],
+    steps: [TO_LAC, "Three laps on the Palafour chair", "Three laps on the Chaudannes chair, or stop when the weather turns", LAC_HOME + ". If legs allow, a last run off the Fresse chair"],
     lunch: ["lalpage-des-chaudannes-lo-soli", "lo-soli-cantina", "le-drole-dendroit"] },
-  { id: "brevieres", group: "brevieres", name: "Trees above Les Brévières", side: "Tignes", appeal: 56, limit: 72, top: 2450, trees: 0.8, cross: false, far: 4,
+  { id: "brevieres", group: "brevieres", name: "Trees above Les Brévières", side: "Tignes", appeal: 56, limit: 72, top: 2450, trees: 0.8, km: 25, cross: false, far: 4,
     about: "low runs in the trees down to an old farming village, the most sheltered skiing in Tignes; the way there and back on skis crosses open slopes",
-    steps: [TO_LAC, "Chaudannes chair, then blue and red runs down into the trees to Les Brévières", "Brévières gondola back up, and repeat", "Back up on the Boisses gondola and the Aiguille Rouge chair", LAC_HOME],
+    steps: [TO_LAC, "Chaudannes chair, then blue and red runs down into the trees to Les Brévières", "Back up on the Brévières and Boisses gondolas and the Aiguille Rouge chair, and down again another way", "One more long lap after lunch, then up the same lifts", LAC_HOME],
     lunch: ["la-sachette", "larmailly", "letoile-des-neiges", "la-bouida"] },
-  { id: "brevieres-bus", group: "brevieres", name: "Trees above Les Brévières, by free bus", side: "Tignes", appeal: 54, limit: 95, top: 2100, trees: 1, cross: false, far: 5,
+  { id: "brevieres-bus", group: "brevieres", name: "Trees above Les Brévières, by free bus", side: "Tignes", appeal: 54, limit: 95, top: 2100, trees: 1, km: 7, cross: false, far: 5,
     about: "low runs in the trees down to an old farming village, the most sheltered skiing in Tignes, reached by road when the high lifts are closed",
-    steps: [BUS + " to Les Boisses", "Ski down through the trees to Les Brévières", "Brévières gondola back up, and repeat", "Bus home from Les Boisses"],
+    steps: [BUS + " to Les Boisses", "Ski down through the trees to Les Brévières", "Brévières gondola back up, about six laps", "Bus home from Les Boisses"],
     lunch: ["la-sachette", "larmailly", "letoile-des-neiges", "la-bouida"] },
-  { id: "la-daille", group: "la-daille", name: "Tovière and over to La Daille", side: "Val d'Isère", appeal: 60, limit: 65, top: 2700, trees: 0.6, cross: true, far: 4,
+  { id: "la-daille", group: "la-daille", name: "Val d’Isère: La Daille, over Tovière", side: "Val d'Isère", appeal: 60, limit: 65, top: 2700, trees: 0.6, km: 20, cross: true, far: 1,
     about: "over the ridge on skis to red and blue runs that end in the woods above La Daille",
-    steps: [CROSS, "Ski down the Val d’Isère side to the top of the La Daille gondola", "Red and blue runs through the woods; ride the gondola back up", HOME],
+    steps: [CROSS, "Ski down the Val d’Isère side to La Daille", "About six laps on the La Daille gondola, on a different blue or red run each time", HOME, "If legs allow, a last run off the Fresse chair"],
     lunch: ["le-trifollet-val-disere", "les-equinoxes-la-daille", "la-petite-cuisine-gare-centrale-val-disere", "la-fruitiere-val-disere"] },
-  { id: "la-daille-bus", group: "la-daille", name: "La Daille woods, by free bus", side: "Val d'Isère", appeal: 56, limit: 82, top: 2400, trees: 0.85, cross: false, far: 6,
+  { id: "la-daille-bus", group: "la-daille", name: "Val d’Isère: La Daille woods, by free bus", side: "Val d'Isère", appeal: 56, limit: 82, top: 2400, trees: 0.85, km: 10, cross: false, far: 6,
     about: "red and blue runs through the woods off one gondola, reached by road, so it doesn't depend on the high ridge lifts",
-    steps: [VAL_BUS, "La Daille gondola, then the blue Diebold or the red OK run through the woods", "Repeat, with a stop at the top or the bottom of the gondola", VAL_BACK],
+    steps: [VAL_BUS, "La Daille gondola, then the blue Diebold or the red runs through the woods", "About five laps, with a stop at the top or the bottom of the gondola", VAL_BACK],
     lunch: ["les-equinoxes-la-daille", "le-trifollet-val-disere", "la-petite-cuisine-gare-centrale-val-disere"] },
-  { id: "bellevarde", group: "bellevarde", name: "Val d’Isère: Bellevarde", side: "Val d'Isère", appeal: 65, limit: 62, top: 2800, trees: 0.1, cross: true, far: 5,
+  { id: "bellevarde", group: "bellevarde", name: "Val d’Isère: Bellevarde", side: "Val d'Isère", appeal: 66, limit: 62, top: 2800, trees: 0.1, km: 22, cross: true, far: 1,
     about: "a day trip to the big mountain next door, long red runs and wide blue ones, with the Olympic downhill as the view; open slopes",
-    steps: [CROSS + ", then down to the Marmottes Express", "Long red and blue runs on Bellevarde", "If legs allow, down to Val d’Isère and back up on the Olympique gondola", HOME],
+    steps: [CROSS + ", then two laps on the Marmottes chair", "Two long red runs down to Val d’Isère, with the Olympique gondola back up", "Down to La Daille and up on its gondola", "A last Marmottes lap by mid-afternoon", HOME],
     lunch: ["les-marmottes-val-disere", "lempreinte-avaline-val-disere", "la-peau-de-vache-val-disere", "brasserie-cafe-bellevarde-val-disere"] },
-  { id: "solaise", group: "solaise", name: "Val d’Isère: Solaise", side: "Val d'Isère", appeal: 66, limit: 64, top: 2560, trees: 0.1, cross: true, far: 8,
+  { id: "solaise", group: "solaise", name: "Val d’Isère: Solaise", side: "Val d'Isère", appeal: 66, limit: 64, top: 2560, trees: 0.1, km: 25, cross: true, far: 1,
     about: "a full day out to a sunny plateau with easy, wide runs and a lunch stop by a frozen lake; open slopes",
-    steps: [CROSS + ", then over Bellevarde and down to Val d’Isère", "Solaise gondola up to the plateau", "Easy runs around the Madeleine chair and the Ouillette lake", "Olympique gondola back up by mid-afternoon", HOME],
+    steps: ["Start by 9:00: " + CROSS + ", then over Bellevarde and down to Val d’Isère", "Solaise gondola up to the plateau, and three laps on the Madeleine chair by the Ouillette lake", "Red run down to the village, and Solaise once more", "Olympique gondola back up by mid-afternoon", HOME],
     lunch: ["restaurant-refuge-de-solaise", "la-plage-de-louillette", "la-datcha-solaise", "le-petit-refuge-la-cabane-solaise"] },
-  { id: "le-fornet", group: "le-fornet", name: "Le Fornet and the Iseran", side: "Val d'Isère", appeal: 61, limit: 62, top: 2800, trees: 0.4, cross: true, far: 9,
+  { id: "le-fornet", group: "le-fornet", name: "Val d’Isère: Le Fornet and the Iseran", side: "Val d'Isère", appeal: 64, limit: 62, top: 2800, trees: 0.4, km: 26, cross: true, far: 3,
     about: "the quietest corner of the area, high and wild, a long way from Tignes",
-    steps: ["Leave early: " + CROSS + ", then over Bellevarde to Val d’Isère", "Solaise gondola, down to Le Laisinant, and the Laisinant chair over to Le Fornet", "Vallon de l’Iseran gondola for the high runs", "Start back by early afternoon on the Leissières chair and over Solaise", HOME],
+    steps: ["Start by 9:00: " + CROSS + ", then over Bellevarde to Val d’Isère", "Solaise gondola, down to Le Laisinant, and the Laisinant chair over to Le Fornet", "Two laps on the Vallon de l’Iseran gondola", "Start back by early afternoon on the Leissières chair, down to Val d’Isère and up on the Olympique gondola", HOME],
     lunch: ["la-cascade-pissaillas", "edelweiss-le-fornet", "le-signal-le-fornet"] },
-  { id: "fornet-woods", group: "le-fornet", name: "Le Fornet woods, by free bus", side: "Val d'Isère", appeal: 56, limit: 76, top: 2330, trees: 0.7, cross: false, far: 9,
+  { id: "fornet-woods", group: "le-fornet", name: "Val d’Isère: Le Fornet woods, by free bus", side: "Val d'Isère", appeal: 56, limit: 76, top: 2330, trees: 0.7, km: 11, cross: false, far: 9,
     about: "one long run through the woods to a small quiet hamlet, reached by road; blue at the top and red lower down",
-    steps: [VAL_BUS, "Free red bus from La Daille to Le Fornet, every 5 minutes", "Le Fornet cable car, then the Mangard run down through the woods", VAL_BACK],
+    steps: [VAL_BUS, "Free red bus from La Daille to Le Fornet, every 5 minutes", "Le Fornet cable car, then the Mangard run down through the woods, about five laps", VAL_BACK],
     lunch: ["edelweiss-le-fornet", "le-signal-le-fornet"] },
-  { id: "val-claret", group: "val-claret", name: "Close to home: the Val Claret lifts", side: "Tignes", appeal: 50, limit: 78, top: 2450, trees: 0, cross: false, far: -2,
+  { id: "val-claret", group: "val-claret", name: "Close to home: the Val Claret lifts", side: "Tignes", appeal: 50, limit: 78, top: 2450, trees: 0, km: 8, cross: false, far: -2,
     about: "short lifts by the front door, good for a few runs between bad spells and a warm-up at home; open slopes",
-    steps: ["Bollin chair from Val Claret", "Fresse or Tichot chair if they are open", "A few runs at a time, and home to warm up"],
+    steps: ["Bollin chair from Val Claret", "Fresse chair, then Tichot, if they are open", "A few runs at a time, and home to warm up"],
     lunch: ["le-bollin"] },
-  { id: "day-off", group: "day-off", name: "Pool and spa day at Le Lac", side: "Tignes", appeal: 36, limit: 999, top: 2100, trees: 1, cross: false, far: 0,
+  { id: "day-off", group: "day-off", name: "Pool and spa day at Le Lac", side: "Tignes", appeal: 36, limit: 999, top: 2100, trees: 1, km: 0, cross: false, far: 0,
     about: "no skiing: sleep in, then the pool, slides, sauna and spa at Le Lagon",
     steps: ["Sleep in and check which lifts are open", "Le Lagon pool and spa at Le Lac, by the free bus; check its hours", "Long lunch in the village"],
     lunch: [] },
-  { id: "val-village", group: "val-village", name: "Val d’Isère village by bus", side: "Val d'Isère", appeal: 35, limit: 999, top: 1850, trees: 1, cross: false, far: 0,
+  { id: "val-village", group: "val-village", name: "Val d’Isère village by bus", side: "Val d'Isère", appeal: 35, limit: 999, top: 1850, trees: 1, km: 0, cross: false, far: 0,
     about: "no skiing: a walk around the old village and church, the shops, and a long lunch at the foot of the slopes",
     steps: [VAL_BUS, "Free red bus into the village", "Old village, shops and a long lunch", VAL_BACK],
     lunch: ["letincelle-val-disere", "cocorico-apres-ski-val-disere", "bananas-val-disere"] },
-  { id: "tignespace", group: "tignespace", name: "Climbing and trampolines at Tignespace", side: "Tignes", appeal: 34, limit: 999, top: 2100, trees: 1, cross: false, far: 0,
+  { id: "tignespace", group: "tignespace", name: "Climbing and trampolines at Tignespace", side: "Tignes", appeal: 34, limit: 999, top: 2100, trees: 1, km: 0, cross: false, far: 0,
     about: "no skiing: an indoor sports hall with a climbing wall and trampolines",
     steps: ["Slow morning; check which lifts are open", "Tignespace sports hall, by the free bus; check its hours and prices", "Late lunch in the village"],
     lunch: [] },
 ];
 const OFF = ["day-off", "val-village", "tignespace"];
 export const byBus = (id: string) => ["brevieres-bus", "la-daille-bus", "fornet-woods", "val-village"].includes(id);
-const FAIR = 30; // the score from which an area makes sense that day
+// Tal wants several days in Val d'Isère, so the first few picks there get a bonus on days with good weather for them.
+export const VAL_DAYS = 3;
+export const inVal = (id: string) => areaById(id)?.side === "Val d'Isère" && !OFF.includes(id);
+const GOOD = 55, FAIR = 30; // the score from which an area makes sense that day
 // What may be the pick that day. The group wants to ski out of the door and ski home, so while an area that can be reached
 // on skis makes sense, a bus trip is at most the alternative. A day without skiing must beat all of those areas, and none
 // of them may be much worse than the best one: going back to the trees is better than a new place in a whiteout.
@@ -143,6 +147,7 @@ export function rate(d: Day): Rated[] {
     else good.push("calm enough for its lifts");
     if (a.cross && wind > 58) { s -= (wind - 58) * 0.8; bad.push("the crossing from Tignes may close, which means a long taxi home"); }
     if (flat) { s -= 36 * (1 - a.trees); (a.trees >= 0.5 ? good : bad).push(a.trees >= 0.5 ? "trees help you see in flat light" : "few or no trees, hard to see in cloud and snow"); }
+    if (flat && a.cross && a.trees < 0.5) { s -= 15; bad.push("a long way from home across open slopes in poor visibility"); }
     if (d.sun_h >= 3) { s += Math.min(8, d.sun_h) * 2 * (1 - a.trees / 2); good.push(`${d.sun_h} h of sun`); }
     if (d.fresh_cm >= 5) { s += Math.min(10, d.fresh_cm / 2); good.push(`about ${d.fresh_cm} cm of new snow`); }
     if (d.fresh_cm >= 25 && a.trees < 0.5) { s -= 12; bad.push("after this much snow, high slopes often open late or stay shut"); }
@@ -175,7 +180,8 @@ export function spread(days: Rated[][], before: string[] = [], now: (string | un
     for (const r of days[i]) {
       if (fixed[i] ? fixed[i] !== r.id : !mayPick(days[i], r.id)) continue;
       const g = groupOf(r.id), n = seen.filter((x) => x === g).length;
-      go(i + 1, sum + r.score - n * 16 + (now[i] === r.id ? 3 : 0) - (OFF.includes(r.id) ? 10 : 0), [...path, r], [...seen, g]);
+      go(i + 1, sum + r.score - n * 16 + (now[i] === r.id ? 3 : 0) - (OFF.includes(r.id) ? 10 : 0)
+        + (inVal(r.id) && r.score >= GOOD && before.filter(inVal).length + path.filter((x) => inVal(x.id)).length < VAL_DAYS ? 8 : 0), [...path, r], [...seen, g]);
     }
   };
   go(0, 0, [], before.map(groupOf));
@@ -213,4 +219,4 @@ export function lunches(id: string, rest: Row[], home: Row | null, used: string[
   return top.map((r) => r.id as string);
 }
 // One side of a saved day (the pick or the alternative), as the page shows it.
-export const side = (id: string, rest: Row[], home: Row | null, used: string[]) => ({ id, name: areaById(id)!.name, steps: areaById(id)!.steps, lunch: lunches(id, rest, home, used) });
+export const side = (id: string, rest: Row[], home: Row | null, used: string[]) => ({ id, name: areaById(id)!.name, km: areaById(id)!.km, steps: areaById(id)!.steps, lunch: lunches(id, rest, home, used) });

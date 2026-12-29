@@ -6,7 +6,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import "../_shared/blend.js"; // sets globalThis.WXB; the same file the page uses
 import { generation, traced } from "../_shared/trace.ts";
-import { areaById, AREAS, byBus, type Day, dayFacts, type Choice, mayPick, type Rated, repeats, shortlist, side, spread } from "./areas.ts";
+import { areaById, AREAS, byBus, type Day, dayFacts, type Choice, inVal, mayPick, type Rated, repeats, shortlist, side, spread } from "./areas.ts";
 
 type Row = Record<string, any>;
 const MODEL = Deno.env.get("SKI_PLAN_MODEL") ?? "anthropic/claude-haiku-5.5";
@@ -38,7 +38,7 @@ interface Case { d: Day; list: Rated[] }
 const fingerprint = (cases: Case[]) => cases.map(({ d, list }) => [d.date, list.map((r) => r.id).sort().join("+"), Math.round(d.gust_hi / 15), Math.round(d.fresh_cm / 8),
   Math.round(d.sun_h / 3), Math.round(d.feels_top / 6), d.vis_m < 1500 ? 1 : 0].join(":")).join("|");
 
-const SYSTEM = `You plan ski days for a group of friends staying in Val Claret, Tignes. They ski blue and red runs together, stay on the pistes, and have a lift pass for Tignes and Val d'Isère. They eat lunch on the mountain without booking and always have dinner in the village.
+const SYSTEM = `You plan ski days for a group of friends staying in Val Claret, Tignes. They are strong enough to ski 20 to 30 km a day or more, on blue and red runs, together. They stay on the pistes, and have a lift pass for Tignes and Val d'Isère. They eat lunch on the mountain without booking and always have dinner in the village.
 
 For each day you get the forecast and a short list of areas, already scored by simple rules (higher is better), with what speaks for and against each one. For each day choose:
 - pick: the best area for that day
@@ -48,7 +48,9 @@ How to choose:
 - Safety and open lifts first, then visibility, then snow, sun and views.
 - The group wants to ski out of the door and ski home. The pick must be an area with may_be_pick true. A bus trip or a day without skiing is fine as the alternative.
 - Variety matters a lot. The group wants a different place every day where the weather allows it. Don't pick a place twice unless "suggested" does. Areas with the same "place" count as one place. Don't use an alternative more than twice.
-- Keep the best calm, sunny day for the glacier or for a big day out in Val d'Isère.
+- They want full days: on a good day never choose a place because it is short, close or easy. km is the length of the runs on that day's route.
+- They want several days in Val d'Isère. Have at least as many picks with side "Val d'Isère" as "suggested" has.
+- Keep the best calm, sunny days for the big days out in Val d'Isère and for the glacier.
 - suggested is a varied week worked out from the scores. Use it as a start and change it where you see something better for the week. already_chosen lists places the group has skied or has fixed for other days: treat them as used.
 - On a stormy day a pick with skiing should have an alternative that works if the lifts stay closed.
 
@@ -86,7 +88,7 @@ async function askModel(cases: Case[], week: Choice[], before: string[], today: 
     date: d.date, weekday: weekday(d.date), days_ahead: Math.round((Date.parse(d.date) - Date.parse(today)) / 864e5), forecast_certainty: d.confidence,
     glacier_gust_kmh: `${d.gust_mid}, could reach ${d.gust_hi}`, chance_gust_over_70_pct: d.gust70_pct, sun_hours: d.sun_h, visibility_m: Math.min(d.vis_m, 20000),
     new_snow_on_the_ground_cm: d.fresh_cm, snow_that_day_cm: d.snow_range, feels_like_glacier_c: d.feels_top, feels_like_village_c: d.feels_village, rain_village_mm: d.rain_mm,
-    areas: list.map((r) => ({ id: r.id, place: placeOf(r.id), name: areaById(r.id)!.name, about: areaById(r.id)!.about, score: r.score, reached: byBus(r.id) ? "by bus" : "on skis", may_be_pick: mayPick(list, r.id), for: r.good, against: r.bad })),
+    areas: list.map((r) => ({ id: r.id, place: placeOf(r.id), name: areaById(r.id)!.name, side: areaById(r.id)!.side, km: areaById(r.id)!.km, about: areaById(r.id)!.about, score: r.score, reached: byBus(r.id) ? "by bus" : "on skis", may_be_pick: mayPick(list, r.id), for: r.good, against: r.bad })),
     suggested: week[i],
   }));
   const body: Row = {
@@ -113,6 +115,8 @@ async function askModel(cases: Case[], week: Choice[], before: string[], today: 
     for (const i of again) byDay.set(cases[i].d.date, undefined);
     const missing = [...byDay].filter(([, x]) => !x).map(([date]) => date);
     if (missing.length) { console.error("ski-plan unusable", missing.join(","), raw.slice(0, 3000)); if (strict) throw new Error(`unusable answer for ${missing.join(", ")}`); }
+    const val = (x: (Row | undefined)[]) => x.filter((c) => c && inVal(c.pick)).length;
+    if (strict && val([...byDay.values()]) < val(week)) throw new Error("too few days in Val d'Isère");
     return { byDay, missing, usage: out.usage ?? {} };
   } catch (e) { generation({ name: "ski-plan", start, body, error: (e as Error).message }); throw e; }
 }

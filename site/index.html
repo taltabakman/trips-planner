@@ -2213,12 +2213,12 @@ const skiLink=iso=>SKI[iso]?`<button class="ski-link" type="button" data-ski="${
 function renderSki(){const today=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"}),K=Object.keys(SKI).sort((a,b)=>(a<today)-(b<today)||a.localeCompare(b));
   $("#skiDays").innerHTML=K.map(k=>`<div class="day"><h3>${esc(skiDay(k))} <small>${k<today?"Over":k===today?"Today":""}</small></h3><div>${wxWeekLine(k)}</div>${skiCard(k)}</div>`).join("")||'<p class="whelp">The plan isn’t ready yet. It is written from the forecast every 6 hours.</p>'}
 function skiCard(iso){const p=SKI[iso],L=skiLunch(p.pick);
-  return `<button class="ski" type="button" data-ski="${iso}"><span class="ski-h">${skiWho(p)}${skiTag(iso,p)}</span><b>${esc(p.pick.name)}</b><span class="t">${esc(p.short)}</span>
+  return `<button class="ski" type="button" data-ski="${iso}"><span class="ski-h">${skiWho(p)}${skiTag(iso,p)}</span><b>${esc(p.pick.name)}</b>${p.pick.km?`<span class="m">⛷ About ${+p.pick.km} km of runs</span>`:""}<span class="t">${esc(p.short)}</span>
     <span class="m">Or: ${esc(p.alternative.name)}</span>${L.length?`<span class="m">🍽 Lunch ideas: ${L.map(r=>esc(r.name)).join(", ")}</span>`:""}<span class="ski-more">Route and reasons ›</span></button>`}
 function skiPlaces(x){const L=skiLunch(x);if(!L.length)return"";
   return `<div><h3>Lunch ideas</h3><div class="ski-lunch">${L.map(r=>{const bits=[r.zone==="slope"?r.type||r.cuisine:r.cuisine,r.zone==="slope"?r.sector:r.village,r.price,r.rating&&r.rating.value?"★ "+r.rating.value:""].filter(Boolean);
     return `<a href="${esc(navLink(r).href)}" target="_blank" rel="noopener"><b>${esc(r.name)} ↗</b><small>${bits.map(esc).join(" · ")}</small></a>`}).join("")}</div></div>`}
-const skiSteps=x=>`<div><h3>The day</h3><ol>${(x.steps||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`;
+const skiSteps=x=>`<div><h3>The day${x.km?` · about ${+x.km} km of runs`:""}</h3><ol>${(x.steps||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`;
 function skiRender(){const body=$("#skiBody"),note='<p class="ski-note">Based on the forecast, not on live lift status. Check open lifts and avalanche risk in the Tignes app before you go.</p>';
   const p=SKI[skiView];if(!p){skiClose();return}const w=p.weather,vis=w.vis_m>=10000?"Good":w.vis_m>=1500?"Fair":"Poor";
   $("#skiTitle").textContent="Ski plan · "+skiDay(skiView);$("#skiSub").innerHTML=`${skiTag(skiView,p)} Updated ${esc(wago(p.at))}`;
@@ -2247,10 +2247,11 @@ function skiDraw(el,v,G,lunch){const C={pg:["--g","Green run"],pb:["--b","Blue r
   v.segs.forEach(s=>L.polyline(s[2],{color:css((C[s[0]]||["--muted"])[0]),weight:4,dashArray:s[0]==="lift"?"7 6":null,interactive:false}).addTo(m));
   const pin=(at,html,cls,z)=>L.marker(at,{interactive:false,keyboard:false,zIndexOffset:z,icon:L.divIcon({className:"",iconSize:[0,0],html:`<span class="ski-num ${cls}">${html}</span>`})}).addTo(m);
   [["Tignes le Lac",45.4687,6.9065],["Val Claret",45.4505,6.8950],["Les Brévières",45.5085,6.9215],["Val d’Isère",45.4485,6.9800],["La Daille",45.4625,6.9660],["Le Fornet",45.4525,7.0130]].forEach(([n,a,b])=>L.marker([a,b],{interactive:false,keyboard:false,icon:L.divIcon({className:"",html:`<div class="lbl-village">${esc(n)}</div>`,iconSize:[0,0]})}).addTo(m));
-  const lifts=v.segs.filter(s=>s[0]==="lift"),spots=[];lifts.forEach((s,i)=>{const at=s[2][0],o=spots.find(q=>m.distance(q.at,at)<150);o?o.n.push(i+1):spots.push({at,n:[i+1]})});
+  // Laps on one lift count as one step: "2 Grattalu chair ×4".
+  const lifts=[],spots=[];v.segs.forEach(s=>{if(s[0]!=="lift")return;const l=lifts[lifts.length-1];l&&l.s[1]===s[1]?l.n++:lifts.push({s,n:1})});lifts.forEach(({s},i)=>{const at=s[2][0],o=spots.find(q=>m.distance(q.at,at)<150);o?o.n.push(i+1):spots.push({at,n:[i+1]})});
   lunch.filter(r=>r.lat&&r.lng&&m.getBounds().contains([r.lat,r.lng])).forEach(r=>pin([r.lat,r.lng],"🍽","eat",100));// The start shares a pin with the first lift when they are close, so it doesn't cover the number.
   const go=v.bus?"🚌":"Start",near=m.distance(v.start,spots[0].at)<500;spots.forEach((q,i)=>{const s0=!i&&near;pin(q.at,(s0?go+" · ":"")+q.n.join(" · "),s0?"go":"",s0?300:200)});if(!near)pin(v.start,go,"go",300);
-  el.querySelector(".ski-info").innerHTML=`<p><b>Lifts in order:</b> ${lifts.map((s,i)=>`${i+1} ${esc(s[1])}`).join(", ")}.${v.bus?" The bus drops you near the start.":""}</p>
+  el.querySelector(".ski-info").innerHTML=`<p><b>Lifts in order:</b> ${lifts.map(({s,n},i)=>`${i+1} ${esc(s[1])}${n>1?" ×"+n:""}`).join(", ")}.${v.bus?" The bus drops you near the start.":""}</p>
     <div class="ski-key">${Object.keys(C).filter(k=>v.segs.some(s=>s[0]===k)).map(k=>`<span><i class="${k==="lift"?"d":""}" style="--c:var(${C[k][0]})"></i>${C[k][1]}</span>`).join("")}<span>🍽 Lunch idea</span></div>
     <p class="ski-note">A suggested way, not live: a run or lift on it may be closed.${touch?" Use two fingers to move the map.":""}</p>`}
 function skiShow(v){skiView=v;skiRender();if(!skiView)return;$("#skiSheet").hidden=false;$("#sheetScrim").hidden=false;document.documentElement.classList.add("sheet-open");$("#skiBody").scrollTop=0;

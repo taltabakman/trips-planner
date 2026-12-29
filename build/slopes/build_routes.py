@@ -11,19 +11,19 @@ VC, BOISSES, DAILLE = (45.4555, 6.9005), (45.4981, 6.9234), (45.4608, 6.9638)
 FORNET = (45.4504, 7.0116)
 # start, lifts, end. A start other than Val Claret is reached by bus.
 PLAN = {
-    "grande-motte": (VC, ["Perce-Neige", "Vanoise"], VC),
-    "palet": (VC, ["Tichot", "Grattalu"], VC),
-    "aiguille-percee": (VC, ["Tichot", "Grand Huit", "Aiguille Percée", "TCD8", "TCD10", "Aiguille Rouge", "Paquis"], VC),
-    "le-lac": (VC, ["Tichot", "Grand Huit", "Palafour", "Chaudannes", "Paquis"], VC),
-    "brevieres": (VC, ["Tichot", "Grand Huit", "Chaudannes", "TCD8", "TCD10", "Aiguille Rouge", "Paquis"], VC),
-    "brevieres-bus": (BOISSES, ["TCD8"], BOISSES),
-    "la-daille": (VC, ["Tufs", "Daille", "Tommeuses"], VC),
-    "la-daille-bus": (DAILLE, ["Daille"], DAILLE),
-    "bellevarde": (VC, ["Tufs", "Marmottes", "Olympique", "Tommeuses"], VC),
-    "solaise": (VC, ["Tufs", "Marmottes", "Solaise", "Madeleine Express", "Olympique", "Tommeuses"], VC),
-    "le-fornet": (VC, ["Tufs", "Marmottes", "Solaise", "Laisinant", "Vallon", "Leissières", "Olympique", "Tommeuses"], VC),
-    "fornet-woods": (FORNET, ["Fornet"], FORNET),
-    "val-claret": (VC, ["Bollin", "Fresse"], VC),
+    "grande-motte": (VC, ["Perce-Neige", ("Vanoise", 3), "Perce-Neige", ("Vanoise", 2), "Perce-Neige"], VC),
+    "palet": (VC, ["Tichot", ("Grattalu", 4), "Tichot", ("Grattalu", 4), "Bollin", ("Fresse", 2)], VC),
+    "aiguille-percee": (VC, ["Tichot", "Grand Huit", ("Aiguille Percée", 3), "TCD8", "TCD10", "Aiguille Rouge", ("Chaudannes", 2), "Paquis", "Bollin", "Fresse"], VC),
+    "le-lac": (VC, ["Tichot", "Grand Huit", ("Palafour", 3), ("Chaudannes", 3), "Paquis", "Bollin", "Fresse"], VC),
+    "brevieres": (VC, ["Tichot", "Grand Huit", "Chaudannes"] + ["TCD8", "TCD10", "Aiguille Rouge"] * 3 + ["Paquis"], VC),
+    "brevieres-bus": (BOISSES, [("TCD8", 6)], BOISSES),
+    "la-daille": (VC, ["Tufs", ("Daille", 6), "Tommeuses", "Bollin", "Fresse"], VC),
+    "la-daille-bus": (DAILLE, [("Daille", 5)], DAILLE),
+    "bellevarde": (VC, ["Tufs", ("Marmottes", 2), ("Olympique", 2), "Daille", "Marmottes", "Tommeuses"], VC),
+    "solaise": (VC, ["Tufs", "Marmottes", "Solaise", ("Madeleine Express", 3), "Solaise", "Madeleine Express", "Olympique", "Tommeuses"], VC),
+    "le-fornet": (VC, ["Tufs", "Marmottes", "Solaise", "Laisinant", ("Vallon", 2), "Leissières", "Olympique", "Tommeuses"], VC),
+    "fornet-woods": (FORNET, [("Fornet", 5)], FORNET),
+    "val-claret": (VC, ["Bollin", "Fresse", ("Tichot", 2)], VC),
 }
 NAMES = {"TCD8": "Brévières gondola", "TCD10": "Boisses gondola", "Aiguille Rouge": "Aiguille Rouge chair", "Perce-Neige": "Perce-Neige funicular", "Vallon": "Vallon de l’Iseran gondola",
          "Daille": "La Daille gondola", "Olympique": "Olympique gondola", "Solaise": "Solaise gondola", "Fornet": "Le Fornet cable car", "Madeleine Express": "Madeleine chair", "Marmottes": "Marmottes chair"}
@@ -93,6 +93,9 @@ def near(p, r):
                     yield j, dist(p, P[j])
 
 
+used = {}  # runs already skied that day: other ways down are preferred, so laps differ
+
+
 def down(a, b):
     """The way on skis from a to b as [kind, name, points] pieces; "link" joins two lines that don't touch."""
     if dist(a, b) < 160:
@@ -111,7 +114,7 @@ def down(a, b):
             break
         if i in ends and c + ends[i] * 4 < best[0]:
             best = (c + ends[i] * 4, i)
-        for j, l in list(adj[i]) + [(j, d * 4 + 15) for j, d in near(P[i], JOIN) if own[j] != own[i]]:
+        for j, l in [(j, l * (1 + .6 * used.get(own[j], 0))) for j, l in adj[i]] + [(j, d * 4 + 15) for j, d in near(P[i], JOIN) if own[j] != own[i]]:
             if c + l < D.get(j, 1e9):
                 D[j], prev[j] = c + l, i
                 heapq.heappush(q, (c + l, j))
@@ -120,6 +123,8 @@ def down(a, b):
     while path[-1] in prev:
         path.append(prev[path[-1]])
     path.reverse()
+    for w in {own[n] for n in path}:
+        used[w] = used.get(w, 0) + 1
     out, last = [], a
     for n in path:
         k, name, _ = runs[own[n]]
@@ -135,7 +140,8 @@ def down(a, b):
 res = {}
 for area, (start, keys, end) in PLAN.items():
     at, segs = start, []
-    for key in keys:
+    used.clear()
+    for key in [k for x in keys for k in ([x] if isinstance(x, str) else [x[0]] * x[1])]:
         L = lift(key)
         segs += down(at, L[0])
         segs.append(["lift", NAMES.get(key, key if "Fresse" not in key else "Fresse") + ("" if key in NAMES else " chair"), L])
@@ -151,8 +157,9 @@ for area, (start, keys, end) in PLAN.items():
         else:
             out.append([k, [n] if n else [], list(pts)])
     gap = max((dist(a, b) for s in out if s[0] != "lift" for a, b in zip(s[2], s[2][1:])), default=0)
-    print(f"{area}: " + " > ".join(f"[{s[1][0]}]" if s[0] == "lift" else f"{s[0]} {'/'.join(s[1])} {sum(dist(a, b) for a, b in zip(s[2], s[2][1:])) / 1000:.1f}km" for s in out) + f"  longest step {gap:.0f} m")
-    res[area] = {"start": start, "segs": [[k, n[0] if k == "lift" else "", [[round(a, 5), round(b, 5)] for a, b in pts]] for k, n, pts in out]}
+    km = sum(dist(a, b) for x in out if x[0] != "lift" for a, b in zip(x[2], x[2][1:])) / 1000
+    print(f"{area}: {km:.1f} km, longest step {gap:.0f} m: " + " > ".join(f"[{x[1][0]}]" if x[0] == "lift" else f"{x[0]} {'/'.join(x[1])}" for x in out))
+    res[area] = {"start": start, "km": round(km), "segs": [[k, n[0] if k == "lift" else "", [[round(a, 5), round(b, 5)] for a, b in pts]] for k, n, pts in out]}
     if start != VC:
         res[area]["bus"] = 1
 json.dump(res, open("site/ski_routes.json", "w"), ensure_ascii=False, separators=(",", ":"))

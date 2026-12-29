@@ -213,6 +213,8 @@ its own tab, **Ski plan**; tap a day for the detail. **My week** shows only the 
 - The `ski-plan` Edge Function runs every 6 hours at :15 (`pg_cron` job `ski-plan-6h`, same vault secret as the alerts): about 1:15, 7:15, 13:15 and 19:15 in Tignes. It reads the forecast through `_shared/blend.js`.
 - **Rules first, free:** `areas.ts` describes sixteen options (thirteen to ski, three without skiing) and scores each from wind, visibility, sun, new snow, cold and rain. The best six at most go on, plus the days without skiing in bad weather.
 - **Variety is a rule, not a wish:** `spread()` finds the week with the best total score when going back to a place costs points. The model starts from that week. An answer that repeats a place more than needed is refused (`repeats()`). Lunch places rotate too.
+- **Full days:** the group skis 20–30 km a day or more, so the routes from the door are 20–26 km of runs, with laps on different runs. Bus trips and the Val Claret lifts are shorter; they are for bad weather. `km` in `areas.ts` must match what `build_routes.py` prints.
+- **Several days in Val d'Isère:** the first three picks there get a bonus on days with good weather (`VAL_DAYS`). A first answer from the model with fewer than the rules suggest is refused and asked for again.
 - **Ski-in ski-out first:** a bus trip is the pick only when no area that can be reached on skis makes sense; otherwise it is at most the alternative. The same goes for days without skiing (`mayPick()`). In bad weather this can mean going back to the same trees. The ski routes from Val Claret were traced in the OpenStreetMap data.
 - **Options by road:** the trees above Les Brévières use the Tignes bus. The La Daille and Le Fornet woods use the free Tignes 1800 – Val d'Isère bus. Its times are written in `areas.ts`, from [valdisere.com](https://www.valdisere.com/en/village-guide/getting-around/free-shuttles) for winter 2026–27.
 - **Then one model call for the whole week:** Claude Haiku 5.5 with high reasoning picks the area and the alternative and writes the reasons. It can only choose from the list. Routes and lunch places come from `areas.ts` and the `restaurants` table, not from the model.
@@ -223,7 +225,7 @@ its own tab, **Ski plan**; tap a day for the detail. **My week** shows only the 
 - **Route map:** a day's detail draws the lifts, numbered in order, and the runs between them, with the lunch places. The alternative has its own map. Days without skiing have none.
   - The lines come from `site/ski_routes.json`. `build/slopes/build_routes.py` finds the easiest way down between the lifts in the OpenStreetMap piste data: green or blue before red, never black.
   - It is a suggested way and doesn't know which lifts or runs are open.
-  - Routes to Le Lac use the Grand Huit chair, which the written steps in `areas.ts` don't always mention. The lift list under the map is complete.
+  - Kilometres count the runs only, not the lifts, and are measured flat on the map.
 - Past days are never rewritten, nor is today after 10:00 Paris time.
 - The tag says how much to trust it: `Firm` (today or tomorrow), `Likely` (up to 5 days ahead) or `Early idea` (further ahead, or the weather models disagree).
 - It knows the forecast, not lift status or avalanche risk. The wind limits per area are rules of thumb.
