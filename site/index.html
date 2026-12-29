@@ -1258,11 +1258,6 @@ html.sheet-open body{overflow:hidden}
 .wsum-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .wsum-top h2{margin:0;font:800 20px/1.1 var(--display);font-stretch:85%;text-transform:uppercase;letter-spacing:.02em}
 .wsum-top span{color:var(--muted);font-size:14px}.wsum-top b{color:var(--fg)}
-.wbar{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--line)}
-.wbar i{display:block;height:100%}.wbar .b2{background:#3cc47a}.wbar .b1{background:#ffc24b}.wbar .b0{background:#ff6159}
-.wchips{display:flex;gap:6px;flex-wrap:wrap}
-.wc{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted)}.wc b{color:var(--fg)}
-.wc.c0 b{color:#ff6159}.wc.c1 b{color:#d99a1a}.wc.c2 b{color:#2fa865}
 .whelp{margin:0;font-size:12px;color:var(--muted)}
 .weekfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
 .weekfoot p{margin:0;max-width:65ch}
@@ -1286,6 +1281,25 @@ html.sheet-open body{overflow:hidden}
 .cardflag{font-size:12px;font-weight:600;color:#d99a1a}
 .pick-sheet{position:fixed;z-index:3001;left:0;right:0;bottom:0;max-height:85dvh;display:flex;flex-direction:column;gap:10px;padding:14px 14px max(14px,env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--fg);border-radius:20px 20px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.35);animation:sheetUp .18s ease-out}
 .pick-sheet[hidden]{display:none}
+/* ski plan */
+.ski{display:grid;gap:6px;width:100%;padding:10px;border:1px solid var(--line);border-left:4px solid var(--b);border-radius:10px;background:var(--sunk);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.ski:hover{border-color:var(--b)}
+.ski-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ski-tag{flex:none;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font-size:11px;letter-spacing:0;text-transform:none}
+.ski-tag::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--cf)}
+.ski b{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.ski span.t{font-size:13px;line-height:1.4}.ski span.m{font-size:12px;line-height:1.4;color:var(--muted)}
+.ski-more{font-size:12px;font-weight:600;color:var(--accent)}
+.ski-sheet{max-height:92dvh}.ski-body{flex:1;min-height:0;overflow-y:auto;display:grid;gap:14px;align-content:start;overscroll-behavior:contain}
+.ski-body h3{margin:0 0 6px;font:800 14px/1.2 var(--display);font-stretch:85%;text-transform:uppercase;letter-spacing:.03em}
+.ski-body p{margin:0;font-size:14px;line-height:1.45}.ski-body .ski-name{font-weight:700;font-size:17px;line-height:1.25;margin-bottom:4px}
+.ski-body ul,.ski-body ol{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14px;line-height:1.4}
+.ski-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.ski-stats div{padding:8px 10px;border-radius:10px;background:var(--sunk);display:grid;gap:2px;align-content:start}.ski-stats b{font-size:15px}.ski-stats small{font-size:12px;color:var(--muted)}
+.ski-box{padding:12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:12px}.ski-box.pick{border-left:4px solid var(--b)}
+.ski-lunch{display:grid;gap:6px}.ski-lunch a{display:grid;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:var(--fg);text-decoration:none;font-size:14px;min-height:44px}
+.ski-lunch a:hover{border-color:var(--accent)}.ski-lunch small{font-size:12px;color:var(--muted)}
+.ski-note{font-size:12px!important;color:var(--muted)}
 /* wine helper */
 .wine-sheet{z-index:3002;height:94dvh;max-height:94dvh}
 @media (min-width:601px){.wine-sheet{width:min(760px,94vw);height:88vh;max-height:88vh}}
@@ -1565,7 +1579,7 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
   <section id="view-week" role="tabpanel" aria-labelledby="tab-week" hidden>
     <div class="wsum" id="wsum"></div>
     <div class="week" id="week"></div>
-    <div class="weekfoot"><p>Village places are limited to your walking distance (set it on the Village tab). Lunch also offers every restaurant on the slopes, Tignes and Val d'Isère.</p><button class="btn small" id="clearPlan">Clear the week</button></div>
+    <div class="weekfoot"><p>Village places are limited to your walking distance (set it on the Village tab). Lunch isn’t booked: each ski day suggests places near the runs.</p><button class="btn small" id="clearPlan">Clear the week</button></div>
   </section>
 
   <section id="view-pack" role="tabpanel" aria-labelledby="tab-pack" hidden>
@@ -1752,6 +1766,10 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
   <input class="field" id="pickQ" type="search" placeholder="Search name, food or area" aria-label="Search places" autocomplete="off">
   <div class="pick-list" id="pickList"></div>
 </section>
+<section class="pick-sheet ski-sheet" id="skiSheet" role="dialog" aria-modal="true" aria-labelledby="skiTitle" hidden>
+  <header class="pick-head"><div><h2 id="skiTitle">Ski plan</h2><p id="skiSub"></p></div><button class="sheet-x" id="skiClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
+  <div class="ski-body" id="skiBody"></div>
+</section>
 <section class="pick-sheet wine-sheet" id="wineSheet" role="dialog" aria-modal="true" aria-labelledby="wineTitle" hidden>
   <header class="pick-head"><div><h2 id="wineTitle">Wine</h2><p id="wineSub"></p></div><button class="sheet-x" id="wineClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
   <div class="wine-body" id="wineBody"></div>
@@ -1763,8 +1781,8 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
 (function(){
 "use strict";
 const TRIP_DAYS=[];{const d0=Date.UTC(2027,0,2);for(let i=0;i<8;i++){TRIP_DAYS.push(new Date(d0+i*864e5))}} // 2–9 Jan
-const SLOTS=[["lunch","Lunch"],["dinner","Dinner"]];
-const LAST_DAY=TRIP_DAYS.length-1; // Sat 9 Jan: departure, lunch only
+const SLOTS=[["dinner","Dinner"]]; // lunch isn't planned or booked: the ski plan suggests places for each day
+const LAST_DAY=TRIP_DAYS.length-1; // Sat 9 Jan: departure
 function slotsFor(i){return SLOTS.filter(([s])=>s!=="dinner"||i<LAST_DAY)}
 const HAS={web:{label:"Website",test:r=>/^https:\/\//i.test(r.website||"")},online:{label:"Online booking",test:r=>/^https:\/\//i.test(r.booking_url||"")},phone:{label:"Phone booking",test:r=>!!r.phone}};
 const MEALS={lunch:"Lunch",apres:"Après",dinner:"Dinner"};
@@ -1817,7 +1835,7 @@ async function fetchRemote(){
     sb.from("favourites").select("restaurant_id").eq("trip_id",TRIP.id)]);
   const t=await sb.from("trips").select("resort,max_walk").eq("id",TRIP.id).single();
   const e=n.error||f.error||t.error;if(e)throw e;
-  const nights={};n.data.sort((a,b)=>(a.night+a.meal)<(b.night+b.meal)?-1:1).forEach(x=>{nights[x.night+":"+x.meal]=night(x.restaurant_id,x.booked,x.pending,x.card_given,x.note,x.res_time)});
+  const nights={};n.data.filter(x=>SLOTS.some(([m])=>m===x.meal)).sort((a,b)=>(a.night+a.meal)<(b.night+b.meal)?-1:1).forEach(x=>{nights[x.night+":"+x.meal]=night(x.restaurant_id,x.booked,x.pending,x.card_given,x.note,x.res_time)});
   return{resort:t.data.resort,max_walk:t.data.max_walk,nights,favs:f.data.map(x=>x.restaurant_id).sort()}}
 let refreshT=null;
 function refresh(){clearTimeout(refreshT);refreshT=setTimeout(async()=>{
@@ -2102,12 +2120,11 @@ function dkey(d){return d.toISOString().slice(0,10)}
 function dlabel(d){return DOW[d.getUTCDay()]+" "+d.getUTCDate()+" Jan"}
 function slotGroups(m,id){
   const village=sortList(R.filter(x=>walkable(x)&&serves(x,m)).slice());
-  const slope=m==="lunch"?S.filter(x=>serves(x,"lunch")).sort((a,b)=>(a.side||"").localeCompare(b.side||"")||((b.rating&&b.rating.value)||0)-((a.rating&&a.rating.value)||0)):S.filter(x=>x.meals&&x.meals.includes("dinner"));
+  const slope=S.filter(x=>x.meals&&x.meals.includes("dinner"));
   const cur=id&&byId(id);if(cur&&!village.includes(cur)&&!slope.includes(cur))(cur.zone==="slope"?slope:village).unshift(cur);
   const fav=a=>a.slice().sort((x,y)=>state.favs.includes(y.id)-state.favs.includes(x.id));
   const g=[];
-  if(m==="lunch"){["Tignes","Val d'Isère"].forEach(sd=>g.push({label:"On the slopes · "+sd,items:fav(slope.filter(x=>x.side===sd))}));g.push({label:"In the village (walkable)",items:fav(village)})}
-  else{g.push({label:"In the village (walkable)",items:fav(village)});g.push({label:"On the slopes",items:fav(slope)})}
+  g.push({label:"In the village (walkable)",items:fav(village)});g.push({label:"On the slopes",items:fav(slope)});
   return g.filter(x=>x.items.length)}
 /* One booking status per meal, stored as the existing booked / pend: flags. */
 const STATUS=["Not booked","Pending","Booked ✓"];
@@ -2115,19 +2132,15 @@ function slotStatus(b){return state.booked[b]?2:state.booked["pend:"+b]?1:0}
 function setStatus(b,st){delete state.booked[b];delete state.booked["pend:"+b];if(st===2)state.booked[b]=true;if(st===1)state.booked["pend:"+b]=true}
 function setSlot(b,id){const[k,sl]=b.split(":");state.plan[k]=state.plan[k]||{};if(id)state.plan[k][sl]=id;else delete state.plan[k][sl];
   ["","pend:","card:"].forEach(x=>delete state.booked[x+b]);delete state.notes[b];delete state.times[b]}
-function weekSummary(){let total=0,planned=0,cards=0;const c=[0,0,0];
-  TRIP_DAYS.forEach((d,i)=>{const k=dkey(d);slotsFor(i).forEach(([m])=>{total++;if(!(state.plan[k]||{})[m])return;planned++;const b=k+":"+m;c[slotStatus(b)]++;if(state.booked["card:"+b])cards++})});
-  const pct=n=>(total?n/total*100:0).toFixed(1)+"%";
-  return `<div class="wsum-top"><h2>My week</h2><span><b>${planned}</b> of ${total} meals planned</span></div>
-    <div class="wbar" aria-hidden="true"><i class="b2" style="width:${pct(c[2])}"></i><i class="b1" style="width:${pct(c[1])}"></i><i class="b0" style="width:${pct(c[0])}"></i></div>
-    <div class="wchips"><span class="wc c0"><b>${c[0]}</b> not booked</span><span class="wc c1"><b>${c[1]}</b> waiting</span><span class="wc c2"><b>${c[2]}</b> booked</span><span class="wc"><b>${total-planned}</b> empty</span>${cards?`<span class="wc">💳 <b>${cards}</b> card${cards>1?"s":""} held</span>`:""}</div>
-    <p class="whelp">Tap a meal's status to move it along: Not booked → Pending → Booked.</p>`}
+function weekSummary(){const n=Object.keys(SKI).length;
+  return `<div class="wsum-top"><h2>My week</h2>${n?'<button class="btn small" type="button" data-ski="all">⛷ Ski plan, all days</button>':""}</div>
+    <p class="whelp">Tap a dinner's status to move it along: Not booked → Pending → Booked.</p>`}
 function renderWeek(){
   const fo=document.activeElement,fk=fo&&fo.dataset&&fo.dataset.note,fs=fk&&[fo.selectionStart,fo.selectionEnd];
   $("#wsum").innerHTML=weekSummary();
   $("#week").innerHTML=TRIP_DAYS.map((d,i)=>{const k=dkey(d);const p=state.plan[k]||{};
     const note=i===0?" · arrival":i===LAST_DAY-1?" · last night":i===LAST_DAY?" · departure, no dinner":"";
-    return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${note}</small></h3>${wxWeekLine(k,p.lunch)}${slotsFor(i).map(([s,l])=>{
+    return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${note}</small></h3>${wxWeekLine(k)}${skiCard(k)}${slotsFor(i).map(([s,l])=>{
       const id=p[s];const r=id&&byId(id);const b=k+":"+s;
       if(!r)return `<div class="slot vacant"><button class="slot-add" type="button" data-pick="${b}">＋ Choose ${l.toLowerCase()}</button></div>`;
       const st=slotStatus(b),card=!!state.booked["card:"+b],tm=state.times[b]||"";
@@ -2155,8 +2168,8 @@ function updateCount(){let n=0;Object.values(state.plan).forEach(p=>Object.value
 let pickSlot=null;
 const fold=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function pickOpen(b){pickSlot=b;const[k,m]=b.split(":");const d=TRIP_DAYS.find(x=>dkey(x)===k);
-  $("#pickTitle").textContent=(m==="lunch"?"Lunch":"Dinner")+" · "+(d?dlabel(d):k);
-  $("#pickSub").textContent=m==="lunch"?"On the slopes or in the village · favourites first":"Within your walking distance · favourites first";
+  $("#pickTitle").textContent="Dinner · "+(d?dlabel(d):k);
+  $("#pickSub").textContent="Within your walking distance · favourites first";
   $("#pickQ").value="";pickRender();$("#pickSheet").hidden=false;$("#sheetScrim").hidden=false;document.documentElement.classList.add("sheet-open");
   $("#pickList").scrollTop=0;setTimeout(()=>(window.innerWidth>600?$("#pickQ"):$("#pickClose")).focus({preventScroll:true}),50)}
 function pickClose(){pickSlot=null;$("#pickSheet").hidden=true;if(!openCard&&!wn.rid){$("#sheetScrim").hidden=true;document.documentElement.classList.remove("sheet-open")}}
@@ -2169,6 +2182,40 @@ function pickRender(){if(!pickSlot)return;const[k,m]=pickSlot.split(":");const c
     return `<button class="pick-row${x.id===cur?" on":""}" type="button" data-pickid="${esc(x.id)}"><span class="pr-n">${fav?'<span class="pr-fav">♥</span> ':""}${esc(x.name)}${x.id===cur?' <small>· chosen</small>':""}</span><span class="pr-m">${esc((x.zone==="slope"?x.type:x.cuisine)||x.cuisine||"")}${where?" · "+where:""}${rt}</span>${x.book_ahead?'<span class="tag warn">Book ahead</span>':""}</button>`};
   $("#pickList").innerHTML=(cur?'<button class="pick-row pick-none" type="button" data-pickid="">✕ No restaurant for this meal</button>':"")+
     (groups.length?groups.map(g=>`<h3 class="pick-g">${esc(g.label)} <small>${g.items.length}</small></h3>${g.items.map(row).join("")}`).join(""):`<p class="pick-empty">Nothing matches “${esc($("#pickQ").value)}”.</p>`)}
+
+/* ---------- Ski plan ----------
+   One row per ski day, written every 6 hours by the ski-plan function. Its texts come from a model, so all go through esc(). */
+let SKI={},skiT=null,skiView=null; // skiView: "all", a date, or null when the sheet is closed
+async function skiLoad(){if(!sb||!TRIP)return;const{data,error}=await sb.from("ski_plan").select("day,plan,updated_at").eq("trip_id",TRIP.id);
+  if(error||!data)return;SKI=Object.fromEntries(data.map(x=>[x.day,{...x.plan,at:x.updated_at}]));renderWeek();if(skiView)skiRender()}
+const skiDay=iso=>{const d=TRIP_DAYS.find(x=>dkey(x)===iso);return d?dlabel(d):iso};
+function skiTag(iso,p){const n=Math.round((Date.parse(iso)-Date.parse(new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"})))/864e5);
+  const[t,c]=p.confidence!=="low"&&n<=1?["Firm","var(--g)"]:p.confidence!=="low"&&n<=5?["Likely","#e39a12"]:["Early idea","var(--muted)"];
+  return `<span class="ski-tag" style="--cf:${c}">${t}</span>`}
+const skiLunch=x=>(x.lunch||[]).map(byId).filter(Boolean);
+function skiCard(iso,all){const p=SKI[iso];if(!p)return"";const L=skiLunch(p.pick);
+  return `<button class="ski" type="button" data-ski="${iso}"><span class="ski-h">${all?esc(skiDay(iso))+" "+wxIcon(p.weather.sky,1):"⛷ Where to ski"}${skiTag(iso,p)}</span><b>${esc(p.pick.name)}</b><span class="t">${esc(p.short)}</span>
+    <span class="m">Or: ${esc(p.alternative.name)}</span>${L.length?`<span class="m">🍽 Lunch ideas: ${L.map(r=>esc(r.name)).join(", ")}</span>`:""}<span class="ski-more">Route and reasons ›</span></button>`}
+function skiPlaces(x){const L=skiLunch(x);if(!L.length)return"";
+  return `<div><h3>Lunch ideas</h3><div class="ski-lunch">${L.map(r=>{const bits=[r.zone==="slope"?r.type||r.cuisine:r.cuisine,r.zone==="slope"?r.sector:r.village,r.price,r.rating&&r.rating.value?"★ "+r.rating.value:""].filter(Boolean);
+    return `<a href="${esc(navLink(r).href)}" target="_blank" rel="noopener"><b>${esc(r.name)} ↗</b><small>${bits.map(esc).join(" · ")}</small></a>`}).join("")}</div></div>`}
+const skiSteps=x=>`<div><h3>The day</h3><ol>${(x.steps||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`;
+function skiRender(){const body=$("#skiBody"),note='<p class="ski-note">Based on the forecast, not on live lift status. Check open lifts and avalanche risk in the Tignes app before you go.</p>';
+  if(skiView==="all"){$("#skiTitle").textContent="Ski plan";$("#skiSub").textContent="One suggestion per ski day. It follows the forecast, so it can change.";
+    body.innerHTML=Object.keys(SKI).sort().map(k=>skiCard(k,1)).join("")+note;return}
+  const p=SKI[skiView];if(!p){skiClose();return}const w=p.weather,vis=w.vis_m>=10000?"Good":w.vis_m>=1500?"Fair":"Poor";
+  $("#skiTitle").textContent="Ski plan · "+skiDay(skiView);$("#skiSub").innerHTML=`${skiTag(skiView,p)} Updated ${esc(wago(p.at))}`;
+  const st=[[`${w.gust}–${w.gust_hi} km/h`,"gusts, glacier"],[wxDeg(w.feels_top),"feels like, glacier"],[`${w.fresh_cm} cm`,"new snow by morning"],[`${w.sun_h} h`,"sun"],[vis,"visibility"]];
+  body.innerHTML=`<div class="ski-stats">${st.map(([a,b])=>`<div><b>${esc(a)}</b><small>${b}</small></div>`).join("")}</div>
+    <div class="ski-box pick"><div><h3>Our pick</h3><p class="ski-name">${esc(p.pick.name)}</p><p>${esc(p.short)}</p></div>${skiSteps(p.pick)}${skiPlaces(p.pick)}</div>
+    ${p.why&&p.why.length?`<div><h3>Why this one</h3><ul>${p.why.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
+    <div class="ski-box"><div><h3>Alternative</h3><p class="ski-name">${esc(p.alternative.name)}</p><p>${esc(p.alternative_when)}</p></div>${skiSteps(p.alternative)}${skiPlaces(p.alternative)}</div>
+    ${p.skip?`<div><h3>Skip that day</h3><p>${esc(p.skip)}</p></div>`:""}${note}<button class="btn small" type="button" data-ski="all">See all days</button>`}
+function skiShow(v){skiView=v;skiRender();if(!skiView)return;$("#skiSheet").hidden=false;$("#sheetScrim").hidden=false;document.documentElement.classList.add("sheet-open");$("#skiBody").scrollTop=0;
+  setTimeout(()=>$("#skiClose").focus({preventScroll:true}),50)}
+function skiClose(){const v=skiView;skiView=null;$("#skiSheet").hidden=true;if(!openCard&&!pickSlot&&!wn.rid){$("#sheetScrim").hidden=true;document.documentElement.classList.remove("sheet-open")}
+  const b=document.querySelector(`#view-week [data-ski="${v}"]`);b&&b.focus({preventScroll:true})}
+function wireSki(){$("#skiClose").onclick=skiClose;["#skiBody","#view-week"].forEach(x=>$(x).addEventListener("click",e=>{const b=e.target.closest("[data-ski]");if(b)skiShow(b.dataset.ski)}))}
 
 /* ---------- Wine helper ----------
    A member photographs the wine list; the wine-scan function reads it and adds score, typical shop price and
@@ -2350,9 +2397,9 @@ function wheelOnClick(m){m.on("click",()=>m.scrollWheelZoom.enable());m.on("mous
 function wireShell(){
   $("#resortChip").onclick=()=>setOpen($("#setPanel").hidden);$("#setClose").onclick=()=>setOpen(false);
   ["aiFab","alFab","meetFab","wxChip","wxStrip"].forEach(x=>{const b=document.getElementById(x);b&&b.addEventListener("click",()=>{if(!$("#setPanel").hidden)setOpen(false,true)},true)});
-  $("#sheetScrim").onclick=()=>{if(wn.rid)wineClose();else if(pickSlot)pickClose();else openSheet(null)};
+  $("#sheetScrim").onclick=()=>{if(skiView)skiClose();else if(wn.rid)wineClose();else if(pickSlot)pickClose();else openSheet(null)};
   document.querySelectorAll(".maptoggle").forEach(b=>b.onclick=()=>mapShow(b.closest(".work"),b.getAttribute("aria-expanded")!=="true"));
-  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(wn.rid){wn.open!=null?wineView(null):wineClose();return}if(pickSlot){pickClose();return}if(openCard){openSheet(null);return}if(!$("#setPanel").hidden)setOpen(false)})}
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(skiView){skiClose();return}if(wn.rid){wn.open!=null?wineView(null):wineClose();return}if(pickSlot){pickClose();return}if(openCard){openSheet(null);return}if(!$("#setPanel").hidden)setOpen(false)})}
 
 /* ---------- Resort setter ---------- */
 let pending=null;
@@ -2500,7 +2547,7 @@ function boot(data){R=data;rank(R,"restaurants in the villages");rank(S,"places 
 
 /* ---------- Trip assistant (chat) ---------- */
 const AI_ICON=document.querySelector("#aiFab svg").outerHTML;
-const AI_SUGGEST=["Which meals still need booking?","Find a top-rated lunch on the Tignes slopes for Mon 4 Jan","What's the best fondue within a 10-minute walk?","Compare our planned dinners by rating and price","What haven't I packed yet?","What weather should we expect for the trip?"];
+const AI_SUGGEST=["Where should we ski on Mon 4 Jan?","Which dinners still need booking?","Find a top-rated lunch on the Tignes slopes for Mon 4 Jan","What's the best fondue within a 10-minute walk?","Compare our planned dinners by rating and price","What haven't I packed yet?","What weather should we expect for the trip?"];
 let aiHist=[],aiBusy=false,aiSession=null,aiSessions=null,aiLoaded=false; // chats are saved in Supabase, private to each person
 function aiMd(t){const e=esc(t);
   const inline=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
@@ -2517,7 +2564,7 @@ function aiAdd(role,text,extra){const log=$("#aiLog");const d=document.createEle
   if(role==="user")d.querySelector(".ai-bubble").textContent=text;
   if(role==="typing"){d.className="ai-msg bot";d.id="aiTyping";d.querySelector(".ai-bubble").style.padding="0"}
   log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm the Gazezet concierge.</h3><p>I can look through all 85 restaurants and your shared plan, change lunches, dinners, booking ticks and favourites, and check or update your own packing list.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
+function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm the Gazezet concierge.</h3><p>I can look through all 85 restaurants and your shared plan, change dinners, booking ticks and favourites, and check or update your own packing list.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
   $("#aiLog").querySelectorAll(".ai-chip").forEach(b=>b.onclick=()=>aiSend(b.textContent))}
 // Keeps the chat scrolled to the newest text, unless the reader has scrolled up.
 function aiStick(force){const log=$("#aiLog");if(force||log.scrollHeight-log.scrollTop-log.clientHeight<120)log.scrollTop=log.scrollHeight}
@@ -2763,14 +2810,11 @@ function wxOpen(open){$("#wxPanel").hidden=!open;document.querySelectorAll("#wxC
   if(!open){($("#wxChip").offsetParent?$("#wxChip"):$("#wxStrip")).focus();return}
   if(!$("#aiPanel").hidden)aiOpen(false);if(!$("#alPanel").hidden)alOpen(false);if(!$("#meetPanel").hidden)meetOpen(false);
   wxRender();wxLoad().then(wxRender).catch(()=>{if(!WX)$("#wxBody").innerHTML='<div class="wx-err">Couldn’t load the forecast. Check your connection and try again.</div>'});setTimeout(()=>$("#wxClose").focus(),50)}
-// Small forecast line and lunch hints for each day in My week.
-function wxWeekLine(iso,lunchId){if(!WX)return"";const v=wxDaily("village",iso),top=wxDaily("summit",iso);
+// Small forecast line for each day in My week.
+function wxWeekLine(iso){if(!WX)return"";const v=wxDaily("village",iso),top=wxDaily("summit",iso);
   if(!v){const t=WXC&&WXC.village;return t?`<div class="wx-wk"><span class="b typ">typical ${wxDeg(t.tmin)} / ${wxDeg(t.tmax)}</span><span>forecast later</span></div>`:""}
   const vb=wxB("village",iso),tb=wxB("summit",iso);const bits=[`<span class="b">${wxIcon(v.code,1)} ${wxDeg(v.tmin)} / ${wxDeg(v.tmax)}</span>`];if(vb?vb.snow.hi>=1:v.snow>=1)bits.push(`<span class="b" style="color:var(--b)">❄ ${vb?WXB.range(vb.snow):wxR(v.snow)} cm</span>`);if(top&&top.gust>=50)bits.push(`<span class="b">💨 ${tb&&tb.gust?WXB.range(tb.gust):wxR(top.gust)} km/h up top</span>`);if(vb)bits.push(`<span class="wx-cf" style="--cf:${WX_CF[vb.confidence][1]}">${WX_CF[vb.confidence][0]}</span>`);
-  let hint="";const r=lunchId&&byId(lunchId);
-  if(r&&r.zone==="slope"&&top&&(top.gust>=60||v.snow>=15||(vb&&vb.snow.chance[20]>=40)))hint=`<div class="wx-hint bad">${top.gust>=60?"Windy up top":"Heavy snow"}: lunch at ${esc(r.name)} could be hard to reach. Keep a village fallback.</div>`;
-  else if(!lunchId&&v.sun>=6&&top&&top.gust<40&&v.snow<1)hint=`<div class="wx-hint good">☀️ Sunny and calm: a good day for a lunch on the slopes.</div>`;
-  return `<div class="wx-wk">${bits.join("")}</div>${hint}`}
+  return `<div class="wx-wk">${bits.join("")}</div>`}
 function wireWeather(){["#wxChip","#wxStrip"].forEach(id=>$(id).onclick=()=>wxOpen($("#wxPanel").hidden));
   $("#wxClose").onclick=()=>wxOpen(false);$("#wxReload").onclick=()=>{const b=$("#wxReload");b.classList.add("spin");wxLoad(true).then(wxRender).catch(()=>{}).finally(()=>b.classList.remove("spin"))};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#wxPanel").hidden)wxOpen(false)});
@@ -3194,13 +3238,14 @@ async function start(session){
     TRIP=t.data[0];
     const rs=await sb.from("restaurants").select("data,zone");if(rs.error)throw rs.error;
     const s=await fetchRemote();synced=s;applySnapshot(s);
-    booted=true;wireAssistant();wireAlerts(email);wireWeather();wirePacking(email);wireShop();wireWine();wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
+    booted=true;wireAssistant();wireAlerts(email);wireWeather();wirePacking(email);wireShop();wireWine();wireSki();skiLoad();wireFilterToggles();S=rs.data.filter(x=>x.zone==="slope").map(x=>({...x.data,zone:"slope"}));boot(rs.data.filter(x=>x.zone!=="slope").map(x=>({...x.data,zone:"village"})));gate("off");setSync("ok");
     wireMeet(session);pushRefresh();
     {const q=new URLSearchParams(location.search),o=q.get("open");if(o){q.delete("open");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);setTimeout(()=>openFromLink(o),300)}}
     sb.channel("trip-"+TRIP.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"plan_nights"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"favourites"},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"trip_alerts"},()=>alLoad())
+      .on("postgres_changes",{event:"*",schema:"public",table:"ski_plan",filter:"trip_id=eq."+TRIP.id},()=>{clearTimeout(skiT);skiT=setTimeout(skiLoad,400)})
       .on("postgres_changes",{event:"*",schema:"public",table:"grocery_items",filter:"trip_id=eq."+TRIP.id},()=>shopLoadSoon())
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"wine_lists",filter:"trip_id=eq."+TRIP.id},()=>wineLoadSoon())
       .on("postgres_changes",{event:"*",schema:"public",table:"wine_marks",filter:"trip_id=eq."+TRIP.id},()=>wineLoadSoon())

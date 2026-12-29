@@ -13,7 +13,8 @@ It started as a restaurant planner, which has two parts:
 - **Restaurants:** village restaurants within walking distance of the accommodation.
 - **On the slopes:** mountain restaurants and bars across Tignes and Val d'Isère, on a piste map.
 
-Both show ratings, rankings and booking links. A shared week plan holds a lunch for each day and a dinner for each night.
+Both show ratings, rankings and booking links. A shared week plan holds a dinner for each night, and a
+suggestion of where to ski and have lunch for each ski day (see Ski plan). Lunches are not planned or booked.
 Each planned meal has a Google Maps link: walking directions from where you are for village restaurants, and a pin for slope
 venues (Google Maps can't route on pistes).
 Each planned meal also has a reservation time and a comment box (table, who booked, deposit…), shared with the group and
@@ -74,7 +75,8 @@ insert into public.trip_members (trip_id, email) select id, 'friend@example.com'
 
 The "Ask AI" button opens a chat with Claude Sonnet, called through OpenRouter. It can:
 - search the restaurants and read the plan,
-- set lunches and dinners,
+- set dinners,
+- read the ski plan,
 - tick booked, pending or card given, and set a meal's reservation time and comment,
 - manage favourites,
 - read and edit the asking person's own packing list,
@@ -185,7 +187,7 @@ A weather chip in the header (a full-width strip on phones) shows the village's 
 - **Several models:** snow and gusts come from `site/blend.js`, which pools three ensembles (European, American, German; 122 runs) with six single models. It gives a likely range (3 times in 5 the real amount should fall inside), chances of 1, 10 and 20 cm, and how sure the forecast is.
   - The American and Canadian models are left out for gusts: they smooth the mountains away and show valley-level wind on the glacier.
   - Temperature, visibility and the hour-by-hour pattern still come from Open-Meteo's main forecast. Coming hours are scaled to match the blend.
-  - The alerts and the trip assistant use the same file through the link `supabase/functions/_shared/blend.js`. Send its content as `_shared/blend.js` when deploying `site-alerts` or `trip-assistant`.
+  - The alerts and the trip assistant use the same file through the link `supabase/functions/_shared/blend.js`. Send its content as `_shared/blend.js` when deploying `site-alerts`, `trip-assistant` or `ski-plan`.
   - Ranges are cached for 2 hours. If they can't be read, the page, the alerts and the assistant use the single forecast.
 - **Panel:**
   - The buttons at the top pick the place. Snow, the wind card and the one wind bar per day follow it; the lift advice always uses the glacier, where wind closes lifts first.
@@ -199,7 +201,23 @@ A weather chip in the header (a full-width strip on phones) shows the village's 
   - `10+ cm 40%` is the chance of a bigger snowfall; it can also say `20+ cm`.
   - `Sure`, `Fairly sure` or `Unsure` is how far the models agree and how close the day is.
 - **Before the trip:** trip days beyond the 16-day range show the typical weather for 2–9 Jan. It is averaged over recent winters from the Open-Meteo archive and cached for a week.
-- **My week:** each day shows its forecast: snow for the village, wind for the glacier. A slope lunch on a windy or very snowy day gets a fallback hint, and a sunny, calm day with no lunch planned gets a "good day for a slope lunch" hint.
+- **My week:** each day shows its forecast: snow for the village, wind for the glacier. Below it is the day's ski plan.
+
+## Ski plan
+
+Each ski day (3–8 Jan) gets a suggested area, an alternative, the reasons, a route and up to three lunch places nearby. It shows
+in **My week**; tap a day for the detail, or **Ski plan, all days** for the list.
+
+- The `ski-plan` Edge Function runs every 6 hours at :15 (`pg_cron` job `ski-plan-6h`, same vault secret as the alerts). It reads the forecast through `_shared/blend.js`.
+- **Rules first, free:** `areas.ts` describes ten areas (nine to ski, plus a day off) and scores each from wind, visibility, sun, new snow, cold and rain. The best four at most go on.
+- **Then one model call for the whole week:** Claude Haiku 5.5 with high reasoning picks the area and the alternative and writes the reasons. It can only choose from the list. Routes and lunch places come from `areas.ts` and the `restaurants` table, not from the model.
+- **Cost:** about half a cent per call. The model isn't asked when the forecast hasn't really changed (a rounded fingerprint is compared).
+- **If the model fails** or its answer is unusable, it is asked once more; after that the rules' own choices are saved for the days that are missing.
+- Past days are never rewritten, nor is today after 10:00 Paris time.
+- The tag says how much to trust it: `Firm` (today or tomorrow), `Likely` (up to 5 days ahead) or `Early idea` (further ahead, or the weather models disagree).
+- It knows the forecast, not lift status or avalanche risk. The wind limits per area are rules of thumb.
+- `ski_plan` holds one row per day and `ski_plan_runs` the log with cost and errors. Members can read both; only the function writes.
+- To try made-up weather, call it with the cron secret and `{"mode":"test","days":[{"date":"2027-01-10","gust_mid":95,"gust_hi":115}]}`. Missing values mean a calm, sunny day. Nothing is saved.
 
 ## Push notifications
 
@@ -232,11 +250,12 @@ The 📍 button opens a panel with a map of meeting points and of friends who ar
 | `trip-assistant` | true | The AI chat |
 | `wine-scan` | true | Reads a photographed wine list |
 | `site-alerts` | false | Alerts and flight-risk agent. Checks its own cron secret or a member's token |
+| `ski-plan` | false | The daily ski plan. Only the cron job may call it; it checks the cron secret |
 | `push` | false | Sends Web Push. Does its own checks |
 | `trace-check` | false | Reports whether Langfuse tracing works |
 
 `verify_jwt` must stay as listed when a function is redeployed. `_shared/trace.ts` is used by all of them except
-`push`, and `_shared/blend.js` by `trip-assistant` and `site-alerts`. Send them with each function that uses them.
+`push`, and `_shared/blend.js` by `trip-assistant`, `site-alerts` and `ski-plan`. Send them with each function that uses them.
 
 Secrets live in Supabase → Edge Functions → Secrets. Nothing is set in Vercel.
 
@@ -247,6 +266,7 @@ Secrets live in Supabase → Edge Functions → Secrets. Nothing is set in Verce
 | `ALERTS_MODEL` | no | Default `anthropic/claude-haiku-5.5` |
 | `ALERTS_JUDGE_MODEL` | no | Default `anthropic/claude-sonnet-5.5` |
 | `WINE_MODEL` | no | Default `anthropic/claude-sonnet-5.5` |
+| `SKI_PLAN_MODEL` | no | Default `anthropic/claude-haiku-5.5` |
 | `LANGFUSE_SECRET_KEY`, `LANGFUSE_PROJECT_ID` | for tracing | Both must be set, or tracing is off |
 | `LANGFUSE_HOST` | no | Default `https://cloud.langfuse.com` (EU) |
 

@@ -35,7 +35,9 @@ the alert evals (README, "Test suite"). The last full runs, on 12 Dec 2026, pass
 ## Decisions
 
 - **Packing is private to each person; groceries are shared by everyone.** Confirmed by Tal.
-- **The plan has lunches and dinners, and no dinner on Sat 9 Jan** (departure day).
+- **Only dinners are planned and booked** (none on Sat 9 Jan, departure day). Lunches were dropped on 29 Dec: the ski plan suggests
+  places instead. `plan_nights` can still hold old lunch rows; the page ignores them and must not delete them.
+- **Ski plan on Haiku 5.5 with high reasoning**, chosen by Tal for cost. Free rules narrow the choice first.
 - **Alerts run every 6 hours on Haiku; the judge stays on Sonnet.** They ran hourly on Sonnet until 12 Dec, which was the
   main OpenRouter cost across all three apps. Haiku scored the same on the evals.
 - **Wine helper on Sonnet**, about half the cost of Opus.

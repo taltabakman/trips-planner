@@ -30,7 +30,7 @@ type Row = Record<string, any>;
 const WXB = (globalThis as any).WXB;
 class ModelError extends Error { status: number; constructor(status: number) { super(`model ${status}`); this.status = status; } }
 const TOOL_LABEL: Record<string, string> = {
-  get_trip_overview: "Reading the plan", search_restaurants: "Searching restaurants", get_restaurant: "Looking up the restaurant",
+  get_trip_overview: "Reading the plan", get_ski_plan: "Reading the ski plan", search_restaurants: "Searching restaurants", get_restaurant: "Looking up the restaurant",
   set_meal: "Updating the plan", update_status: "Updating booking ticks", set_favourite: "Updating favourites",
   get_packing_list: "Checking your packing list", set_packed: "Updating your packing list",
   add_packing_item: "Updating your packing list", remove_packing_item: "Updating your packing list",
@@ -79,7 +79,8 @@ function brief(ctx: Ctx, r: Row, plan: Row[], favs: Set<string>) {
 }
 
 const TOOLS = [
-  { name: "get_trip_overview", description: "Trip dates, resort, walking limit, members, and the full lunch/dinner plan with booking status and favourites. Call this first for any question about the plan.", parameters: { type: "object", properties: {} } },
+  { name: "get_trip_overview", description: "Trip dates, resort, walking limit, members, and the full dinner plan with booking status and favourites. Call this first for any question about the plan.", parameters: { type: "object", properties: {} } },
+  { name: "get_ski_plan", description: "The app's ski plan: for each ski day the suggested area with its route, an alternative, the reasons, the forecast behind it and lunch ideas nearby. Written from the forecast every 6 hours; read-only. Use it for 'where should we ski' and 'where to have lunch' questions.", parameters: { type: "object", properties: {} } },
   {
     name: "search_restaurants", description: "Search the 85 restaurants (zone 'village' = in Tignes villages with walking time from the resort; zone 'slope' = mountain restaurants/bars in Tignes and Val d'Isère). Returns compact rows ranked by the chosen sort.",
     parameters: {
@@ -99,12 +100,12 @@ const TOOLS = [
   },
   { name: "get_restaurant", description: "Full details for one restaurant: description, signature dishes, hours, access on skis, booking link, phone, notes, rating source.", parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
   {
-    name: "set_meal", description: "Put a restaurant on a day's lunch or dinner (replacing what is there and resetting its booking ticks), or clear the slot with restaurant_id null. Dinners exist from the first day to the night before departure; lunches every day.",
-    parameters: { type: "object", properties: { date: { type: "string", description: "YYYY-MM-DD" }, meal: { type: "string", enum: ["lunch", "dinner"] }, restaurant_id: { type: ["string", "null"] } }, required: ["date", "meal", "restaurant_id"] },
+    name: "set_meal", description: "Put a restaurant on a day's dinner (replacing what is there and resetting its booking ticks), or clear the slot with restaurant_id null. Dinners exist from the first day to the night before departure. Lunches aren't planned or booked.",
+    parameters: { type: "object", properties: { date: { type: "string", description: "YYYY-MM-DD" }, meal: { type: "string", enum: ["dinner"] }, restaurant_id: { type: ["string", "null"] } }, required: ["date", "meal", "restaurant_id"] },
   },
   {
     name: "update_status", description: "Change the ticks on a planned meal. booked and pending are exclusive: setting one true clears the other. card_given marks that the restaurant holds a credit card as guarantee (only a yes/no, never card details). note is the group's free-text comment on the meal (table, who booked, deposit; max 500 chars, empty string clears it); never put card or payment details in it. time is the reservation time as HH:MM (Paris time), empty string clears it.",
-    parameters: { type: "object", properties: { date: { type: "string" }, meal: { type: "string", enum: ["lunch", "dinner"] }, booked: { type: "boolean" }, pending: { type: "boolean" }, card_given: { type: "boolean" }, note: { type: "string" }, time: { type: "string" } }, required: ["date", "meal"] },
+    parameters: { type: "object", properties: { date: { type: "string" }, meal: { type: "string", enum: ["dinner"] }, booked: { type: "boolean" }, pending: { type: "boolean" }, card_given: { type: "boolean" }, note: { type: "string" }, time: { type: "string" } }, required: ["date", "meal"] },
   },
   {
     name: "get_packing_list", description: "The signed-in person's OWN packing list (private to them; each member has a different list). Returns items grouped by category with packed yes/no and counts. Use for 'what haven't I packed', 'did I pack X', 'how much is left'.",
@@ -268,10 +269,16 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
     return {
       trip: { name: ctx.trip.name, from: ctx.trip.start_date, to: ctx.trip.end_date, resort: ctx.trip.resort?.name, max_walk_min: ctx.trip.max_walk },
       you: ctx.email, members: m.data ?? [],
-      days: tripDays.map((d) => ({ date: d, day: dayLabel(d), lunch: slot(d, "lunch"), dinner: d === last ? "no dinner (departure)" : slot(d, "dinner") })),
+      days: tripDays.map((d) => ({ date: d, day: dayLabel(d), dinner: d === last ? "no dinner (departure)" : slot(d, "dinner") })),
       favourites: [...favs].map((id) => ctx.byId.get(id)?.name ?? id),
       your_packing: await loadPacking(ctx).then((p) => p.length ? `${p.filter((i) => i.checked).length} of ${p.length} items packed` : "no list yet").catch(() => "unavailable"),
     };
+  }
+  if (name === "get_ski_plan") {
+    const s = await ctx.sb.from("ski_plan").select("day,plan,updated_at").eq("trip_id", ctx.trip.id).order("day");
+    if (s.error) throw s.error;
+    const side = (x: any) => ({ area: x.name, route: x.steps, lunch_ideas: (x.lunch ?? []).map((id: string) => ({ id, name: ctx.byId.get(id)?.name ?? id })) });
+    return { days: (s.data ?? []).map((x: any) => ({ date: x.day, day: dayLabel(x.day), pick: side(x.plan.pick), why: [x.plan.short, ...(x.plan.why ?? [])], alternative: { ...side(x.plan.alternative), when: x.plan.alternative_when }, avoid: x.plan.skip, forecast: x.plan.weather, forecast_certainty: x.plan.confidence, updated_at: x.updated_at })) };
   }
   if (name === "search_restaurants") {
     const { plan, favs } = await loadPlan(ctx); const planned = new Set(plan.map((p) => p.restaurant_id));
@@ -380,7 +387,7 @@ You can read the plan and the restaurant data and change the shared plan with yo
 - The plan is shared live with every member, so changes you make are visible to everyone.
 - The packing list is personal: it belongs only to the person you are talking to ("my list", "I", "me" mean ${ctx.email}). You cannot see other members' lists; say so if asked. Use get_packing_list for any packing question (status "unpacked" for "what haven't I packed"), and tick, add or remove items only when the person asks. Group the answer by category.
 - Village walking times are estimates (straight line x1.3 at 4.2 km/h). Slope venues are reached on skis; mention the access route when useful.
-- For weather, snow or "which day is best" questions, use get_weather (village 2,100 m, glacier 3,000 m, Val d'Isère 1,850 m). Combine it with the plan when useful, e.g. suggest slope lunches on calm sunny days and village fallbacks on stormy or windy ones. Snow and gusts combine several weather models: give the likely range (snow_likely_cm, gust_likely_kmh; 3 in 5 chance) as in the weather tab, not the middle value (snow_cm, gust_max_kmh) alone, add a chance where useful, and say the forecast is unsure when confidence is low. Never present the top of a range as the forecast. If the range fields are missing, use the plain values. Say that days far ahead are only a trend, and for dates beyond the forecast give the typical weather and say when the real forecast arrives. You have no lift-status or avalanche data; point to the Tignes app and Météo-France for those.
+- For weather, snow or "which day is best" questions, use get_weather (village 2,100 m, glacier 3,000 m, Val d'Isère 1,850 m). For where to ski, or where to have lunch on a ski day, start from get_ski_plan and say it follows the forecast. The group plans and books dinners only: never list a missing lunch as something to plan or book. Snow and gusts combine several weather models: give the likely range (snow_likely_cm, gust_likely_kmh; 3 in 5 chance) as in the weather tab, not the middle value (snow_cm, gust_max_kmh) alone, add a chance where useful, and say the forecast is unsure when confidence is low. Never present the top of a range as the forecast. If the range fields are missing, use the plain values. Say that days far ahead are only a trend, and for dates beyond the forecast give the typical weather and say when the real forecast arrives. You have no lift-status or avalanche data; point to the Tignes app and Météo-France for those.
 - Be concise and practical. Use short paragraphs or bullet lists, **bold** for restaurant names, and dates like "Mon 4 Jan". Reply in the user's language.`;
 }
 
