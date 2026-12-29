@@ -1,0 +1,12 @@
+service: trips-planner-frontend
+owner: taltabakman
+metrics:
+  - name: browser_console_errors
+    normal_band: "0 errors on page load and tab switches"
+    breach_action: "Open incident intent.md, reproduce on _test.html, and roll back via Vercel if live UI is blocked"
+  - name: service_worker_version
+    normal_band: "Live /sw.js serves gazezet-v27 after deploy"
+    breach_action: "Verify Vercel production deployment status and re-check CDN cache"
+  - name: vercel_deploy_state
+    normal_band: "READY on main branch push"
+    breach_action: "Inspect Vercel deployment logs and roll back to previous candidate if ERROR"
