@@ -1289,6 +1289,9 @@ html.sheet-open body{overflow:hidden}
 .ski-tag::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--cf)}
 .ski b{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
 .ski span.t{font-size:13px;line-height:1.4}.ski span.m{font-size:12px;line-height:1.4;color:var(--muted)}
+.ski-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.ski-days .day{align-content:stretch;grid-template-rows:auto auto 1fr}.ski-days .ski{align-content:start}
+@media (max-width:900px){.ski-days{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:600px){.ski-days{grid-template-columns:minmax(0,1fr)}}
+.ski-link{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--b);border-radius:10px;background:var(--sunk);color:var(--fg);font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer}.ski-link:hover{border-color:var(--b)}
 .ski-more{font-size:12px;font-weight:600;color:var(--accent)}
 .ski-sheet{max-height:92dvh}.ski-body{flex:1;min-height:0;overflow-y:auto;display:grid;gap:14px;align-content:start;overscroll-behavior:contain}
 .ski-body h3{margin:0 0 6px;font:800 14px/1.2 var(--display);font-stretch:85%;text-transform:uppercase;letter-spacing:.03em}
@@ -1411,7 +1414,7 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
 .pitem .qty{font-size:12px;font-weight:600;padding:1px 8px;margin-left:4px;border-radius:10px;background:var(--sunk);color:var(--muted);white-space:nowrap}
 .shop-add{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;margin-top:4px}
 .shop-add input{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
-@media (max-width:600px){nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.shop-add{grid-template-columns:minmax(0,1fr) auto}.shop-add #shopName{grid-column:1/-1}.shop-add button{min-width:88px}}
+@media (max-width:600px){nav.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}#packCount,#shopCount{left:min(50% + 6px,100% - 33px);padding:0 3px;font-size:9px}.shop-add{grid-template-columns:minmax(0,1fr) auto}.shop-add #shopName{grid-column:1/-1}.shop-add button{min-width:88px}}
 </style>
 
 <div class="gate" id="gate">
@@ -1470,6 +1473,7 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-eat" aria-selected="true" aria-controls="view-eat"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v7a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V2M7.5 2v20M20 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></svg><span class="wide">Restaurants</span><span class="narrow">Village</span></button>
       <button role="tab" id="tab-slopes" aria-selected="false" aria-controls="view-slopes"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg><span class="wide">On the </span>slopes</button>
+      <button role="tab" id="tab-ski" aria-selected="false" aria-controls="view-ski"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3l12 4.5L6 12"/></svg>Ski plan</button>
       <button role="tab" id="tab-week" aria-selected="false" aria-controls="view-week"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="wide">My </span>week <span class="count" id="planCount">0</span></button>
       <button role="tab" id="tab-pack" aria-selected="false" aria-controls="view-pack"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Packing <span class="count" id="packCount">0</span></button>
       <button role="tab" id="tab-shop" aria-selected="false" aria-controls="view-shop"><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Groceries<span class="count" id="shopCount">0</span></button>
@@ -1576,10 +1580,16 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
     </div>
   </section>
 
+  <section id="view-ski" role="tabpanel" aria-labelledby="tab-ski" hidden>
+    <div class="wsum"><div class="wsum-top"><h2>Ski plan</h2></div><p class="whelp">One suggestion per ski day, with a backup and lunch ideas. It follows the forecast, so it can change. Tap a day for the route and reasons.</p></div>
+    <div class="ski-days" id="skiDays"></div>
+    <p class="ski-note">Based on the forecast, not on live lift status. Check open lifts and avalanche risk in the Tignes app before you go.</p>
+  </section>
+
   <section id="view-week" role="tabpanel" aria-labelledby="tab-week" hidden>
     <div class="wsum" id="wsum"></div>
     <div class="week" id="week"></div>
-    <div class="weekfoot"><p>Village places are limited to your walking distance (set it on the Village tab). Lunch isn’t booked: each ski day suggests places near the runs.</p><button class="btn small" id="clearPlan">Clear the week</button></div>
+    <div class="weekfoot"><p>Village places are limited to your walking distance (set it on the Village tab). Lunch isn’t booked: the Ski plan tab suggests places near the runs.</p><button class="btn small" id="clearPlan">Clear the week</button></div>
   </section>
 
   <section id="view-pack" role="tabpanel" aria-labelledby="tab-pack" hidden>
@@ -2132,15 +2142,14 @@ function slotStatus(b){return state.booked[b]?2:state.booked["pend:"+b]?1:0}
 function setStatus(b,st){delete state.booked[b];delete state.booked["pend:"+b];if(st===2)state.booked[b]=true;if(st===1)state.booked["pend:"+b]=true}
 function setSlot(b,id){const[k,sl]=b.split(":");state.plan[k]=state.plan[k]||{};if(id)state.plan[k][sl]=id;else delete state.plan[k][sl];
   ["","pend:","card:"].forEach(x=>delete state.booked[x+b]);delete state.notes[b];delete state.times[b]}
-function weekSummary(){const n=Object.keys(SKI).length;
-  return `<div class="wsum-top"><h2>My week</h2>${n?'<button class="btn small" type="button" data-ski="all">⛷ Ski plan, all days</button>':""}</div>
+function weekSummary(){return `<div class="wsum-top"><h2>My week</h2></div>
     <p class="whelp">Tap a dinner's status to move it along: Not booked → Pending → Booked.</p>`}
 function renderWeek(){
   const fo=document.activeElement,fk=fo&&fo.dataset&&fo.dataset.note,fs=fk&&[fo.selectionStart,fo.selectionEnd];
-  $("#wsum").innerHTML=weekSummary();
+  renderSki();$("#wsum").innerHTML=weekSummary();
   $("#week").innerHTML=TRIP_DAYS.map((d,i)=>{const k=dkey(d);const p=state.plan[k]||{};
     const note=i===0?" · arrival":i===LAST_DAY-1?" · last night":i===LAST_DAY?" · departure, no dinner":"";
-    return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${note}</small></h3>${wxWeekLine(k)}${skiCard(k)}${slotsFor(i).map(([s,l])=>{
+    return `<div class="day"><h3>${dlabel(d)} <small>Day ${i+1}${note}</small></h3>${wxWeekLine(k)}${skiLink(k)}${slotsFor(i).map(([s,l])=>{
       const id=p[s];const r=id&&byId(id);const b=k+":"+s;
       if(!r)return `<div class="slot vacant"><button class="slot-add" type="button" data-pick="${b}">＋ Choose ${l.toLowerCase()}</button></div>`;
       const st=slotStatus(b),card=!!state.booked["card:"+b],tm=state.times[b]||"";
@@ -2185,7 +2194,7 @@ function pickRender(){if(!pickSlot)return;const[k,m]=pickSlot.split(":");const c
 
 /* ---------- Ski plan ----------
    One row per ski day, written every 6 hours by the ski-plan function. Its texts come from a model, so all go through esc(). */
-let SKI={},skiT=null,skiView=null; // skiView: "all", a date, or null when the sheet is closed
+let SKI={},skiT=null,skiView=null; // skiView: the day in the open sheet, or null
 async function skiLoad(){if(!sb||!TRIP)return;const{data,error}=await sb.from("ski_plan").select("day,plan,updated_at").eq("trip_id",TRIP.id);
   if(error||!data)return;SKI=Object.fromEntries(data.map(x=>[x.day,{...x.plan,at:x.updated_at}]));renderWeek();if(skiView)skiRender()}
 const skiDay=iso=>{const d=TRIP_DAYS.find(x=>dkey(x)===iso);return d?dlabel(d):iso};
@@ -2193,16 +2202,18 @@ function skiTag(iso,p){const n=Math.round((Date.parse(iso)-Date.parse(new Date()
   const[t,c]=p.confidence!=="low"&&n<=1?["Firm","var(--g)"]:p.confidence!=="low"&&n<=5?["Likely","#e39a12"]:["Early idea","var(--muted)"];
   return `<span class="ski-tag" style="--cf:${c}">${t}</span>`}
 const skiLunch=x=>(x.lunch||[]).map(byId).filter(Boolean);
-function skiCard(iso,all){const p=SKI[iso];if(!p)return"";const L=skiLunch(p.pick);
-  return `<button class="ski" type="button" data-ski="${iso}"><span class="ski-h">${all?esc(skiDay(iso))+" "+wxIcon(p.weather.sky,1):"⛷ Where to ski"}${skiTag(iso,p)}</span><b>${esc(p.pick.name)}</b><span class="t">${esc(p.short)}</span>
+const skiLink=iso=>SKI[iso]?`<button class="ski-link" type="button" data-ski="${iso}"><span>⛷ ${esc(SKI[iso].pick.name)}</span><span aria-hidden="true">›</span></button>`:"";
+// Days that are over go to the end, so today comes first during the trip.
+function renderSki(){const today=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"}),K=Object.keys(SKI).sort((a,b)=>(a<today)-(b<today)||a.localeCompare(b));
+  $("#skiDays").innerHTML=K.map(k=>`<div class="day"><h3>${esc(skiDay(k))} <small>${k<today?"Over":k===today?"Today":""}</small></h3><div>${wxWeekLine(k)}</div>${skiCard(k)}</div>`).join("")||'<p class="whelp">The plan isn’t ready yet. It is written from the forecast every 6 hours.</p>'}
+function skiCard(iso){const p=SKI[iso],L=skiLunch(p.pick);
+  return `<button class="ski" type="button" data-ski="${iso}"><span class="ski-h">Our pick${skiTag(iso,p)}</span><b>${esc(p.pick.name)}</b><span class="t">${esc(p.short)}</span>
     <span class="m">Or: ${esc(p.alternative.name)}</span>${L.length?`<span class="m">🍽 Lunch ideas: ${L.map(r=>esc(r.name)).join(", ")}</span>`:""}<span class="ski-more">Route and reasons ›</span></button>`}
 function skiPlaces(x){const L=skiLunch(x);if(!L.length)return"";
   return `<div><h3>Lunch ideas</h3><div class="ski-lunch">${L.map(r=>{const bits=[r.zone==="slope"?r.type||r.cuisine:r.cuisine,r.zone==="slope"?r.sector:r.village,r.price,r.rating&&r.rating.value?"★ "+r.rating.value:""].filter(Boolean);
     return `<a href="${esc(navLink(r).href)}" target="_blank" rel="noopener"><b>${esc(r.name)} ↗</b><small>${bits.map(esc).join(" · ")}</small></a>`}).join("")}</div></div>`}
 const skiSteps=x=>`<div><h3>The day</h3><ol>${(x.steps||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`;
 function skiRender(){const body=$("#skiBody"),note='<p class="ski-note">Based on the forecast, not on live lift status. Check open lifts and avalanche risk in the Tignes app before you go.</p>';
-  if(skiView==="all"){$("#skiTitle").textContent="Ski plan";$("#skiSub").textContent="One suggestion per ski day. It follows the forecast, so it can change.";
-    body.innerHTML=Object.keys(SKI).sort().map(k=>skiCard(k,1)).join("")+note;return}
   const p=SKI[skiView];if(!p){skiClose();return}const w=p.weather,vis=w.vis_m>=10000?"Good":w.vis_m>=1500?"Fair":"Poor";
   $("#skiTitle").textContent="Ski plan · "+skiDay(skiView);$("#skiSub").innerHTML=`${skiTag(skiView,p)} Updated ${esc(wago(p.at))}`;
   const st=[[`${w.gust}–${w.gust_hi} km/h`,"gusts, glacier"],[wxDeg(w.feels_top),"feels like, glacier"],[`${w.fresh_cm} cm`,"new snow by morning"],[`${w.sun_h} h`,"sun"],[vis,"visibility"]];
@@ -2210,12 +2221,12 @@ function skiRender(){const body=$("#skiBody"),note='<p class="ski-note">Based on
     <div class="ski-box pick"><div><h3>Our pick</h3><p class="ski-name">${esc(p.pick.name)}</p><p>${esc(p.short)}</p></div>${skiSteps(p.pick)}${skiPlaces(p.pick)}</div>
     ${p.why&&p.why.length?`<div><h3>Why this one</h3><ul>${p.why.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
     <div class="ski-box"><div><h3>Alternative</h3><p class="ski-name">${esc(p.alternative.name)}</p><p>${esc(p.alternative_when)}</p></div>${skiSteps(p.alternative)}${skiPlaces(p.alternative)}</div>
-    ${p.skip?`<div><h3>Skip that day</h3><p>${esc(p.skip)}</p></div>`:""}${note}<button class="btn small" type="button" data-ski="all">See all days</button>`}
+    ${p.skip?`<div><h3>Skip that day</h3><p>${esc(p.skip)}</p></div>`:""}${note}`}
 function skiShow(v){skiView=v;skiRender();if(!skiView)return;$("#skiSheet").hidden=false;$("#sheetScrim").hidden=false;document.documentElement.classList.add("sheet-open");$("#skiBody").scrollTop=0;
   setTimeout(()=>$("#skiClose").focus({preventScroll:true}),50)}
 function skiClose(){const v=skiView;skiView=null;$("#skiSheet").hidden=true;if(!openCard&&!pickSlot&&!wn.rid){$("#sheetScrim").hidden=true;document.documentElement.classList.remove("sheet-open")}
-  const b=document.querySelector(`#view-week [data-ski="${v}"]`);b&&b.focus({preventScroll:true})}
-function wireSki(){$("#skiClose").onclick=skiClose;["#skiBody","#view-week"].forEach(x=>$(x).addEventListener("click",e=>{const b=e.target.closest("[data-ski]");if(b)skiShow(b.dataset.ski)}))}
+  const b=document.querySelector(`section:not([hidden])>div [data-ski="${v}"]`);b&&b.focus({preventScroll:true})}
+function wireSki(){$("#skiClose").onclick=skiClose;["#view-ski","#view-week"].forEach(x=>$(x).addEventListener("click",e=>{const b=e.target.closest("[data-ski]");if(b)skiShow(b.dataset.ski)}))}
 
 /* ---------- Wine helper ----------
    A member photographs the wine list; the wine-scan function reads it and adds score, typical shop price and

@@ -201,12 +201,12 @@ A weather chip in the header (a full-width strip on phones) shows the village's 
   - `10+ cm 40%` is the chance of a bigger snowfall; it can also say `20+ cm`.
   - `Sure`, `Fairly sure` or `Unsure` is how far the models agree and how close the day is.
 - **Before the trip:** trip days beyond the 16-day range show the typical weather for 2–9 Jan. It is averaged over recent winters from the Open-Meteo archive and cached for a week.
-- **My week:** each day shows its forecast: snow for the village, wind for the glacier. Below it is the day's ski plan.
+- **My week:** each day shows its forecast: snow for the village, wind for the glacier. Below it is a link to the day's ski plan.
 
 ## Ski plan
 
-Each ski day (3–8 Jan) gets a suggested area, an alternative, the reasons, a route and up to three lunch places nearby. It shows
-in **My week**; tap a day for the detail, or **Ski plan, all days** for the list.
+Each ski day (3–8 Jan) gets a suggested area, an alternative, the reasons, a route and up to three lunch places nearby. It has
+its own tab, **Ski plan**; tap a day for the detail. **My week** shows only the area's name, as a link to the same detail.
 
 - The `ski-plan` Edge Function runs every 6 hours at :15 (`pg_cron` job `ski-plan-6h`, same vault secret as the alerts). It reads the forecast through `_shared/blend.js`.
 - **Rules first, free:** `areas.ts` describes ten areas (nine to ski, plus a day off) and scores each from wind, visibility, sun, new snow, cold and rain. The best four at most go on.
