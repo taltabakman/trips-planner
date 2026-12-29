@@ -38,7 +38,9 @@ the alert evals (README, "Test suite"). The last full runs, on 12 Dec 2026, pass
 - **Only dinners are planned and booked** (none on Sat 9 Jan, departure day). Lunches were dropped on 29 Dec: the ski plan suggests
   places instead. `plan_nights` can still hold old lunch rows; the page ignores them and must not delete them.
 - **Ski plan on Haiku 5.5 with high reasoning**, chosen by Tal for cost. Free rules narrow the choice first. Tal found the first version repetitive, so a
-  different place every day is enforced in code, also in bad weather.
+  different place every day is enforced in code where the weather allows it.
+- **Ski-in ski-out first** (Tal, 29 Dec): bus trips are backups in the ski plan, or the pick only when nothing on skis makes sense. This beats variety.
+- **Ask AI may change ski days.** A changed day stays until someone resets it, also when the forecast changes.
 - **Alerts run every 6 hours on Haiku; the judge stays on Sonnet.** They ran hourly on Sonnet until 12 Dec, which was the
   main OpenRouter cost across all three apps. Haiku scored the same on the evals.
 - **Wine helper on Sonnet**, about half the cost of Opus.

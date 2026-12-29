@@ -1,5 +1,5 @@
 // The ski areas the plan can choose from, and the free part of the choice: plain rules that turn a day's forecast into
-// a score per area. Only the best few go to the model, so it can't invent an area, a lift or a restaurant.
+// a score per area. Shared with the trip assistant, which changes days on request. Only the best few go to the model, so it can't invent an area, a lift or a restaurant.
 // Lift connections were checked against the OpenStreetMap data in build/slopes; `limit` is a rule of thumb for the
 // glacier gust (km/h) at which the area's main lifts may stop, not a figure from the resort.
 // deno-lint-ignore no-explicit-any
@@ -15,6 +15,9 @@ const CROSS = "Tufs chair from Val Claret to Tovière";
 // Free Tignes 1800 - Val d'Isère bus, winter 2026-27, from valdisere.com ("Free shuttles", purple and red lines).
 const VAL_BUS = "Free bus to Tignes 1800, then the free Val d’Isère bus to La Daille at 8:15, 8:45 or 11:00 (10 minutes)";
 const VAL_BACK = "Buses back from La Daille at 14:20, 16:25, 17:25 and 18:20. The road can close in heavy snow, so check first";
+// On skis from Val Claret to Le Lac and beyond, and back (traced in the OpenStreetMap data: blue and red runs only).
+const TO_LAC = "On skis from Val Claret: Tichot or Grattalu chair, then blue and red runs down towards Le Lac";
+const LAC_HOME = "Home on skis: Paquis chair from Le Lac, then the blue Henri run to Val Claret. Check when the chair closes";
 const HOME = "Home on the Tommeuses chair over Tovière. Check when it closes and don’t miss it.";
 export const AREAS: Area[] = [
   { id: "grande-motte", group: "grande-motte", name: "Grande Motte glacier", side: "Tignes", appeal: 64, limit: 50, top: 3450, trees: 0, cross: false, far: 0,
@@ -27,14 +30,18 @@ export const AREAS: Area[] = [
     lunch: ["le-bollin", "le-palet"] },
   { id: "aiguille-percee", group: "aiguille-percee", name: "Aiguille Percée, down to Les Brévières", side: "Tignes", appeal: 64, limit: 60, top: 2750, trees: 0.2, cross: false, far: 3,
     about: "the famous rock arch and the longest descent in Tignes, ending in an old village; open at the top, trees at the bottom",
-    steps: [BUS + " to Le Lac, then the Palafour chair", "Aiguille Percée chair to the rock arch", "Long blue and red runs down to Les Brévières for lunch", "Back up on the Brévières and Boisses gondolas, then the Aiguille Rouge chair"],
+    steps: [TO_LAC, "Grand Huit or Palafour chair, then the Aiguille Percée chair to the rock arch", "Long blue and red runs down to Les Brévières for lunch", "Back up on the Brévières and Boisses gondolas, then the Aiguille Rouge chair", LAC_HOME],
     lunch: ["la-sachette", "larmailly", "letoile-des-neiges", "la-bouida"] },
   { id: "le-lac", group: "le-lac", name: "Palafour and Chaudannes, above Le Lac", side: "Tignes", appeal: 57, limit: 72, top: 2450, trees: 0, cross: false, far: 2,
     about: "shorter mid-height lifts close to the village, easy to stop at any time, lunch terrace at the top; open slopes",
-    steps: [BUS + " to Le Lac", "Palafour chair for a warm-up, then the Chaudannes chair", "Stay on these lifts, or stop when the weather turns"],
+    steps: [TO_LAC, "Palafour chair for a warm-up, then the Chaudannes chair", "Stay on these lifts, or stop when the weather turns", LAC_HOME],
     lunch: ["lalpage-des-chaudannes-lo-soli", "lo-soli-cantina", "le-drole-dendroit"] },
-  { id: "brevieres", group: "brevieres", name: "Trees above Les Brévières", side: "Tignes", appeal: 54, limit: 95, top: 2100, trees: 1, cross: false, far: 5,
-    about: "low runs in the trees down to an old farming village, the most sheltered skiing in Tignes and the easiest place to see in snowfall",
+  { id: "brevieres", group: "brevieres", name: "Trees above Les Brévières", side: "Tignes", appeal: 56, limit: 72, top: 2450, trees: 0.8, cross: false, far: 4,
+    about: "low runs in the trees down to an old farming village, the most sheltered skiing in Tignes; the way there and back on skis crosses open slopes",
+    steps: [TO_LAC, "Chaudannes chair, then blue and red runs down into the trees to Les Brévières", "Brévières gondola back up, and repeat", "Back up on the Boisses gondola and the Aiguille Rouge chair", LAC_HOME],
+    lunch: ["la-sachette", "larmailly", "letoile-des-neiges", "la-bouida"] },
+  { id: "brevieres-bus", group: "brevieres", name: "Trees above Les Brévières, by free bus", side: "Tignes", appeal: 54, limit: 95, top: 2100, trees: 1, cross: false, far: 5,
+    about: "low runs in the trees down to an old farming village, the most sheltered skiing in Tignes, reached by road when the high lifts are closed",
     steps: [BUS + " to Les Boisses", "Ski down through the trees to Les Brévières", "Brévières gondola back up, and repeat", "Bus home from Les Boisses"],
     lunch: ["la-sachette", "larmailly", "letoile-des-neiges", "la-bouida"] },
   { id: "la-daille", group: "la-daille", name: "Tovière and over to La Daille", side: "Val d'Isère", appeal: 60, limit: 65, top: 2700, trees: 0.6, cross: true, far: 4,
@@ -55,7 +62,7 @@ export const AREAS: Area[] = [
     lunch: ["restaurant-refuge-de-solaise", "la-plage-de-louillette", "la-datcha-solaise", "le-petit-refuge-la-cabane-solaise"] },
   { id: "le-fornet", group: "le-fornet", name: "Le Fornet and the Iseran", side: "Val d'Isère", appeal: 61, limit: 62, top: 2800, trees: 0.4, cross: true, far: 9,
     about: "the quietest corner of the area, high and wild, a long way from Tignes",
-    steps: ["Leave early: " + CROSS + ", then over Bellevarde to Val d’Isère", "Free bus to Le Fornet and the cable car up", "Vallon de l’Iseran gondola for the high runs", "Start back by early afternoon", HOME],
+    steps: ["Leave early: " + CROSS + ", then over Bellevarde to Val d’Isère", "Solaise gondola, down to Le Laisinant, and the Laisinant chair over to Le Fornet", "Vallon de l’Iseran gondola for the high runs", "Start back by early afternoon on the Leissières chair and over Solaise", HOME],
     lunch: ["la-cascade-pissaillas", "edelweiss-le-fornet", "le-signal-le-fornet"] },
   { id: "fornet-woods", group: "le-fornet", name: "Le Fornet woods, by free bus", side: "Val d'Isère", appeal: 56, limit: 76, top: 2330, trees: 0.7, cross: false, far: 9,
     about: "one long run through the woods to a small quiet hamlet, reached by road; blue at the top and red lower down",
@@ -79,6 +86,16 @@ export const AREAS: Area[] = [
     lunch: [] },
 ];
 const OFF = ["day-off", "val-village", "tignespace"];
+export const byBus = (id: string) => ["brevieres-bus", "la-daille-bus", "fornet-woods", "val-village"].includes(id);
+const FAIR = 30; // the score from which an area makes sense that day
+// What may be the pick that day. The group wants to ski out of the door and ski home, so while an area that can be reached
+// on skis makes sense, a bus trip is at most the alternative. A day without skiing must beat all of those areas, and none
+// of them may be much worse than the best one: going back to the trees is better than a new place in a whiteout.
+export function mayPick(list: Rated[], id: string) {
+  const best = Math.max(0, ...list.filter((r) => !byBus(r.id) && !OFF.includes(r.id)).map((r) => r.score)), own = list.find((r) => r.id === id)?.score ?? 0;
+  if (best < FAIR) return true;
+  return OFF.includes(id) ? !byBus(id) && own > best : !byBus(id) && own >= best - 12;
+}
 export const areaById = (id: string) => AREAS.find((a) => a.id === id);
 
 export interface Day {
@@ -139,7 +156,9 @@ export function rate(d: Day): Rated[] {
 // (when a day without skiing scores well) all three ideas for that as well.
 export function shortlist(d: Day): Rated[] {
   const all = rate(d), ski = all.filter((r) => !OFF.includes(r.id)), off = all.filter((r) => OFF.includes(r.id) && r.score >= 36);
-  const list = ski.filter((r, i) => i < 2 || (i < 6 && r.score >= 30));
+  const list = ski.filter((r, i) => i < 2 || (i < 6 && r.score >= FAIR));
+  // Bus trips must not crowd out the areas they may not replace.
+  for (const r of ski.filter((x) => !byBus(x.id) && x.score >= FAIR).slice(0, 4)) if (!list.includes(r)) list.push(r);
   return [...list, ...off].sort((x, y) => y.score - x.score);
 }
 
@@ -148,13 +167,13 @@ export function shortlist(d: Day): Rated[] {
 // before: places already skied on earlier days. now: what the group sees at the moment, slightly preferred.
 // fixed: picks that are already settled (the model's good days, when another day needs the rules).
 export interface Choice { pick: string; alternative: string }
-const groupOf = (id: string) => areaById(id)!.group;
+export const groupOf = (id: string) => areaById(id)!.group;
 export function spread(days: Rated[][], before: string[] = [], now: (string | undefined)[] = [], fixed: (string | undefined)[] = []): Choice[] {
   let best: Rated[] = [], top = -Infinity;
   const go = (i: number, sum: number, path: Rated[], seen: string[]) => {
     if (i === days.length) { if (sum > top) { top = sum; best = path; } return; }
     for (const r of days[i]) {
-      if (fixed[i] && fixed[i] !== r.id) continue;
+      if (fixed[i] ? fixed[i] !== r.id : !mayPick(days[i], r.id)) continue;
       const g = groupOf(r.id), n = seen.filter((x) => x === g).length;
       go(i + 1, sum + r.score - n * 16 + (now[i] === r.id ? 3 : 0) - (OFF.includes(r.id) ? 10 : 0), [...path, r], [...seen, g]);
     }
@@ -179,3 +198,19 @@ export function repeats(week: (Choice | undefined)[], plan: Choice[], before: st
   }
   return bad;
 }
+
+// Three lunch places in the area: ones not suggested yet this week first, then well rated, and at least one cheaper one.
+export function lunches(id: string, rest: Row[], home: Row | null, used: string[]) {
+  const area = areaById(id)!;
+  const near = (r: Row) => home && r.lat != null ? Math.hypot((r.lat - home.lat) * 111, (r.lng - home.lng) * 78) < 0.7 : false;
+  const pool = area.lunch.length ? area.lunch.map((x) => rest.find((r) => r.id === x)).filter(Boolean) as Row[]
+    : rest.filter((r) => r.zone === "village" && (r.meals ?? []).includes("lunch") && r.rating?.value && near(r));
+  const worth = (r: Row) => (r.rating?.value ?? 3.5) - 2 * used.filter((x) => x === r.id).length;
+  const best = [...pool].sort((a, b) => worth(b) - worth(a)), top = best.slice(0, 3);
+  const cheap = (r: Row) => String(r.price ?? "").length <= 2;
+  if (top.length === 3 && !top.some(cheap)) { const c = best.find(cheap); if (c) top[2] = c; }
+  used.push(...top.map((r) => r.id as string));
+  return top.map((r) => r.id as string);
+}
+// One side of a saved day (the pick or the alternative), as the page shows it.
+export const side = (id: string, rest: Row[], home: Row | null, used: string[]) => ({ id, name: areaById(id)!.name, steps: areaById(id)!.steps, lunch: lunches(id, rest, home, used) });

@@ -3,6 +3,7 @@
 // The OpenRouter key lives only in this function's secrets (OPENROUTER_API_KEY), never in the page.
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 import "../_shared/blend.js"; // sets globalThis.WXB; the same file the page and the alerts use
+import { areaById, AREAS, byBus, groupOf, side } from "../ski-plan/areas.ts";
 import { generation, span, traced, withUsage } from "../_shared/trace.ts";
 
 const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "anthropic/claude-sonnet-5.5";
@@ -30,7 +31,7 @@ type Row = Record<string, any>;
 const WXB = (globalThis as any).WXB;
 class ModelError extends Error { status: number; constructor(status: number) { super(`model ${status}`); this.status = status; } }
 const TOOL_LABEL: Record<string, string> = {
-  get_trip_overview: "Reading the plan", get_ski_plan: "Reading the ski plan", search_restaurants: "Searching restaurants", get_restaurant: "Looking up the restaurant",
+  get_trip_overview: "Reading the plan", get_ski_plan: "Reading the ski plan", change_ski_day: "Changing the ski plan", reset_ski_day: "Changing the ski plan", search_restaurants: "Searching restaurants", get_restaurant: "Looking up the restaurant",
   set_meal: "Updating the plan", update_status: "Updating booking ticks", set_favourite: "Updating favourites",
   get_packing_list: "Checking your packing list", set_packed: "Updating your packing list",
   add_packing_item: "Updating your packing list", remove_packing_item: "Updating your packing list",
@@ -80,7 +81,18 @@ function brief(ctx: Ctx, r: Row, plan: Row[], favs: Set<string>) {
 
 const TOOLS = [
   { name: "get_trip_overview", description: "Trip dates, resort, walking limit, members, and the full dinner plan with booking status and favourites. Call this first for any question about the plan.", parameters: { type: "object", properties: {} } },
-  { name: "get_ski_plan", description: "The app's ski plan: for each ski day the suggested area with its route, an alternative, the reasons, the forecast behind it and lunch ideas nearby. Written from the forecast every 6 hours; read-only. Use it for 'where should we ski' and 'where to have lunch' questions.", parameters: { type: "object", properties: {} } },
+  { name: "get_ski_plan", description: "The app's ski plan: for each ski day the suggested area with its route, an alternative, the reasons, the forecast behind it and lunch ideas nearby. Checked against the forecast every 6 hours and rewritten only when the weather changes. Each day also has its options with what speaks for and against them that day. all_areas lists every area id. Use it for 'where should we ski' and 'where to have lunch' questions, and before any change.", parameters: { type: "object", properties: {} } },
+  {
+    name: "change_ski_day", description: "Change where the group skis on one day of the shared ski plan, or only its alternative or lunch ideas. The app fills in the route and lunch ideas for the area. The day then stays as set, also when the forecast changes, until reset_ski_day. To swap two days, call it once for each. The result lists warnings to pass on.",
+    parameters: { type: "object", properties: {
+      date: { type: "string", description: "YYYY-MM-DD, a ski day" }, area: { type: "string", enum: AREAS.map((a) => a.id), description: "Where to ski; give the current one to change only the rest" },
+      alternative: { type: "string", enum: AREAS.map((a) => a.id), description: "Leave out to let the app choose: the old pick, or the old alternative" },
+      reason: { type: "string", description: "Shown to everyone: one or two short, plain sentences (max 170 characters) on why this place, from the forecast, the area's description or what the person said. No lift status." },
+      alternative_when: { type: "string", description: "One short sentence: when to take the alternative (max 140 characters)" },
+      lunch: { type: "array", items: { type: "string" }, description: "Only if the person asks for certain places: 1 to 3 restaurant ids" },
+    }, required: ["date", "area", "reason"] },
+  },
+  { name: "reset_ski_day", description: "Undo the group's change on one ski day and go back to the automatic plan, which follows the forecast again.", parameters: { type: "object", properties: { date: { type: "string" } }, required: ["date"] } },
   {
     name: "search_restaurants", description: "Search the 85 restaurants (zone 'village' = in Tignes villages with walking time from the resort; zone 'slope' = mountain restaurants/bars in Tignes and Val d'Isère). Returns compact rows ranked by the chosen sort.",
     parameters: {
@@ -277,8 +289,45 @@ async function runTool(ctx: Ctx, name: string, a: Row): Promise<unknown> {
   if (name === "get_ski_plan") {
     const s = await ctx.sb.from("ski_plan").select("day,plan,updated_at").eq("trip_id", ctx.trip.id).order("day");
     if (s.error) throw s.error;
-    const side = (x: any) => ({ area: x.name, route: x.steps, lunch_ideas: (x.lunch ?? []).map((id: string) => ({ id, name: ctx.byId.get(id)?.name ?? id })) });
-    return { days: (s.data ?? []).map((x: any) => ({ date: x.day, day: dayLabel(x.day), pick: side(x.plan.pick), why: [x.plan.short, ...(x.plan.why ?? [])], alternative: { ...side(x.plan.alternative), when: x.plan.alternative_when }, avoid: x.plan.skip, forecast: x.plan.weather, forecast_certainty: x.plan.confidence, updated_at: x.updated_at })) };
+    const show = (x: any) => ({ id: x.id, area: x.name, route: x.steps, lunch_ideas: (x.lunch ?? []).map((id: string) => ({ id, name: ctx.byId.get(id)?.name ?? id })) });
+    return {
+      days: (s.data ?? []).map((x: any) => ({ date: x.day, day: dayLabel(x.day), chosen_by: x.plan.by === "group" ? "the group (stays until reset)" : "automatic", pick: show(x.plan.pick), why: [x.plan.short, ...(x.plan.why ?? [])], alternative: { ...show(x.plan.alternative), when: x.plan.alternative_when }, avoid: x.plan.skip, forecast: x.plan.weather, forecast_certainty: x.plan.confidence, options: x.plan.options ?? [], updated_at: x.updated_at })),
+      all_areas: AREAS.map((a) => ({ id: a.id, name: a.name, about: a.about, reached: byBus(a.id) ? "by bus" : "on skis" })),
+    };
+  }
+  if (name === "change_ski_day" || name === "reset_ski_day") {
+    if (!tripDays.slice(1, -1).includes(a.date)) throw new Error(`${a.date} is not a ski day (${tripDays[1]} to ${tripDays[tripDays.length - 2]})`);
+    if (a.date < wxToday()) throw new Error("That day is over");
+    const s = await ctx.sb.from("ski_plan").select("day,plan").eq("trip_id", ctx.trip.id);
+    if (s.error) throw s.error;
+    const old = (s.data as Row[]).find((x) => x.day === a.date)?.plan;
+    if (!old) throw new Error("There is no plan for that day yet. It is written once the forecast reaches it");
+    const store = async (plan: Row) => {
+      const { data, error } = await ctx.sb.from("ski_plan").update({ plan, updated_at: new Date().toISOString() }).eq("trip_id", ctx.trip.id).eq("day", a.date).select("day");
+      if (error) throw error; if (!data?.length) throw new Error("The change was not saved");
+      ctx.changed = true;
+    };
+    if (name === "reset_ski_day") {
+      if (old.by !== "group") return { ok: true, note: "That day already follows the automatic plan" };
+      // The automatic plan from before the change, with today's weather; the next check rewrites it if the forecast has moved.
+      const auto = { ...old.auto, weather: old.weather, confidence: old.confidence, options: old.options };
+      await store(auto);
+      return { ok: true, day: dayLabel(a.date), back_to: auto.pick.name, note: "The next forecast check, within 6 hours, rewrites it if the weather has changed" };
+    }
+    const area = areaById(a.area); if (!area) throw new Error(`Unknown area ${a.area}`);
+    const cut = (x: unknown, max: number) => String(x ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+    const altId = [a.alternative, old.pick.id, old.alternative.id, "brevieres", "day-off"].find((x) => x && areaById(x) && groupOf(x) !== groupOf(area.id))!;
+    if (a.alternative && altId !== a.alternative) throw new Error("The alternative must be a different place from the pick");
+    const lunch = (a.lunch ?? []).slice(0, 3); const bad = lunch.find((id: string) => !ctx.byId.has(id)); if (bad) throw new Error(`Unknown restaurant id ${bad}`);
+    const used = (s.data as Row[]).filter((x) => x.day !== a.date).flatMap((x) => x.plan.pick.lunch ?? []);
+    const part = (id: string) => id === old.pick.id ? old.pick : id === old.alternative.id ? old.alternative : side(id, ctx.rest, ctx.trip.resort, used);
+    const pick = { ...part(area.id), ...(lunch.length ? { lunch } : {}) };
+    const { auto: earlier, ...now } = old;
+    await store({ ...now, pick, alternative: part(altId), short: cut(a.reason, 220), why: [], alternative_when: cut(a.alternative_when, 180) || "If the weather or the lifts don\u2019t suit the first choice.", skip: null, by: "group", auto: old.by === "group" ? earlier : now });
+    const opt = (old.options ?? []).find((x: Row) => x.id === area.id);
+    const again = (s.data as Row[]).filter((x) => x.day !== a.date && areaById(x.plan.pick.id) && groupOf(x.plan.pick.id) === groupOf(area.id)).map((x) => dayLabel(x.day));
+    return { ok: true, day: dayLabel(a.date), pick: pick.name, alternative: areaById(altId)!.name, lunch_ideas: pick.lunch.map((id: string) => ctx.byId.get(id)?.name ?? id),
+      warnings: [...(byBus(area.id) ? ["Reached by bus, not on skis"] : []), ...(opt ? opt.against : ["Not among the good options for that day's forecast"]), ...(again.length ? [`Same place as ${again.join(" and ")}`] : [])], stays: "until someone asks to reset the day, also if the forecast changes" };
   }
   if (name === "search_restaurants") {
     const { plan, favs } = await loadPlan(ctx); const planned = new Set(plan.map((p) => p.restaurant_id));
@@ -381,13 +430,13 @@ function systemPrompt(ctx: Ctx) {
 
 You can read the plan and the restaurant data and change the shared plan with your tools. You can also read and edit ${ctx.email}'s own packing list. Rules:
 - Use tools for every fact about restaurants or the plan; never invent ratings, prices, hours, phone numbers or links. Ratings are a snapshot from November 2026.
-- Make changes only when the user asks for them. If a request would change more than 3 meal slots, or clear the plan, list what you will do and ask for a yes first. After changing anything, say exactly what changed.
+- Make changes only when the user asks for them. If a request would change more than 3 meal slots or ski days, or clear the plan, list what you will do and ask for a yes first. After changing anything, say exactly what changed.
 - You cannot book tables, send messages, or make payments. To help with booking, give the restaurant's booking link or phone number from get_restaurant.
 - Never ask for or store card numbers; "card given" is only a yes/no tick.
 - The plan is shared live with every member, so changes you make are visible to everyone.
 - The packing list is personal: it belongs only to the person you are talking to ("my list", "I", "me" mean ${ctx.email}). You cannot see other members' lists; say so if asked. Use get_packing_list for any packing question (status "unpacked" for "what haven't I packed"), and tick, add or remove items only when the person asks. Group the answer by category.
 - Village walking times are estimates (straight line x1.3 at 4.2 km/h). Slope venues are reached on skis; mention the access route when useful.
-- For weather, snow or "which day is best" questions, use get_weather (village 2,100 m, glacier 3,000 m, Val d'Isère 1,850 m). For where to ski, or where to have lunch on a ski day, start from get_ski_plan and say it follows the forecast. The group plans and books dinners only: never list a missing lunch as something to plan or book. Snow and gusts combine several weather models: give the likely range (snow_likely_cm, gust_likely_kmh; 3 in 5 chance) as in the weather tab, not the middle value (snow_cm, gust_max_kmh) alone, add a chance where useful, and say the forecast is unsure when confidence is low. Never present the top of a range as the forecast. If the range fields are missing, use the plain values. Say that days far ahead are only a trend, and for dates beyond the forecast give the typical weather and say when the real forecast arrives. You have no lift-status or avalanche data; point to the Tignes app and Météo-France for those.
+- For weather, snow or "which day is best" questions, use get_weather (village 2,100 m, glacier 3,000 m, Val d'Isère 1,850 m). For where to ski, or where to have lunch on a ski day, start from get_ski_plan and say it follows the forecast. You can adjust that plan with change_ski_day and reset_ski_day. When the person names the day and the place, or asks to swap days, do it, then pass on the warnings and offer a better option if there is one. When they only say what they want (easier, less wind, no bus), suggest one or two places from that day's options and ask before changing. The group wants to ski out of the door and ski home, so offer a place reached by bus only when asked or when nothing on skis suits, and say that it is a bus trip. Say that a changed day stays as set even if the forecast changes, and that you can put it back. The group plans and books dinners only: never list a missing lunch as something to plan or book. Snow and gusts combine several weather models: give the likely range (snow_likely_cm, gust_likely_kmh; 3 in 5 chance) as in the weather tab, not the middle value (snow_cm, gust_max_kmh) alone, add a chance where useful, and say the forecast is unsure when confidence is low. Never present the top of a range as the forecast. If the range fields are missing, use the plain values. Say that days far ahead are only a trend, and for dates beyond the forecast give the typical weather and say when the real forecast arrives. You have no lift-status or avalanche data; point to the Tignes app and Météo-France for those.
 - Be concise and practical. Use short paragraphs or bullet lists, **bold** for restaurant names, and dates like "Mon 4 Jan". Reply in the user's language.`;
 }
 
@@ -524,7 +573,7 @@ Deno.serve(async (req) => {
           try {
             const args = JSON.parse(call.function.arguments || "{}");
             result = await span(call.function.name, "tool", args, () => runTool(ctx, call.function.name, args));
-            if (["set_meal", "update_status", "set_favourite", "set_packed", "add_packing_item", "remove_packing_item"].includes(call.function.name)) actions.push(call.function.name);
+            if (["set_meal", "update_status", "set_favourite", "set_packed", "add_packing_item", "remove_packing_item", "change_ski_day", "reset_ski_day"].includes(call.function.name)) actions.push(call.function.name);
           } catch (e) { result = { error: (e as Error).message ?? String(e) }; }
           messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
         }

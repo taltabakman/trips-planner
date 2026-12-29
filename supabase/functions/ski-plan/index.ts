@@ -1,11 +1,12 @@
 // Daily ski plan. Every 6 hours (pg_cron) it reads the forecast, scores each ski area with plain rules (areas.ts) and
 // asks a cheap model to choose from the best few and say why. When the forecast hasn't really changed, the model isn't
 // asked. If the model fails, the rules' own first and second choices are saved, so there is always a plan.
+// A day the group changed itself (plan.by = "group", through Ask AI) keeps its place and texts; only its weather is refreshed.
 // Only the scheduled job may call this; it proves itself with the same vault secret as site-alerts.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import "../_shared/blend.js"; // sets globalThis.WXB; the same file the page uses
 import { generation, traced } from "../_shared/trace.ts";
-import { areaById, AREAS, type Day, dayFacts, type Choice, type Rated, repeats, shortlist, spread } from "./areas.ts";
+import { areaById, AREAS, byBus, type Day, dayFacts, type Choice, mayPick, type Rated, repeats, shortlist, side, spread } from "./areas.ts";
 
 type Row = Record<string, any>;
 const MODEL = Deno.env.get("SKI_PLAN_MODEL") ?? "anthropic/claude-haiku-5.5";
@@ -45,9 +46,10 @@ For each day you get the forecast and a short list of areas, already scored by s
 
 How to choose:
 - Safety and open lifts first, then visibility, then snow, sun and views.
-- Variety matters a lot. The group wants a different place every day, also in bad weather. Don't pick a place twice unless "suggested" does. Areas with the same "place" count as one place. Don't use an alternative more than twice.
+- The group wants to ski out of the door and ski home. The pick must be an area with may_be_pick true. A bus trip or a day without skiing is fine as the alternative.
+- Variety matters a lot. The group wants a different place every day where the weather allows it. Don't pick a place twice unless "suggested" does. Areas with the same "place" count as one place. Don't use an alternative more than twice.
 - Keep the best calm, sunny day for the glacier or for a big day out in Val d'Isère.
-- suggested is a varied week worked out from the scores. Use it as a start and change it where you see something better for the week. already_skied lists where the group has been.
+- suggested is a varied week worked out from the scores. Use it as a start and change it where you see something better for the week. already_chosen lists places the group has skied or has fixed for other days: treat them as used.
 - On a stormy day a pick with skiing should have an alternative that works if the lifts stay closed.
 
 What to write, in plain English for people whose first language isn't English. Short sentences, common words, no idioms, no hype, no exclamation marks:
@@ -77,19 +79,19 @@ const SCHEMA = {
 const placeOf = (id: string) => areaById(id)?.group;
 const usable = ({ list }: Case, m: Row) => {
   const on = (x: unknown) => list.some((r) => r.id === x);
-  return on(m.pick) && on(m.alternative) && placeOf(m.pick) !== placeOf(m.alternative) && !!clean(m.short, 220);
+  return on(m.pick) && mayPick(list, m.pick) && on(m.alternative) && placeOf(m.pick) !== placeOf(m.alternative) && !!clean(m.short, 220);
 };
 async function askModel(cases: Case[], week: Choice[], before: string[], today: string, key: string, strict: boolean) {
   const days = cases.map(({ d, list }, i) => ({
     date: d.date, weekday: weekday(d.date), days_ahead: Math.round((Date.parse(d.date) - Date.parse(today)) / 864e5), forecast_certainty: d.confidence,
     glacier_gust_kmh: `${d.gust_mid}, could reach ${d.gust_hi}`, chance_gust_over_70_pct: d.gust70_pct, sun_hours: d.sun_h, visibility_m: Math.min(d.vis_m, 20000),
     new_snow_on_the_ground_cm: d.fresh_cm, snow_that_day_cm: d.snow_range, feels_like_glacier_c: d.feels_top, feels_like_village_c: d.feels_village, rain_village_mm: d.rain_mm,
-    areas: list.map((r) => ({ id: r.id, place: placeOf(r.id), name: areaById(r.id)!.name, about: areaById(r.id)!.about, score: r.score, for: r.good, against: r.bad })),
+    areas: list.map((r) => ({ id: r.id, place: placeOf(r.id), name: areaById(r.id)!.name, about: areaById(r.id)!.about, score: r.score, reached: byBus(r.id) ? "by bus" : "on skis", may_be_pick: mayPick(list, r.id), for: r.good, against: r.bad })),
     suggested: week[i],
   }));
   const body: Row = {
     model: MODEL, max_tokens: 16000, reasoning: { effort: strict ? "high" : "medium" }, usage: { include: true },
-    messages: [{ role: "system", content: SYSTEM }, { role: "user", content: `Today is ${weekday(today)} ${today}. already_skied: ${before.map((x) => areaById(x)!.name).join(", ") || "nothing yet"}. Plan these days:\n${JSON.stringify(days)}` }],
+    messages: [{ role: "system", content: SYSTEM }, { role: "user", content: `Today is ${weekday(today)} ${today}. already_chosen: ${before.map((x) => areaById(x)!.name).join(", ") || "nothing yet"}. Plan these days:\n${JSON.stringify(days)}` }],
     response_format: { type: "json_schema", json_schema: { name: "ski_plan", strict: true, schema: SCHEMA } },
   };
   const start = Date.now(); // a high-effort answer takes about 60 s; both tries must fit in the 150 s a function may run
@@ -121,31 +123,21 @@ const clean = (s: unknown, max: number) => {
 };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Three lunch places in the area: ones not suggested yet this week first, then well rated, and at least one cheaper one.
-function lunches(id: string, rest: Row[], home: Row | null, used: string[]) {
-  const area = areaById(id)!;
-  const near = (r: Row) => home && r.lat != null ? Math.hypot((r.lat - home.lat) * 111, (r.lng - home.lng) * 78) < 0.7 : false;
-  const pool = area.lunch.length ? area.lunch.map((x) => rest.find((r) => r.id === x)).filter(Boolean) as Row[]
-    : rest.filter((r) => r.zone === "village" && (r.meals ?? []).includes("lunch") && r.rating?.value && near(r));
-  const worth = (r: Row) => (r.rating?.value ?? 3.5) - 2 * used.filter((x) => x === r.id).length;
-  const best = [...pool].sort((a, b) => worth(b) - worth(a)), top = best.slice(0, 3);
-  const cheap = (r: Row) => String(r.price ?? "").length <= 2;
-  if (top.length === 3 && !top.some(cheap)) { const c = best.find(cheap); if (c) top[2] = c; }
-  used.push(...top.map((r) => r.id as string));
-  return top.map((r) => r.id as string);
-}
+// The part of a saved day that comes straight from the forecast. options is what Ask AI looks at before changing a day.
+const facts = ({ d, list }: Case) => ({
+  weather: { gust: d.gust_mid, gust_hi: d.gust_hi, sun_h: d.sun_h, fresh_cm: d.fresh_cm, snow: d.snow_range, feels_top: d.feels_top, t_top_min: d.t_top_min, vis_m: d.vis_m, sky: d.sky },
+  confidence: d.confidence, options: list.map((r) => ({ id: r.id, score: r.score, for: r.good, against: r.bad })),
+});
 
 // One saved day. Anything the model got wrong (an area off the list, a missing text) falls back to the rules.
 function build({ d, list }: Case, m: Row | undefined, plan: Choice, rest: Row[], home: Row | null, used: string[]): Row {
   const ok = !!m;
   const { pick, alternative: alt } = ok ? m as unknown as Choice : plan, r = list.find((x) => x.id === pick)!;
   const why = ok ? (Array.isArray(m!.why) ? m!.why : []).map((x: unknown) => clean(x, 150)).filter(Boolean).slice(0, 3) : r.good.map(cap).slice(0, 3);
-  const side = (id: string) => ({ id, name: areaById(id)!.name, steps: areaById(id)!.steps, lunch: lunches(id, rest, home, used) });
   return {
-    pick: side(pick), alternative: side(alt), short: ok ? clean(m!.short, 220) : cap(r.good.join(", ")) + ".", why,
+    pick: side(pick, rest, home, used), alternative: side(alt, rest, home, used), short: ok ? clean(m!.short, 220) : cap(r.good.join(", ")) + ".", why,
     alternative_when: ok ? clean(m!.alternative_when, 180) : "If the weather or the lifts don’t suit the first choice.", skip: ok ? clean(m!.skip, 180) || null : null,
-    weather: { gust: d.gust_mid, gust_hi: d.gust_hi, sun_h: d.sun_h, fresh_cm: d.fresh_cm, snow: d.snow_range, feels_top: d.feels_top, t_top_min: d.t_top_min, vis_m: d.vis_m, sky: d.sky },
-    confidence: d.confidence, by: ok ? "model" : "rules",
+    ...facts({ d, list }), by: ok ? "model" : "rules",
   };
 }
 
@@ -170,20 +162,29 @@ Deno.serve(async (req) => {
   const today = paris().slice(0, 10), hour = +paris().slice(11, 13), results: Row[] = [];
   const fc = await forecast();
   for (const trip of (await db.from("trips").select("id,start_date,end_date,resort")).data ?? []) {
+    const saved = new Map(((await db.from("ski_plan").select("day,plan,updated_at").eq("trip_id", trip.id)).data ?? []).map((x: Row) => [x.day as string, x]));
     // Arrival and departure aren't ski days. Today's plan is settled by 10:00, so it doesn't change under people's skis.
-    const cases: Case[] = [];
+    const cases: Case[] = [], fixed: Case[] = [];
     for (let day = addDays(trip.start_date, 1); day < trip.end_date; day = addDays(day, 1)) {
       if (day < today || (day === today && hour >= 10)) continue;
       const d = dayFacts(fc, day, WXB.range);
-      if (d) cases.push({ d, list: shortlist(d) });
+      if (d) (saved.get(day)?.plan.by === "group" ? fixed : cases).push({ d, list: shortlist(d) });
     }
+    // New weather numbers under the same texts. Skipped for a day someone changed since it was read.
+    const refresh = (list: Case[]) => Promise.all(list.map(async (c) => {
+      const old = saved.get(c.d.date);
+      if (old) await db.from("ski_plan").update({ plan: { ...old.plan, ...facts(c) } }).eq("trip_id", trip.id).eq("day", c.d.date).eq("updated_at", old.updated_at);
+    }));
+    await refresh(fixed);
     if (!cases.length) { results.push({ trip: trip.id, summary: "no ski days to plan" }); continue; }
-    const saved = new Map(((await db.from("ski_plan").select("day,plan").eq("trip_id", trip.id)).data ?? []).map((x: Row) => [x.day as string, x.plan as Row]));
-    const before = [...saved].filter(([day]) => day < cases[0].d.date).map(([, v]) => v.pick?.id).filter((x) => areaById(x));
-    const week = spread(cases.map((c) => c.list), before, cases.map((c) => saved.get(c.d.date)?.pick?.id));
+    const before = [...saved].filter(([day]) => !cases.some((c) => c.d.date === day)).map(([, x]) => x.plan.pick?.id).filter((x) => areaById(x));
+    const week = spread(cases.map((c) => c.list), before, cases.map((c) => saved.get(c.d.date)?.plan.pick?.id));
     const last = (await db.from("ski_plan_runs").select("fingerprint").eq("trip_id", trip.id).eq("used_model", true).is("error", null).order("ran_at", { ascending: false }).limit(1)).data?.[0];
     const log: Row = { trip_id: trip.id, fingerprint: fingerprint(cases), used_model: false };
-    const same = !body.force && last?.fingerprint === log.fingerprint && cases.every((c) => saved.get(c.d.date)?.by === "model");
+    // Compared day by day, so a day that is over or was changed by the group doesn't cause a new plan.
+    const known = new Set(String(last?.fingerprint ?? "").split("|"));
+    const same = !body.force && String(log.fingerprint).split("|").every((x) => known.has(x)) && cases.every((c) => saved.get(c.d.date)?.plan.by === "model");
+    if (same) await refresh(cases);
     if (!same) {
       await traced("ski-plan", { tags: ["ski-plan"], metadata: { trip: trip.id } }, async () => {
         let byDay = new Map<string, Row | undefined>();
@@ -197,7 +198,9 @@ Deno.serve(async (req) => {
         } catch (e) { console.error("ski-plan", e); log.error = (e as Error).message; }
         const used: string[] = [], plan = spread(cases.map((c) => c.list), before, [], cases.map((c) => byDay.get(c.d.date)?.pick));
         const rows = cases.map((c, i) => ({ trip_id: trip.id, day: c.d.date, plan: build(c, byDay.get(c.d.date), plan[i], rest, trip.resort, used), updated_at: new Date().toISOString() }));
-        const up = await db.from("ski_plan").upsert(rows);
+        // Someone may have changed a day while the model was thinking; theirs wins.
+        const taken = new Set(((await db.from("ski_plan").select("day,plan").eq("trip_id", trip.id)).data ?? []).filter((x: Row) => x.plan.by === "group").map((x: Row) => x.day));
+        const up = await db.from("ski_plan").upsert(rows.filter((x) => !taken.has(x.day)));
         if (up.error) { console.error("save", up.error); log.error = "save: " + up.error.message; }
         return { days: rows.map((r) => ({ day: r.day, pick: r.plan.pick.id, alternative: r.plan.alternative.id, by: r.plan.by })), error: log.error };
       });

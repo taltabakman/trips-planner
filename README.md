@@ -76,7 +76,7 @@ insert into public.trip_members (trip_id, email) select id, 'friend@example.com'
 The "Ask AI" button opens a chat with Claude Sonnet, called through OpenRouter. It can:
 - search the restaurants and read the plan,
 - set dinners,
-- read the ski plan,
+- read the ski plan, change a ski day (place, alternative, lunch ideas), swap days, or put a day back to automatic,
 - tick booked, pending or card given, and set a meal's reservation time and comment,
 - manage favourites,
 - read and edit the asking person's own packing list,
@@ -209,16 +209,19 @@ Each ski day (3–8 Jan) gets a suggested area, an alternative, the reasons, a r
 its own tab, **Ski plan**; tap a day for the detail. **My week** shows only the area's name, as a link to the same detail.
 
 - The `ski-plan` Edge Function runs every 6 hours at :15 (`pg_cron` job `ski-plan-6h`, same vault secret as the alerts). It reads the forecast through `_shared/blend.js`.
-- **Rules first, free:** `areas.ts` describes fifteen options (twelve to ski, three without skiing) and scores each from wind, visibility, sun, new snow, cold and rain. The best six at most go on, plus the days without skiing in bad weather.
+- **Rules first, free:** `areas.ts` describes sixteen options (thirteen to ski, three without skiing) and scores each from wind, visibility, sun, new snow, cold and rain. The best six at most go on, plus the days without skiing in bad weather.
 - **Variety is a rule, not a wish:** `spread()` finds the week with the best total score when going back to a place costs points. The model starts from that week. An answer that repeats a place more than needed is refused (`repeats()`). Lunch places rotate too.
-- **Bad-weather options by road:** the La Daille and Le Fornet woods use the free Tignes 1800 – Val d'Isère bus. Its times are written in `areas.ts`, from [valdisere.com](https://www.valdisere.com/en/village-guide/getting-around/free-shuttles) for winter 2026–27.
+- **Ski-in ski-out first:** a bus trip is the pick only when no area that can be reached on skis makes sense; otherwise it is at most the alternative. The same goes for days without skiing (`mayPick()`). In bad weather this can mean going back to the same trees. The ski routes from Val Claret were traced in the OpenStreetMap data.
+- **Options by road:** the trees above Les Brévières use the Tignes bus. The La Daille and Le Fornet woods use the free Tignes 1800 – Val d'Isère bus. Its times are written in `areas.ts`, from [valdisere.com](https://www.valdisere.com/en/village-guide/getting-around/free-shuttles) for winter 2026–27.
 - **Then one model call for the whole week:** Claude Haiku 5.5 with high reasoning picks the area and the alternative and writes the reasons. It can only choose from the list. Routes and lunch places come from `areas.ts` and the `restaurants` table, not from the model.
 - **Cost:** about half a cent per call. The model isn't asked when the forecast hasn't really changed (a rounded fingerprint is compared).
 - **If the model fails** or its answer is unusable, it is asked once more; after that the rules' own choices are saved for the days that are missing.
+- **Changed by the group:** Ask AI can change a day on request. The day is marked `by: "group"`, keeps the automatic version in `auto`, and is never overwritten; only its weather is refreshed. The other days avoid the same place at the next rewrite. Resetting puts the automatic version back.
+- **When it is rewritten:** only if a coming day's forecast has really changed. A day that is over, or that the group changed, doesn't cause a rewrite.
 - Past days are never rewritten, nor is today after 10:00 Paris time.
 - The tag says how much to trust it: `Firm` (today or tomorrow), `Likely` (up to 5 days ahead) or `Early idea` (further ahead, or the weather models disagree).
 - It knows the forecast, not lift status or avalanche risk. The wind limits per area are rules of thumb.
-- `ski_plan` holds one row per day and `ski_plan_runs` the log with cost and errors. Members can read both; only the function writes.
+- `ski_plan` holds one row per day and `ski_plan_runs` the log with cost and errors. Members can read both and change a day that exists (row security and column grants); only the function creates rows.
 - To try made-up weather, call it with the cron secret and `{"mode":"test","days":[{"date":"2027-01-10","gust_mid":95,"gust_hi":115}]}`. Missing values mean a calm, sunny day. Nothing is saved.
 
 ## Push notifications

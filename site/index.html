@@ -1581,7 +1581,7 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
   </section>
 
   <section id="view-ski" role="tabpanel" aria-labelledby="tab-ski" hidden>
-    <div class="wsum"><div class="wsum-top"><h2>Ski plan</h2></div><p class="whelp">One suggestion per ski day, with a backup and lunch ideas. It follows the forecast, so it can change. Tap a day for the route and reasons.</p></div>
+    <div class="wsum"><div class="wsum-top"><h2>Ski plan</h2></div><p class="whelp">One suggestion per ski day, with a backup and lunch ideas. It follows the forecast, so it can change. Tap a day for the route and reasons. To change a day, ask <b>Ask AI</b>; it then stays as you set it.</p></div>
     <div class="ski-days" id="skiDays"></div>
     <p class="ski-note">Based on the forecast, not on live lift status. Check open lifts and avalanche risk in the Tignes app before you go.</p>
   </section>
@@ -2201,13 +2201,14 @@ const skiDay=iso=>{const d=TRIP_DAYS.find(x=>dkey(x)===iso);return d?dlabel(d):i
 function skiTag(iso,p){const n=Math.round((Date.parse(iso)-Date.parse(new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"})))/864e5);
   const[t,c]=p.confidence!=="low"&&n<=1?["Firm","var(--g)"]:p.confidence!=="low"&&n<=5?["Likely","#e39a12"]:["Early idea","var(--muted)"];
   return `<span class="ski-tag" style="--cf:${c}">${t}</span>`}
+const skiWho=p=>p.by==="group"?"✏️ Changed by the group":"Our pick";
 const skiLunch=x=>(x.lunch||[]).map(byId).filter(Boolean);
 const skiLink=iso=>SKI[iso]?`<button class="ski-link" type="button" data-ski="${iso}"><span>⛷ ${esc(SKI[iso].pick.name)}</span><span aria-hidden="true">›</span></button>`:"";
 // Days that are over go to the end, so today comes first during the trip.
 function renderSki(){const today=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"}),K=Object.keys(SKI).sort((a,b)=>(a<today)-(b<today)||a.localeCompare(b));
   $("#skiDays").innerHTML=K.map(k=>`<div class="day"><h3>${esc(skiDay(k))} <small>${k<today?"Over":k===today?"Today":""}</small></h3><div>${wxWeekLine(k)}</div>${skiCard(k)}</div>`).join("")||'<p class="whelp">The plan isn’t ready yet. It is written from the forecast every 6 hours.</p>'}
 function skiCard(iso){const p=SKI[iso],L=skiLunch(p.pick);
-  return `<button class="ski" type="button" data-ski="${iso}"><span class="ski-h">Our pick${skiTag(iso,p)}</span><b>${esc(p.pick.name)}</b><span class="t">${esc(p.short)}</span>
+  return `<button class="ski" type="button" data-ski="${iso}"><span class="ski-h">${skiWho(p)}${skiTag(iso,p)}</span><b>${esc(p.pick.name)}</b><span class="t">${esc(p.short)}</span>
     <span class="m">Or: ${esc(p.alternative.name)}</span>${L.length?`<span class="m">🍽 Lunch ideas: ${L.map(r=>esc(r.name)).join(", ")}</span>`:""}<span class="ski-more">Route and reasons ›</span></button>`}
 function skiPlaces(x){const L=skiLunch(x);if(!L.length)return"";
   return `<div><h3>Lunch ideas</h3><div class="ski-lunch">${L.map(r=>{const bits=[r.zone==="slope"?r.type||r.cuisine:r.cuisine,r.zone==="slope"?r.sector:r.village,r.price,r.rating&&r.rating.value?"★ "+r.rating.value:""].filter(Boolean);
@@ -2218,7 +2219,7 @@ function skiRender(){const body=$("#skiBody"),note='<p class="ski-note">Based on
   $("#skiTitle").textContent="Ski plan · "+skiDay(skiView);$("#skiSub").innerHTML=`${skiTag(skiView,p)} Updated ${esc(wago(p.at))}`;
   const st=[[`${w.gust}–${w.gust_hi} km/h`,"gusts, glacier"],[wxDeg(w.feels_top),"feels like, glacier"],[`${w.fresh_cm} cm`,"new snow by morning"],[`${w.sun_h} h`,"sun"],[vis,"visibility"]];
   body.innerHTML=`<div class="ski-stats">${st.map(([a,b])=>`<div><b>${esc(a)}</b><small>${b}</small></div>`).join("")}</div>
-    <div class="ski-box pick"><div><h3>Our pick</h3><p class="ski-name">${esc(p.pick.name)}</p><p>${esc(p.short)}</p></div>${skiSteps(p.pick)}${skiPlaces(p.pick)}</div>
+    <div class="ski-box pick"><div><h3>${skiWho(p)}</h3><p class="ski-name">${esc(p.pick.name)}</p><p>${esc(p.short)}</p></div>${skiSteps(p.pick)}${skiPlaces(p.pick)}</div>
     ${p.why&&p.why.length?`<div><h3>Why this one</h3><ul>${p.why.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
     <div class="ski-box"><div><h3>Alternative</h3><p class="ski-name">${esc(p.alternative.name)}</p><p>${esc(p.alternative_when)}</p></div>${skiSteps(p.alternative)}${skiPlaces(p.alternative)}</div>
     ${p.skip?`<div><h3>Skip that day</h3><p>${esc(p.skip)}</p></div>`:""}${note}`}
@@ -2558,7 +2559,7 @@ function boot(data){R=data;rank(R,"restaurants in the villages");rank(S,"places 
 
 /* ---------- Trip assistant (chat) ---------- */
 const AI_ICON=document.querySelector("#aiFab svg").outerHTML;
-const AI_SUGGEST=["Where should we ski on Mon 4 Jan?","Which dinners still need booking?","Find a top-rated lunch on the Tignes slopes for Mon 4 Jan","What's the best fondue within a 10-minute walk?","Compare our planned dinners by rating and price","What haven't I packed yet?","What weather should we expect for the trip?"];
+const AI_SUGGEST=["Where should we ski on Mon 4 Jan?","Change a day in our ski plan","Which dinners still need booking?","Find a top-rated lunch on the Tignes slopes for Mon 4 Jan","What's the best fondue within a 10-minute walk?","Compare our planned dinners by rating and price","What haven't I packed yet?","What weather should we expect for the trip?"];
 let aiHist=[],aiBusy=false,aiSession=null,aiSessions=null,aiLoaded=false; // chats are saved in Supabase, private to each person
 function aiMd(t){const e=esc(t);
   const inline=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
@@ -2575,7 +2576,7 @@ function aiAdd(role,text,extra){const log=$("#aiLog");const d=document.createEle
   if(role==="user")d.querySelector(".ai-bubble").textContent=text;
   if(role==="typing"){d.className="ai-msg bot";d.id="aiTyping";d.querySelector(".ai-bubble").style.padding="0"}
   log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm the Gazezet concierge.</h3><p>I can look through all 85 restaurants and your shared plan, change dinners, booking ticks and favourites, and check or update your own packing list.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
+function aiHello(){$("#aiLog").innerHTML=`<div class="ai-hello"><div class="ai-av">${AI_ICON}</div><h3>Hi! I'm the Gazezet concierge.</h3><p>I can look through all 85 restaurants and your shared plan, change dinners, ski days, booking ticks and favourites, and check or update your own packing list.</p><div class="ai-chips">${AI_SUGGEST.map(q=>`<button class="ai-chip" type="button">${esc(q)}</button>`).join("")}</div></div>`;
   $("#aiLog").querySelectorAll(".ai-chip").forEach(b=>b.onclick=()=>aiSend(b.textContent))}
 // Keeps the chat scrolled to the newest text, unless the reader has scrolled up.
 function aiStick(force){const log=$("#aiLog");if(force||log.scrollHeight-log.scrollTop-log.clientHeight<120)log.scrollTop=log.scrollHeight}
@@ -2607,7 +2608,7 @@ async function aiSend(text){text=(text||"").trim();if(!text||aiBusy)return;
     if(streamed){typing.removeAttribute("id");const b=typing.querySelector(".ai-bubble");b.style.padding="";b.innerHTML=aiMd(reply)+extra;aiStick()}
     else{typing.remove();aiAdd("bot",reply,extra)}
     if(out.session_id){if(out.session_id!==aiSession)aiSessions=null;aiSession=out.session_id}
-    if(out.changed){if(planAct||!acts.length)refresh();if(packAct&&packLoaded)packLoad()}
+    if(out.changed){if(planAct||!acts.length){refresh();skiLoad()}if(packAct&&packLoaded)packLoad()}
   }catch(e){typing.remove();aiHist.pop();aiAdd("bot err",(e&&e.message)||"Couldn’t reach the assistant. Try again.");$("#aiText").value=text;aiResize()}
   finally{aiBusy=false;$("#aiSend").disabled=false;$("#aiText").focus()}}
 function aiWhen(iso){const d=new Date(iso),now=new Date(),mins=(now-d)/6e4;
