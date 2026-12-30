@@ -1227,12 +1227,12 @@ html.sheet-open body{overflow:hidden}
 }
 .tab-i{display:none}
 @media (max-width:600px){
-  header.top{padding-block:10px 10px}
+  header.top{padding-block:8px 8px}
   .dates{display:none}
   .brand h1{font-size:21px}
-  .hero-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .hero-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
   .hero-row>*{flex:none}
-  .cd,.hero-row .wx-strip:not([hidden]){display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:40px;padding:0 12px;width:auto;margin:0}
+  .cd,.hero-row .wx-strip:not([hidden]){display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:36px;padding:0 12px;width:auto;margin:0}
   .cd{flex:1 1 100%!important;justify-content:space-between}
   .wx-lbl{display:none}
   .cd-l{display:block;order:5;flex-basis:auto;font-size:11px}
@@ -1240,12 +1240,14 @@ html.sheet-open body{overflow:hidden}
   .cd.on-trip .cd-l{display:inline}
   .mini-chip{flex:1 1 0!important;max-width:none}
   .hero-row .sync{display:none}
-  .ridge{display:none}
-  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:2000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:0;padding:6px 4px max(8px,env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  .ridge{display:block;height:44px;opacity:.75}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:2000;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;gap:0;padding:6px 4px max(8px,env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.10)}
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav.tabs{background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}}
   nav.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:0;border-radius:10px;font:600 11px/1.1 var(--body);text-transform:capitalize;letter-spacing:0;color:var(--muted)}
-  nav.tabs button[aria-selected="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  nav.tabs button[aria-selected="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  nav.tabs button[aria-selected="true"]::before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:24px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
   .tab-i{display:block;width:22px;height:22px}
-  nav.tabs .count{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:16px;padding:0 4px;font-size:10px;line-height:16px}
+  nav.tabs .count{position:absolute;top:1px;right:2px;left:auto;margin:0;min-width:15px;padding:0 3px;border:1.5px solid var(--surface);font-size:9px;font-weight:700;line-height:14px;font-variant-numeric:tabular-nums;color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
   main{padding-bottom:96px}
   .lg-foot{padding-bottom:110px}
   .card{gap:2px 10px;padding:10px}
@@ -1419,7 +1421,7 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
 .pitem .qty{font-size:12px;font-weight:600;padding:1px 8px;margin-left:4px;border-radius:10px;background:var(--sunk);color:var(--muted);white-space:nowrap}
 .shop-add{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;margin-top:4px}
 .shop-add input{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
-@media (max-width:600px){nav.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}#packCount,#shopCount{left:min(50% + 6px,100% - 33px);padding:0 3px;font-size:9px}.shop-add{grid-template-columns:minmax(0,1fr) auto}.shop-add #shopName{grid-column:1/-1}.shop-add button{min-width:88px}}
+@media (max-width:600px){.shop-add{grid-template-columns:minmax(0,1fr) auto}.shop-add #shopName{grid-column:1/-1}.shop-add button{min-width:88px}}
 /* ---------- Merged Eat switcher & Today tab ---------- */
 .eat-sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);max-width:440px}
 .eat-sub button{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 13px/1.2 var(--body);cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
@@ -1479,6 +1481,18 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
 .td-rsvps{display:flex;flex-wrap:wrap;gap:6px}
 .td-rsvps .btn.small{border-radius:999px;padding:5px 11px;font-size:12px}
 .td-peek{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.td-ic{width:15px;height:15px;flex:none;display:inline-block;vertical-align:-2px}
+.td-card.ski-pick{border-left:4px solid var(--accent)}
+.td-piste{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;margin-right:6px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sunk);border:1px solid var(--line);color:var(--fg);vertical-align:1px}
+.td-pdot{width:7px;height:7px;border-radius:999px;flex:none;display:inline-block}
+.td-tile-l b,.td-stats span,.td-alert-sev{display:inline-flex;align-items:center;gap:5px}
+.td-alert-sev{display:inline-flex}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes tabLift{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .tab-enter{animation:tabLift 150ms cubic-bezier(.2,.8,.2,1)}
+  .btn,.td-tile,.eat-sub button,nav.tabs button{transition:border-color .15s,background .15s,color .15s,box-shadow .15s,transform .12s cubic-bezier(.2,.8,.2,1)}
+  .btn:active,.td-tile:active,.eat-sub button:active,nav.tabs button:active{transform:scale(.97)}
+}
 </style>
 
 <div class="gate" id="gate">
@@ -1552,8 +1566,8 @@ table.wt{width:100%;border-collapse:collapse;font-size:13px}
 
   <section id="view-eat-wrap" role="tabpanel" aria-labelledby="tab-eat" hidden>
     <div class="eat-sub" id="eatSub" role="group" aria-label="Village or mountain venues">
-      <button type="button" id="eatSubVillage" data-eat="village" aria-pressed="true">🍽️ Village <span class="sc" id="eatCountV">0</span></button>
-      <button type="button" id="eatSubSlopes" data-eat="slopes" aria-pressed="false">⛰️ On the slopes <span class="sc" id="eatCountS">0</span></button>
+      <button type="button" id="eatSubVillage" data-eat="village" aria-pressed="true"><svg class="td-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v7a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V2M7.5 2v20M20 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></svg>Village <span class="sc" id="eatCountV">0</span></button>
+      <button type="button" id="eatSubSlopes" data-eat="slopes" aria-pressed="false"><svg class="td-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg>On the slopes <span class="sc" id="eatCountS">0</span></button>
     </div>
     <div id="view-eat">
     <div class="work">
@@ -2330,6 +2344,31 @@ function skiClose(){const v=skiView;skiView=null;skiMaps.forEach(m=>m.remove());
 function wireSki(){$("#skiClose").onclick=skiClose;["#view-ski","#view-week","#view-today"].forEach(x=>$(x).addEventListener("click",e=>{const b=e.target.closest("[data-ski]");if(b)skiShow(b.dataset.ski)}))}
 
 /* ---------- Today tab (glanceable daily brief) ---------- */
+const TD_IC=(()=>{const s=p=>`<svg class="td-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;return Object.freeze({
+  ski:s('<path d="M6 21V3l12 4.5L6 12"/>'),
+  pin:s('<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  dinner:s('<path d="M4 2v7a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V2M7.5 2v20M20 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/>'),
+  map:s('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
+  wine:s('<path d="M8 22h8M12 15v7M7 2h10l-1 7a4 4 0 0 1-8 0z"/>'),
+  warn:s('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),
+  snow:s('<path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/>'),
+  sun:s('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>'),
+  therm:s('<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>'),
+  eye:s('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'),
+  pack:s('<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>'),
+  shop:s('<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>'),
+  plane:s('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'),
+  card:s('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>')
+})})();
+function tdStepHtml(step){
+  const t=String(step||"");
+  let pill="";
+  if(/\b(chair(lift)?s?|gondolas?|lifts?|funiculars?|cable cars?|bus(es)?|shuttles?)\b/i.test(t))pill='<span class="td-piste"><i class="td-pdot" style="background:var(--map-lift)"></i>Lift</span>';
+  else if(/\bred\b/i.test(t))pill='<span class="td-piste"><i class="td-pdot" style="background:var(--r)"></i>Red</span>';
+  else if(/\bblue\b/i.test(t))pill='<span class="td-piste"><i class="td-pdot" style="background:var(--b)"></i>Blue</span>';
+  else if(/\bgreen\b/i.test(t))pill='<span class="td-piste"><i class="td-pdot" style="background:var(--g)"></i>Green</span>';
+  return `<li>${pill}${esc(t)}</li>`}
+function tabPulse(el){if(!el)return;el.classList.remove("tab-enter");void el.offsetWidth;el.classList.add("tab-enter");el.addEventListener("animationend",()=>el.classList.remove("tab-enter"),{once:true})}
 const todayUI={alertOpen:false,routeOpen:false,showAlt:false};
 function todayIso(){
   try{const q=new URLSearchParams(location.search).get("today");
@@ -2341,44 +2380,44 @@ function todayAlertHtml(){
     .sort((x,y)=>(AL_SEV[x.severity]||[0,3])[1]-(AL_SEV[y.severity]||[0,3])[1]||String(y.updated_at||"").localeCompare(String(x.updated_at||"")));
   const a=act[0];if(!a)return"";
   const [sl]=Object.hasOwn(AL_SEV,a.severity)?AL_SEV[a.severity]:["Heads-up"];
-  const ico=Object.hasOwn(AL_ICON,a.category)?AL_ICON[a.category]:"⚠️";
+  const ico=a.category==="snow"?TD_IC.snow:a.category==="flights"?TD_IC.plane:TD_IC.warn;
   return `<div class="td-alert" data-sev="${esc(a.severity)}">
     <button class="td-alert-btn" type="button" data-td="alert" aria-expanded="${todayUI.alertOpen}">
-      <span style="min-width:0"><span class="td-alert-sev" style="display:block">${ico} ${esc(sl)}</span><span class="td-alert-t" style="display:block">${esc(a.title)}</span></span>
+      <span style="min-width:0"><span class="td-alert-sev">${ico}${esc(sl)}</span><span class="td-alert-t" style="display:block">${esc(a.title)}</span></span>
       <span class="td-alert-sev" style="flex:none">${todayUI.alertOpen?"Hide ▴":"Details ▾"}</span>
     </button>
     ${todayUI.alertOpen?`<div class="td-alert-body"><p class="td-alert-b">${esc(a.body)}</p><div class="td-acts"><button class="btn small" type="button" data-td="open-alerts">All alerts &amp; flight risk ›</button></div></div>`:""}
   </div>`}
 function todayDinnerHtml(iso){
   const id=(state.plan[iso]||{}).dinner,r=id&&byId(id);
-  if(!r){return `<section class="td-card"><div class="td-lbl">🍽️ Tonight’s dinner</div><p class="td-sub">No dinner picked yet for ${esc(todayFmt(iso))}.</p>
+  if(!r){return `<section class="td-card"><div class="td-lbl">${TD_IC.dinner}Tonight’s dinner</div><p class="td-sub">No dinner picked yet for ${esc(todayFmt(iso))}.</p>
     <div class="td-acts"><button class="btn small primary" type="button" data-td="tab" data-v="tab-week">Pick a restaurant ›</button></div></section>`}
   const b=iso+":dinner",tm=state.times[b],nt=state.notes[b],st=slotStatus(b),cg=!!state.booked["card:"+b];
   const d=r.zone!=="slope"&&dist(r);
   const locMeta=d?`<span>${d.min} min walk</span><span>·</span>`:r.zone==="slope"?`<span>On skis${r.sector||r.side?" · "+esc(r.sector||r.side):""}</span><span>·</span>`:"";
-  const stBadge=st===2?'<span class="td-badge ok">✓ Booked</span>':st===1?'<span class="td-badge pend">⏳ Pending</span>':'<span class="td-badge">Not booked</span>';
+  const stBadge=st===2?'<span class="td-badge ok">✓ Booked</span>':st===1?'<span class="td-badge pend">Pending</span>':'<span class="td-badge">Not booked</span>';
   const nav=navLink(r);
   return `<section class="td-card">
-    <div><div class="td-lbl">🍽️ Tonight’s dinner</div><div class="td-title">${esc(r.name)}</div>
-      <div class="td-meta">${tm?`<b>${esc(tm)}</b><span>·</span>`:""}${locMeta}${stBadge}${cg?'<span class="td-badge">💳 Card given</span>':""}</div>
+    <div><div class="td-lbl">${TD_IC.dinner}Tonight’s dinner</div><div class="td-title">${esc(r.name)}</div>
+      <div class="td-meta">${tm?`<b>${esc(tm)}</b><span>·</span>`:""}${locMeta}${stBadge}${cg?`<span class="td-badge">${TD_IC.card}Card given</span>`:""}</div>
       ${nt?`<div class="td-note" style="margin-top:8px">${esc(nt)}</div>`:""}
     </div>
     <div class="td-acts">
-      <a class="btn small" href="${esc(nav.href)}" title="${esc(nav.title)}" target="_blank" rel="noopener">🗺️ ${r.zone==="slope"?"Map":"Walking Maps"} ↗</a>
-      <button class="btn small" type="button" data-td="wine" data-v="${esc(r.id)}">🍷 Wine</button>
+      <a class="btn small" href="${esc(nav.href)}" title="${esc(nav.title)}" target="_blank" rel="noopener">${TD_IC.map}${r.zone==="slope"?"Map":"Walking Maps"} ↗</a>
+      <button class="btn small" type="button" data-td="wine" data-v="${esc(r.id)}">${TD_IC.wine}Wine</button>
       <button class="btn small" type="button" data-td="tab" data-v="tab-week">Edit</button>
     </div></section>`}
 function todayMeetHtml(){
   const list=mp.meets||[];
   const m=list.find(x=>Date.parse(x.meet_at)>Date.now()-15*6e4)||list[0];
-  if(!m){return `<section class="td-card"><div class="td-card-top"><div><div class="td-lbl">📍 Meet up</div><p class="td-sub" style="margin-top:3px">No active meeting point right now.</p></div>
+  if(!m){return `<section class="td-card"><div class="td-card-top"><div><div class="td-lbl">${TD_IC.pin}Meet up</div><p class="td-sub" style="margin-top:3px">No active meeting point right now.</p></div>
     <button class="btn small" type="button" data-td="open-meet">Set one ›</button></div></section>`}
   const rs=mp.replies.filter(r=>r.meet_id===m.id),mine=rs.find(r=>r.user_id===ME.id),my=mine?mine.status:"",own=m.created_by===ME.id;
   const cnt=k=>rs.filter(r=>r.status===k&&r.user_id!==m.created_by).length+(k==="coming"?1:0);
   const pills=[`<span class="meet-pill coming">${esc(mpName(m.created_email))} · set it</span>`]
     .concat(rs.filter(r=>r.user_id!==m.created_by).map(r=>`<span class="meet-pill ${esc(r.status)}">${esc(mpName(r.email))} · ${r.status==="coming"?"on the way":r.status==="late"?"late":"can’t make it"}</span>`)).join("");
   return `<section class="td-card">
-    <div class="td-card-top"><div style="min-width:0"><div class="td-lbl">📍 Next meet up</div>
+    <div class="td-card-top"><div style="min-width:0"><div class="td-lbl">${TD_IC.pin}Next meet up</div>
       <div class="td-title">${esc(m.title)} · <span style="color:var(--accent)">${esc(mpTime(m.meet_at))}</span></div>
       <p class="td-sub">${esc(mpRel(m.meet_at))}${m.note?" · "+esc(m.note):""}</p></div>
       <button class="btn small" type="button" data-td="open-meet">Map ›</button></div>
@@ -2387,7 +2426,7 @@ function todayMeetHtml(){
   </section>`}
 function todaySkiHtml(iso){
   const p=SKI[iso];
-  if(!p||!p.pick){return `<section class="td-card"><div class="td-lbl">⛷️ Today’s ski pick</div><p class="td-sub">The ski plan isn’t loaded yet. Check back or open the Ski plan tab.</p>
+  if(!p||!p.pick){return `<section class="td-card"><div class="td-lbl">${TD_IC.ski}Today’s ski pick</div><p class="td-sub">The ski plan isn’t loaded yet. Check back or open the Ski plan tab.</p>
     <div class="td-acts"><button class="btn small" type="button" data-td="tab" data-v="tab-ski">Open Ski plan ›</button></div></section>`}
   const hasAlt=!!(p.alternative&&p.alternative.name);
   const showAlt=todayUI.showAlt&&hasAlt;
@@ -2400,20 +2439,20 @@ function todaySkiHtml(iso){
   const vis=w.vis_m==null?"–":w.vis_m>=10000?"Good":w.vis_m>=1500?"Fair":"Poor";
   const snowTxt=w.snow&&String(w.snow)!=="0"?String(w.snow)+" cm":(w.fresh_cm>0?`${+w.fresh_cm} cm fresh`:"");
   const L=skiLunch(active);
-  return `<section class="td-card">
+  return `<section class="td-card${showAlt?"":" ski-pick"}">
     <div class="td-card-top"><div style="min-width:0">
-      <div class="td-lbl">⛷️ ${showAlt?"Backup option":esc(skiWho(p))} ${skiTag(iso,p)}</div>
+      <div class="td-lbl">${TD_IC.ski}${showAlt?"Backup option":(p.by==="group"?"Changed by the group":"Our pick")} ${skiTag(iso,p)}</div>
       <div class="td-title">${esc(active.name)}</div>
       <p class="td-sub" style="margin-top:4px">${esc(showAlt?(p.alternative_when||""):p.short)}</p>
     </div>${+active.km?`<span class="td-km">~${+active.km} km</span>`:""}</div>
     ${hasWind?`<div class="td-wx">
-      <div class="td-wx-row"><span>${wLbl}</span><span>${esc(gustMid+"–"+gustHi+" km/h")}</span></div>
+      <div class="td-wx-row"><span>${wLbl}</span><span style="font-variant-numeric:tabular-nums">${esc(gustMid+"–"+gustHi+" km/h")}</span></div>
       <div class="td-bar"><i style="width:${wPct}%;background:${wCol}"></i></div>
       <div class="td-stats">
-        ${snowTxt?`<span>❄️ Snow <b>${esc(snowTxt)}</b></span>`:""}
-        ${w.feels_top!=null?`<span>🌡️ <b>${wxDeg(w.feels_top)}</b> top</span>`:""}
-        <span>👁️ Vis <b>${vis}</b></span>
-        ${w.sun_h!=null?`<span>☀️ <b>${+w.sun_h} h</b> sun</span>`:""}
+        ${snowTxt?`<span>${TD_IC.snow}Snow <b>${esc(snowTxt)}</b></span>`:""}
+        ${w.feels_top!=null?`<span>${TD_IC.therm}<b>${wxDeg(w.feels_top)}</b> top</span>`:""}
+        <span>${TD_IC.eye}Vis <b>${vis}</b></span>
+        ${w.sun_h!=null?`<span>${TD_IC.sun}<b>${+w.sun_h} h</b> sun</span>`:""}
       </div>
     </div>`:""}
     <div class="td-acts">
@@ -2422,8 +2461,8 @@ function todaySkiHtml(iso){
       <button class="btn small" type="button" data-ski="${esc(iso)}">Full map ›</button>
     </div>
     ${todayUI.routeOpen?`<div class="td-route">
-      <div><div class="td-lbl">Suggested lifts &amp; runs</div><ol>${(active.steps||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>
-      ${L.length?`<div><div class="td-lbl">Nearby lunch ideas</div><div class="td-lunches">${L.map(r=>`<a href="${esc(navLink(r).href)}" target="_blank" rel="noopener">🍽️ ${esc(r.name)} ↗</a>`).join("")}</div></div>`:""}
+      <div><div class="td-lbl">Suggested lifts &amp; runs</div><ol>${(active.steps||[]).map(tdStepHtml).join("")}</ol></div>
+      ${L.length?`<div><div class="td-lbl">Nearby lunch ideas</div><div class="td-lunches">${L.map(r=>`<a href="${esc(navLink(r).href)}" target="_blank" rel="noopener">${TD_IC.dinner}${esc(r.name)} ↗</a>`).join("")}</div></div>`:""}
       ${!showAlt&&p.skip?`<div class="td-skip"><b>Avoid:</b> ${esc(p.skip)}</div>`:""}
     </div>`:""}
   </section>`}
@@ -2459,10 +2498,10 @@ function renderToday(){
       <section class="td-card">
         <div class="td-lbl">Pre-trip readiness</div>
         <div class="td-ready">
-          <button class="td-tile" type="button" data-td="tab" data-v="tab-week"><span class="td-tile-l"><b>🍽️ Dinners booked</b><small>Shared week plan</small></span><span class="td-tile-v${bookedCount>=totalNights?" ok":""}">${bookedCount} / ${totalNights} ›</span></button>
-          <button class="td-tile" type="button" data-td="tab" data-v="tab-pack"><span class="td-tile-l"><b>🎒 My packing list</b>${packLoaded?`<div class="td-bar" style="width:120px;margin-top:3px"><i style="width:${packPct}%;background:var(--accent)"></i></div>`:`<small>Loading…</small>`}</span><span class="td-tile-v${packLoaded&&packN&&packD===packN?" ok":""}">${packLoaded?`${packD}/${packN}`:"…"} ›</span></button>
-          <button class="td-tile" type="button" data-td="tab" data-v="tab-shop"><span class="td-tile-l"><b>🛒 Shared groceries</b><small>First-day supermarket run</small></span><span class="td-tile-v${shopLoaded&&shopN&&shopD===shopN?" ok":""}">${shopLoaded?(shopD?`${shopD}/${shopN}`:`${shopN} items`):"…"} ›</span></button>
-          <button class="td-tile" type="button" data-td="open-alerts"><span class="td-tile-l"><b>✈️ Flight risk</b><small>${frOut!=null&&frRet!=null?`Out ${frOut}% · Ret ${Math.round(frRet)}%`:"Prediction markets"}</small></span><span class="td-tile-v${frTot!=null&&frTot<25?" ok":""}">${frTot!=null?`${frTot.toFixed(1)}%`:"View"} ›</span></button>
+          <button class="td-tile" type="button" data-td="tab" data-v="tab-week"><span class="td-tile-l"><b>${TD_IC.dinner}Dinners booked</b><small>Shared week plan</small></span><span class="td-tile-v${bookedCount>=totalNights?" ok":""}">${bookedCount} / ${totalNights} ›</span></button>
+          <button class="td-tile" type="button" data-td="tab" data-v="tab-pack"><span class="td-tile-l"><b>${TD_IC.pack}My packing list</b>${packLoaded?`<div class="td-bar" style="width:120px;margin-top:3px"><i style="width:${packPct}%;background:var(--accent)"></i></div>`:`<small>Loading…</small>`}</span><span class="td-tile-v${packLoaded&&packN&&packD===packN?" ok":""}">${packLoaded?`${packD}/${packN}`:"…"} ›</span></button>
+          <button class="td-tile" type="button" data-td="tab" data-v="tab-shop"><span class="td-tile-l"><b>${TD_IC.shop}Shared groceries</b><small>First-day supermarket run</small></span><span class="td-tile-v${shopLoaded&&shopN&&shopD===shopN?" ok":""}">${shopLoaded?(shopD?`${shopD}/${shopN}`:`${shopN} items`):"…"} ›</span></button>
+          <button class="td-tile" type="button" data-td="open-alerts"><span class="td-tile-l"><b>${TD_IC.plane}Flight risk</b><small>${frOut!=null&&frRet!=null?`Out ${frOut}% · Ret ${Math.round(frRet)}%`:"Prediction markets"}</small></span><span class="td-tile-v${frTot!=null&&frTot<25?" ok":""}">${frTot!=null?`${frTot.toFixed(1)}%`:"View"} ›</span></button>
         </div>
       </section>
       <section class="td-card td-peek">
@@ -2481,14 +2520,14 @@ function renderToday(){
       <div class="td-grid two">
         <div class="td-col">
           <section class="td-card">
-            <div class="td-card-top"><div class="td-lbl">🛒 First-day groceries</div><span class="td-km">${shopLoaded?`${left} left`:"…"}</span></div>
+            <div class="td-card-top"><div class="td-lbl">${TD_IC.shop}First-day groceries</div><span class="td-km">${shopLoaded?`${left} left`:"…"}</span></div>
             <p class="td-sub">${sm?`Closest supermarket: <b>${esc(sm.name)}</b> (${esc(sm.area)}) · ${sm.d.min} min walk${sm.hours?` · ${esc(sm.hours)}`:""}`:"Shared supermarket list for arrival day."}</p>
             <div class="td-acts">
               <button class="btn small primary" type="button" data-td="tab" data-v="tab-shop">Open groceries ›</button>
-              ${sm?`<a class="btn small" href="${esc(gdir(sm))}" target="_blank" rel="noopener">🗺️ Walk there ↗</a>`:""}
+              ${sm?`<a class="btn small" href="${esc(gdir(sm))}" target="_blank" rel="noopener">${TD_IC.map}Walk there ↗</a>`:""}
             </div>
           </section>
-          ${pTmr&&pTmr.pick?`<section class="td-card td-peek"><div><div class="td-lbl">Tomorrow · ${esc(todayFmt(tmr))}</div><div class="td-title" style="font-size:16px">⛷️ ${esc(pTmr.pick.name)}${+pTmr.pick.km?` (~${+pTmr.pick.km} km)`:""}</div><p class="td-sub">${esc(pTmr.short)}</p></div><button class="btn small" type="button" data-ski="${esc(tmr)}">Route ›</button></section>`:""}
+          ${pTmr&&pTmr.pick?`<section class="td-card td-peek"><div><div class="td-lbl">${TD_IC.ski}Tomorrow · ${esc(todayFmt(tmr))}</div><div class="td-title" style="font-size:16px">${esc(pTmr.pick.name)}${+pTmr.pick.km?` (~${+pTmr.pick.km} km)`:""}</div><p class="td-sub">${esc(pTmr.short)}</p></div><button class="btn small" type="button" data-ski="${esc(tmr)}">Route ›</button></section>`:""}
         </div>
         <div class="td-col">${todayMeetHtml()}${todayDinnerHtml(iso)}</div>
       </div>`;
@@ -2506,7 +2545,7 @@ function renderToday(){
       ${alHtml}
       <div class="td-grid two">
         <div class="td-col">
-          <section class="td-card"><div class="td-lbl">✈️ Return travel</div>
+          <section class="td-card"><div class="td-lbl">${TD_IC.plane}Return travel</div>
             <p class="td-sub">${frRet!=null&&frTot!=null?`Flight risk estimate: <b>${frRet.toFixed(1)}%</b> return (${frTot.toFixed(1)}% total). `:""}Safe travels back from Tignes!</p>
             <div class="td-acts"><button class="btn small" type="button" data-td="open-alerts">Check alerts ›</button>
               <button class="btn small" type="button" data-td="tab" data-v="tab-pack">Packing (${packLoaded?`${packD}/${packN}`:"…"}) ›</button></div></section>
@@ -2812,12 +2851,14 @@ function wire(){
     $("#eatSubVillage").setAttribute("aria-pressed",String(isV));
     $("#eatSubSlopes").setAttribute("aria-pressed",String(!isV));
     $("#view-eat").hidden=!isV;$("#view-slopes").hidden=isV;
+    tabPulse(isV?$("#view-eat"):$("#view-slopes"));
     if(isV){renderList();if(map)setTimeout(()=>{map.invalidateSize();if(!vMapCentered&&state.resort){vMapCentered=true;map.setView([state.resort.lat,state.resort.lng],map.getZoom())}},30)}
     else{initSlopeMap();renderSlopes();if(smap)setTimeout(()=>{smap.invalidateSize();if(smap._home&&!smap._fitted&&smap.getSize().y>0){smap.fitBounds(smap._home,{padding:[22,22]});smap._fitted=true}},30)}
   };
   window._setTab=function(id){
     const t=document.getElementById(id);if(!t)return;
     document.querySelectorAll('[role="tab"]').forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);document.getElementById(x.getAttribute("aria-controls")).hidden=!on});
+    if(t.id!=="tab-eat")tabPulse(document.getElementById(t.getAttribute("aria-controls")));
     if(t.id==="tab-today")renderToday();
     if(t.id==="tab-eat"){window._setEatMode(eatMode)}
     if(t.id==="tab-week")renderWeek();

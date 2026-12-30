@@ -1,0 +1,12 @@
+service: trips-planner-frontend
+owner: taltabakman
+metrics:
+  - name: service_worker_version
+    normal_band: "Live /sw.js serves gazezet-v28 after deploy"
+    breach_action: "Inspect Vercel production deploy and verify cache headers"
+  - name: browser_console_errors
+    normal_band: "0 errors on page load and tab switches across mobile and desktop"
+    breach_action: "Open incident intent.md, reproduce on _test.html, and roll back via Vercel if UI regresses"
+  - name: mobile_layout_overflow
+    normal_band: "scrollWidth <= clientWidth on >= 360px viewports"
+    breach_action: "Inspect bottom bar badge widths and header flex rules in site/index.html"
