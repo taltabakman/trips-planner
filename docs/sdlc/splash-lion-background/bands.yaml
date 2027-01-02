@@ -1,0 +1,9 @@
+service: trips-planner-frontend
+owner: taltabakman
+metrics:
+  - name: service_worker_version
+    normal_band: "Live /sw.js serves gazezet-v32 and caches lion-bg.jpg"
+    breach_action: "Verify Vercel production deploy and asset response headers"
+  - name: splash_asset_availability
+    normal_band: "HTTP 200 for /lion-bg.jpg (< 150 KB)"
+    breach_action: "Check site/lion-bg.jpg in repo and Vercel deployment files"
