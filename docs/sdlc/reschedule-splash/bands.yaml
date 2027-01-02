@@ -1,0 +1,9 @@
+service: trips-planner-frontend
+owner: taltabakman
+metrics:
+  - name: service_worker_version
+    normal_band: "Live /sw.js serves gazezet-v29 after deploy"
+    breach_action: "Verify Vercel production deployment status and cache headers"
+  - name: splash_dismiss_reliability
+    normal_band: "0 console errors and 100% dismissible via button or Escape"
+    breach_action: "Inspect wireSplash() in site/index.html and roll back via Vercel if splash blocks access"
